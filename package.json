@@ -15,12 +15,14 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "idb": "^8.0.4",
     "preact": "^11.3.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^24.19.5",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",

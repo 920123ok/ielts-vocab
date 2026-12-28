@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { TABS, tabFromHash, type TabId } from './lib/tabs';
+import { Cards } from './screens/cards';
 import { Coming } from './screens/coming';
+import { Settings } from './screens/settings';
 import { Today } from './screens/today';
 
 const ICONS: Record<TabId, string> = {
@@ -15,11 +17,27 @@ const ICONS: Record<TabId, string> = {
 function useTab(): TabId {
   const [tab, setTab] = useState(() => tabFromHash(location.hash));
   useEffect(() => {
-    const update = () => setTab(tabFromHash(location.hash));
+    const update = () => {
+      setTab(tabFromHash(location.hash));
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
   return tab;
+}
+
+function Screen({ tab }: { tab: TabId }) {
+  switch (tab) {
+    case 'today':
+      return <Today />;
+    case 'cards':
+      return <Cards />;
+    case 'settings':
+      return <Settings />;
+    default:
+      return <Coming tab={tab} />;
+  }
 }
 
 export function App() {
@@ -31,7 +49,7 @@ export function App() {
 
   return (
     <div class="shell">
-      <main>{tab === 'today' ? <Today /> : <Coming tab={tab} />}</main>
+      <main><Screen tab={tab} /></main>
       {needRefresh && (
         <div class="toast" role="status">
           <span>有新版本</span>

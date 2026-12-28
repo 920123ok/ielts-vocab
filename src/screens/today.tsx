@@ -1,6 +1,10 @@
 import { useInstall } from '../lib/install';
 import { useOfflineReady, useOnline } from '../lib/offline';
 
+const OFFLINE_HINT = window.matchMedia('(pointer: coarse)').matches
+  ? '開飛航模式，關掉 app 再重開一次'
+  : '關掉 Wi-Fi，結束 app 再重開一次';
+
 function Check({ ok, title, hint }: { ok: boolean; title: string; hint: string }) {
   return (
     <li data-ok={ok}>
@@ -21,7 +25,7 @@ export function Today() {
   return (
     <>
       <h1>雅思單字簿</h1>
-      <p class="lead">目前是第 1 階段的試用版，還沒有單字。請先確認安裝和離線可以用。</p>
+      <p class="lead">第 2 階段試用版：卡片庫有 50 張示範卡，可以搜尋和聽發音。每日複習會在第 3 階段加入。</p>
       <ul class="checks">
         <Check
           ok={ready}
@@ -30,13 +34,13 @@ export function Today() {
         />
         <Check
           ok={standalone}
-          title="加到主畫面"
-          hint={standalone ? '正從主畫面開啟' : '安裝後，從主畫面的圖示開啟'}
+          title="安裝成 app"
+          hint={standalone ? '正以 app 開啟' : '安裝後，從 app 圖示開啟'}
         />
         <Check
           ok={ready && !online}
-          title="飛航模式"
-          hint={online ? '開飛航模式，關掉 app 再重開一次' : '目前沒有網路'}
+          title="離線開啟"
+          hint={online ? OFFLINE_HINT : '目前沒有網路'}
         />
       </ul>
       {!standalone && (

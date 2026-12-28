@@ -1,0 +1,7 @@
+{
+  "name": "ielts-vocab-audio",
+  "private": true,
+  "type": "module",
+  "description": "用 Kokoro 在本機產生示範卡的發音，和 app 分開安裝",
+  "dependencies": { "@huggingface/transformers": "3.8.1", "kokoro-js": "1.2.1" }
+}

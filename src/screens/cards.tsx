@@ -1,39 +1,9 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useCards } from '../db/use-cards';
 import { searchCards } from '../lib/search';
-import type { Card } from '../types';
+import { viewCard } from '../lib/viewer';
+import { Highlight } from './highlight';
 import { SpeakButton } from './speak-button';
-
-function Entry({ card }: { card: Card }) {
-  return (
-    <li class="entry">
-      <SpeakButton text={card.word} label={`播放 ${card.word}`} />
-      <details>
-        <summary>
-          <span class="word" lang="en">{card.word}</span>
-          <span class="gloss">{card.zh}</span>
-        </summary>
-        <p class="meta">
-          <span lang="en">{card.ipa}</span> <span lang="en">{card.pos}</span> Band {card.band} {card.topics.join('、')}
-        </p>
-        <p lang="en">{card.en}</p>
-        <div class="example">
-          <div>
-            <p lang="en">{card.example}</p>
-            <p class="translation">{card.exampleZh}</p>
-          </div>
-          <SpeakButton text={card.example} label="播放例句" />
-        </div>
-        <dl>
-          <dt>搭配詞</dt>
-          <dd lang="en">{card.collocations.join(', ')}</dd>
-          <dt>同義詞</dt>
-          <dd lang="en">{card.synonyms.join(', ')}</dd>
-        </dl>
-      </details>
-    </li>
-  );
-}
 
 export function Cards() {
   const state = useCards();
@@ -60,7 +30,17 @@ export function Cards() {
           />
           <p class="count" role="status">{hits.length} 張</p>
           {hits.length > 0 ? (
-            <ul class="entries">{hits.map((card) => <Entry key={card.id} card={card} />)}</ul>
+            <ul class="entries">
+              {hits.map((card, index) => (
+                <li key={card.id} class="entry">
+                  <SpeakButton text={card.word} label={`播放 ${card.word}`} />
+                  <button type="button" class="row" onClick={() => viewCard(hits, index)}>
+                    <span class="word" lang="en"><Highlight text={card.word} query={query} /></span>
+                    <span class="gloss"><Highlight text={card.zh} query={query} /></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p>找不到符合的卡片，換個字試試。</p>
           )}

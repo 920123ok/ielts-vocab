@@ -25,7 +25,7 @@ export function Today() {
   return (
     <>
       <h1>雅思單字簿</h1>
-      <p class="lead">第 2 階段試用版：卡片庫有 50 張示範卡，可以搜尋和聽發音。每日複習會在第 3 階段加入。</p>
+      <p class="lead">目前有 50 張示範卡。到「卡片」點一個字，可以看解釋、左右滑和聽發音。每日複習會在第 3 階段加入。</p>
       <ul class="checks">
         <Check
           ok={ready}

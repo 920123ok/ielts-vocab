@@ -17,6 +17,18 @@ export interface Pattern {
   answer: string;
   /** 自己寫的句子。 */
   mine?: string;
+  /** Gemini 補的例句。 */
+  more?: { en: string; zh: string }[];
+}
+
+/** Gemini 替自己加的字拆的字根。 */
+export interface OwnRoot {
+  form: string;
+  zh: string;
+  /** 接起來就是原字；拆不開時是空的。 */
+  parts: { text: string; zh: string }[];
+  hint: string;
+  links: { word: string; zh: string }[];
 }
 
 export interface Card {
@@ -37,6 +49,8 @@ export interface Card {
   /** 幫助聯想的小圖，名稱見 src/data/pics.ts。沒有就用單字去找。 */
   pic?: string;
   pattern?: Pattern;
+  /** null 是查過了，沒有字根可拆。 */
+  root?: OwnRoot | null;
   /** 從哪篇文章或哪本書加的，用來自動分類。 */
   from?: { title: string; topic?: string };
 }

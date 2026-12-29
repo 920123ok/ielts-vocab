@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLibrary } from '../db/library';
 import { cardKey, isGo, useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
 import { feel } from '../lib/feel';
@@ -7,13 +8,16 @@ import { closeViewer, useViewing, viewCard, type Viewing } from '../lib/viewer';
 import { stopSpeaking } from '../speech/speak';
 import { Face } from './face';
 
-function Viewer({ cards, index }: Viewing) {
+function Viewer({ cards, index, open: start = false }: Viewing) {
+  const library = useLibrary();
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ x: number; at: number; moved: boolean } | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(start);
   const { slider, keep } = useTurn(open);
   const [direction, setDirection] = useState<'next' | 'previous' | null>(null);
-  const card = cards[index]!;
+  const listed = cards[index]!;
+  // 看的時候補了例句或字根，馬上換成新的
+  const card = (library.status === 'ready' && library.cards.find(({ id }) => id === listed.id)) || listed;
 
   useLayoutEffect(() => {
     dialog.current?.showModal();
@@ -110,5 +114,5 @@ function Viewer({ cards, index }: Viewing) {
 
 export function CardViewer() {
   const viewing = useViewing();
-  return viewing && <Viewer {...viewing} />;
+  return viewing && <Viewer key={viewing.open ? viewing.cards[0]!.id : ''} {...viewing} />;
 }

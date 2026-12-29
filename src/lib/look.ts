@@ -1,6 +1,7 @@
 /** 外觀：配色、明暗、排版、字型、螢光筆和動畫。每個選項對應 styles.css 裡 <html> 的 data- 屬性。 */
 export const THEMES = [
-  { id: 'magazine', label: '雜誌', note: '白紙、深藍字' },
+  { id: 'white', label: '白底', note: '最初的版本，深色模式也維持白紙' },
+  { id: 'magazine', label: '雜誌', note: '白天白紙，深色模式變深藍' },
   { id: 'game', label: '遊戲', note: '黃底、綠色' },
   { id: 'night', label: '夜讀', note: '深紫、橘色，固定暗底' },
   { id: 'indigo', label: '靛藍', note: '藍紫漸層' },
@@ -24,6 +25,9 @@ export const FONTS = [
 export const WEIGHTS = [{ id: 'light', label: '細' }, { id: 'regular', label: '一般' }, { id: 'bold', label: '粗' }] as const;
 export const TURNS = [{ id: 'flip', label: '整張翻面' }, { id: 'unfold', label: '往下展開' }] as const;
 export const MOTIONS = [{ id: 'on', label: '開' }, { id: 'off', label: '關' }] as const;
+
+/** 固定亮或暗的配色，不用再選明暗。 */
+export const FIXED: readonly string[] = ['white', 'night'];
 
 export interface Look {
   theme: (typeof THEMES)[number]['id'];

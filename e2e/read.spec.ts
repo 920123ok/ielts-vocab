@@ -19,6 +19,15 @@ function epub(): Buffer {
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)]))));
 }
 
+/** 做好就跳到那張卡；看完關掉，回到讀到一半的地方。 */
+async function closeNewCard(page: Page, word: string) {
+  const viewer = page.getByRole('dialog', { name: '單字卡' });
+  await expect(viewer).toContainText(word);
+  await expect(viewer.getByRole('button', { name: '收起' })).toBeVisible(); // 直接是答案那面
+  await viewer.getByRole('button', { name: '關閉' }).click();
+  await expect(viewer).toHaveCount(0);
+}
+
 async function importBook(page: Page) {
   await page.goto('./#/read');
   await expect(page.getByRole('button', { name: /^Why cities/ })).toBeVisible();
@@ -37,6 +46,7 @@ test('示範文章：點字看句中意思、看難句解析、加入單字卡',
   await expect(sheet.locator('.word')).toHaveText('dismissed as');
   await expect(sheet.locator('.sheet-zh')).toHaveText('被當成……而不受重視');
   await sheet.getByRole('button', { name: '加入單字卡' }).click();
+  await closeNewCard(page, 'dismissed as');
   await expect(sheet.getByRole('status')).toContainText('已加入單字卡');
 
   await reader.getByRole('button', { name: '難句' }).nth(1).click();
@@ -78,6 +88,7 @@ test('沒有金鑰時，點字說明怎麼開啟註解，也能自己填意思',
   await expect(sheet.getByRole('button', { name: '加入單字卡' })).toBeDisabled();
   await sheet.getByRole('textbox').fill('好幾世紀');
   await sheet.getByRole('button', { name: '加入單字卡' }).click();
+  await closeNewCard(page, 'centuries');
   await expect(sheet.getByRole('status')).toContainText('已加入');
 });
 
@@ -150,6 +161,7 @@ test.describe('Gemini（模擬回應）', () => {
     const sheet = reader.getByRole('region', { name: '單字解釋' });
     await sheet.getByRole('textbox').fill('好幾世紀');
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
+    await closeNewCard(page, 'centuries');
     await expect(sheet.getByRole('status')).toContainText('已加入');
     expect(asked).toHaveLength(0);
   });
@@ -165,6 +177,7 @@ test.describe('Gemini（模擬回應）', () => {
     await page.unroute('https://generativelanguage.googleapis.com/**');
     await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill(reply(card)));
     await sheet.getByRole('button', { name: '做成句型卡' }).click();
+    await closeNewCard(page, 'had p.p. before');
     await expect(sheet.getByRole('status')).toHaveText('已做成句型卡：… had p.p. before …');
   });
 
@@ -175,13 +188,15 @@ test.describe('Gemini（模擬回應）', () => {
     const sheet = reader.getByRole('region', { name: '單字解釋' });
     await sheet.getByRole('button', { name: /^同意/ }).click();
     await expect(sheet.locator('.sheet-zh')).toBeVisible();
-    const card = { word: 'storm', ipa: '/stɔːm/', pos: 'n.', en: 'very bad weather', zh: '暴風雨', exampleZh: '譯文', collocations: ['a violent storm'], synonyms: [], topics: ['環境'], band: 5, emojis: ['🌪️', '⛈️'] };
+    const card = { word: 'storm', ipa: '/stɔːm/', pos: 'n.', en: 'very bad weather', zh: '暴風雨', exampleZh: '譯文', collocations: ['a violent storm'], synonyms: [], topics: ['環境'], band: 5, emojis: ['🌪️', '⛈️'], root: { form: 'storm', zh: '攪動', parts: [{ text: 'storm', zh: '攪動' }], hint: '天空被攪動', links: [{ word: 'stormy', zh: '有暴風雨的' }] } };
     await page.unroute('https://generativelanguage.googleapis.com/**');
     await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill(reply(card)));
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
+    await closeNewCard(page, 'storm');
     await expect(sheet.getByRole('status')).toContainText('已加入單字卡：storm 暴風雨');
     await tapWord(reader, 'carried');
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
+    await closeNewCard(page, 'storm');
     await expect(sheet.getByRole('status')).toContainText('單字卡裡已經有 storm');
 
     await reader.getByRole('button', { name: '關閉' }).click();
@@ -189,6 +204,12 @@ test.describe('Gemini（模擬回應）', () => {
     await page.getByRole('searchbox').fill('storm');
     await page.getByRole('button', { name: /^storm/ }).click();
     await expect(page.getByRole('dialog', { name: '單字卡' }).locator('.art')).toHaveAttribute('src', /tornado/);
+    const viewer = page.getByRole('dialog', { name: '單字卡' });
+    await viewer.getByRole('button', { name: '看解釋' }).click();
+    await expect(viewer).toContainText('天空被攪動');
+    await expect(viewer).toContainText('可能有錯');
+    await viewer.getByRole('button', { name: '一串一起記' }).click();
+    await expect(page.getByRole('dialog', { name: '一串一起記' }).getByRole('button', { name: 'stormy 有暴風雨的' })).toBeVisible();
   });
 
   test('設定裡換模型，之後的註解改用它；可以重新註解同一段', async ({ page }) => {

@@ -1,6 +1,8 @@
+import { getPrefs } from '../lib/prefs';
 import { speak, stopSpeaking, useSpeaking } from '../speech/speak';
 
-export function SpeakButton({ text, label }: { text: string; label: string }) {
+/** show 有給時，喇叭旁邊寫字。 */
+export function SpeakButton({ text, label, show, slow }: { text: string; label: string; show?: string; slow?: boolean }) {
   const speaking = useSpeaking(text);
   return (
     <button
@@ -11,7 +13,7 @@ export function SpeakButton({ text, label }: { text: string; label: string }) {
       onClick={(event) => {
         event.stopPropagation(); // 放在卡片上時不要連帶翻面
         if (speaking) stopSpeaking();
-        else void speak(text);
+        else void speak(text, undefined, slow ? { ...getPrefs(), slow } : undefined);
       }}
     >
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -19,6 +21,7 @@ export function SpeakButton({ text, label }: { text: string; label: string }) {
         <path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6" />
         <path class="wave" d="M18 6.5a7.8 7.8 0 0 1 0 11" />
       </svg>
+      {show}
     </button>
   );
 }

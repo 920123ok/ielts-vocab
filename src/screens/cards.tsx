@@ -3,10 +3,13 @@ import { addPatterns, useLibrary } from '../db/library';
 import { PATTERN_CARDS } from '../data/patterns';
 import { EVERYTHING, MASTERY, type Mastery, type Pick } from '../lib/pick';
 import { useNow } from '../lib/now';
-import { usePrefs } from '../lib/prefs';
+import { setPrefs, usePrefs } from '../lib/prefs';
+import { shuffled } from '../lib/shuffle';
 import { searchCards } from '../lib/search';
 import { viewCard } from '../lib/viewer';
 import { buildQueue } from '../study/queue';
+import { CompleteAll } from './chain-lazy';
+import { Find } from './find';
 import { Highlight } from './highlight';
 import { Review } from './review';
 import { SpeakButton } from './speak-button';
@@ -29,7 +32,7 @@ export function Cards() {
   useEffect(() => void import('../lib/groups').then((module) => setSorter(module)), []);
   const [pick, setPick] = useState(EVERYTHING);
   const [reviewing, setReviewing] = useState<ReadonlySet<string> | null>(null);
-  const { newLimit } = usePrefs();
+  const { newLimit, shuffle } = usePrefs();
   const now = useNow();
   const groups = useMemo(() => (sorter && state.status === 'ready' ? sorter.groupsIn(mine, state.progress, state.scheduler.memoryDays) : null), [sorter, state, mine]);
   const topics = useMemo(() => {
@@ -100,9 +103,18 @@ export function Cards() {
             ))}
             {picked && <button type="button" class="quiet" onClick={() => setPick(EVERYTHING)}>清除</button>}
           </div>
-          {picked && group.length > 0 && (todo > 0
-            ? <button type="button" onClick={() => setReviewing(only)}>複習這一組（{todo} 張）</button>
-            : <p class="gloss">這一組今天沒有要複習的卡。</p>)}
+          {kind === 'word' && !picked && !query && <CompleteAll cards={mine} />}
+          {picked && group.length > 0 && (
+            <div class="group">
+              {todo > 0 ? <button type="button" onClick={() => setReviewing(only)}>複習這一組（{todo} 張）</button> : <p class="gloss">這一組今天沒有要複習的卡。</p>}
+              <button type="button" class="second" onClick={() => viewCard(shuffle ? shuffled(group) : group, 0)}>整組翻一遍</button>
+              <label class="switch">
+                <input type="checkbox" role="switch" checked={shuffle} onChange={(event) => setPrefs({ shuffle: event.currentTarget.checked })} />
+                打亂順序
+              </label>
+            </div>
+          )}
+          {picked && kind === 'word' && group.length > 0 && <Find key={Object.values(pick).join()} cards={group} topic={pick.topic} />}
           <p class="count" role="status">{hits.length} 張</p>
           {hits.length > 0 ? (
             <ul class="entries">

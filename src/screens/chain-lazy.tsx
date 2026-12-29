@@ -23,6 +23,11 @@ export function ChainPreview({ card }: { card: Card }) {
   return chain && <chain.ChainPreview card={card} />;
 }
 
+export function CompleteAll({ cards }: { cards: readonly Card[] }) {
+  const chain = useChain();
+  return chain && <chain.CompleteAll cards={cards} />;
+}
+
 export function ChainButton({ word }: { word: string }) {
   const chain = useChain();
   return chain && <chain.ChainButton word={word} />;

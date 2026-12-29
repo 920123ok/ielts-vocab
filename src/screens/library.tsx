@@ -6,6 +6,7 @@ import { loadArticle, loadIndex } from '../library/fetch';
 import { SOURCE_INFO } from '../library/sources';
 import type { LibraryEntry, LibraryIndex } from '../library/types';
 import { setPrefs, usePrefs } from '../lib/prefs';
+import { takeWanted } from '../lib/wanted';
 import { findArticle, isArticle, listTexts, saveArticle, type TextInfo } from '../read/shelf';
 import { TOPICS } from '../types';
 import { Picture } from './picture';
@@ -82,6 +83,13 @@ export function ArticleLibrary({ library, closed, onOpen }: { library: ReadyLibr
       setBusy('');
     }
   };
+
+  useEffect(() => {
+    if (!index) return;
+    const id = takeWanted();
+    const entry = id && index.articles.find((article) => article.id === id);
+    if (entry) void open(entry);
+  }, [index]);
 
   return (
     <>

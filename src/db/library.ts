@@ -68,6 +68,13 @@ export async function addCard(card: Omit<Card, 'id'>): Promise<{ card: Card; isN
   return { card: added, isNew: true };
 }
 
+/** 改寫一張已經有的卡。 */
+export async function updateCard(card: Card): Promise<void> {
+  const state = ready();
+  await state.db.put('cards', card);
+  library.set({ ...ready(), cards: await allCards(state.db) });
+}
+
 /** 一次加很多張，全部成功才寫入。回傳實際加了幾張。 */
 export async function addCards(cards: readonly Omit<Card, 'id'>[]): Promise<number> {
   const state = ready();

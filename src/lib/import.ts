@@ -2,7 +2,7 @@ import { BANDS, TOPICS, type Band, type Card } from '../types';
 
 /** 把 CSV 或 Anki 匯出的純文字變成單字卡。 */
 
-type Field = Exclude<keyof Card, 'id' | 'pattern' | 'from' | 'pic'> | 'tags';
+type Field = Exclude<keyof Card, 'id' | 'pattern' | 'from' | 'pic' | 'root'> | 'tags';
 type NewCard = Omit<Card, 'id'>;
 
 const NAMES: Record<Field, string[]> = {

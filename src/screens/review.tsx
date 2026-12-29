@@ -22,7 +22,9 @@ const RATINGS: { rating: Rating; label: string }[] = [
 
 export function Review({ library, only, onClose }: { library: ReadyLibrary; only?: ReadonlySet<string>; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { newLimit, reviewLimit, practice } = usePrefs();
+  const { newLimit, reviewLimit, practice, shuffle } = usePrefs();
+  /** 開始時抽好每張卡的順序，評分後重排也不會跳。 */
+  const [order] = useState(() => new Map(library.cards.map(({ id }) => [id, Math.random()])));
   const [now, setNow] = useState(() => new Date());
   const [revealed, setRevealed] = useState<{ cardId: string; before: Progress | undefined; at: Date; input?: string } | null>(null);
   const [history, setHistory] = useState<Answered[]>([]);
@@ -42,7 +44,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
 
   const { db, cards, progress, scheduler } = library;
   useStudyTime(db, 'review');
-  const queue = buildQueue({ cards, progress, newLimit, reviewLimit, now, ...(only && { only }) });
+  const queue = buildQueue({ cards, progress, newLimit, reviewLimit, now, ...(only && { only }), ...(only && shuffle && { rank: (one) => order.get(one.id) ?? 1 }) });
   const back = returned === null ? undefined : cards.find(({ id }) => id === returned);
   if (back) queue.cards = [back, ...queue.cards.filter(({ id }) => id !== back.id)];
   const card = queue.cards[0];

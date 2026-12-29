@@ -1,3 +1,4 @@
+import type { Card, OwnRoot } from '../types';
 import { FAMILIES } from '../data/families';
 import { PREFIXES, ROOTS } from '../data/roots';
 import { bases, formsOf } from '../library/words';
@@ -74,6 +75,31 @@ for (const line of [...FAMILIES.trim().split('\n'), ...MORE_FAMILIES.trim().spli
 
 /** 字根表裡的這個字；要一模一樣。 */
 export const linkOf = (word: string): Link | undefined => rootsByWord.get(word.toLowerCase())?.[0]?.link;
+
+/** 別的字裡找得到字根就標出來。 */
+function split(word: string, form: string): Part[] {
+  const at = word.toLowerCase().indexOf(form.toLowerCase());
+  if (at < 0) return [{ text: word, zh: '', root: false }];
+  return [
+    { text: word.slice(0, at), zh: '', root: false },
+    { text: word.slice(at, at + form.length), zh: '', root: true },
+    { text: word.slice(at + form.length), zh: '', root: false },
+  ].filter((part) => part.text);
+}
+
+function rootFrom(card: Card, own: OwnRoot): Root {
+  const parts = own.parts.length > 0 ? own.parts.map((part) => ({ ...part, root: part.text.toLowerCase() === own.form.toLowerCase() })) : split(card.word, own.form);
+  return { forms: [own.form], zh: own.zh, links: [{ word: card.word, zh: card.zh, hint: own.hint, parts }, ...own.links.map(({ word, zh }) => ({ word, zh, hint: '', parts: split(word, own.form) }))] };
+}
+
+/** 字根表沒有的字，用 Gemini 存在卡片上的；點到同字根的字也找得到。 */
+export function ownRootOf(word: string, cards: readonly Card[]): { root: Root; link: Link } | undefined {
+  const key = word.toLowerCase();
+  const card = cards.find((one) => one.root && one.word.toLowerCase() === key) ?? cards.find((one) => one.root?.links.some((link) => link.word.toLowerCase() === key));
+  if (!card?.root) return undefined;
+  const root = rootFrom(card, card.root);
+  return { root, link: root.links.find((link) => link.word.toLowerCase() === key)! };
+}
 
 export function chainOf(input: string): Chain {
   const word = input.toLowerCase();

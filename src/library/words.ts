@@ -60,6 +60,13 @@ export function* bases(word: string): Generator<string> {
   yield* cut('ally', '');
 }
 
+/** 表上查得到的原形；查不到就是字本身。 */
+export function baseOf(word: string): string {
+  if (LEVEL.has(word)) return word;
+  for (const base of bases(word)) if (LEVEL.has(base)) return base;
+  return word;
+}
+
 const CONTRACTION = /(?:n't|'(?:s|re|ve|ll|d|m))$/;
 
 /** 這個字的 CEFR 等級；表上沒有（專有名詞、專業術語、罕用字）時是 null。 */

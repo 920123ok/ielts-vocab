@@ -28,3 +28,13 @@ it('裝置不能震動也不會出錯', async () => {
   const { feel } = await import('../src/lib/feel');
   expect(() => feel('right')).not.toThrow();
 });
+
+it('換一種震動手感，同一個動作的節奏就不同', async () => {
+  const { feel } = await import('../src/lib/feel');
+  const { setPrefs } = await import('../src/lib/prefs');
+  for (const buzz of ['crisp', 'soft', 'heavy', 'bouncy'] as const) {
+    setPrefs({ buzz });
+    feel('done');
+  }
+  expect(new Set(vibrate.mock.calls.map(([pattern]) => JSON.stringify(pattern))).size).toBe(4);
+});

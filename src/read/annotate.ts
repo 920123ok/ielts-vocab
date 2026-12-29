@@ -2,7 +2,7 @@ import { getPrefs } from '../lib/prefs';
 import { cloze } from '../lib/cloze';
 import { picByEmoji } from '../lib/pics';
 import type { Term } from '../library/types';
-import type { Band, Card } from '../types';
+import type { Band, Card, OwnRoot } from '../types';
 import { GeminiError, askGemini, type Access } from './gemini';
 import type { Line } from './lines';
 import { chunks } from './text';
@@ -196,33 +196,51 @@ const CARD_SCHEMA = object({
   topics: list({ type: 'string', enum: ['教育', '環境', '科技', '健康', '社會', '經濟', '文化'] }),
   band: { type: 'integer', enum: [5, 6, 7, 8] },
   emojis: list(text),
+  root: object({ form: text, zh: text, parts: list(object({ text, zh: text })), hint: text, links: list(object({ word: text, zh: text })) }),
 });
 
-/** 用原句當例句，做一張完整的單字卡。 */
+const CARD_WITH_EXAMPLE = object({ ...CARD_SCHEMA.properties, example: text });
+
+/** 拆解要接得回原字，否則只留字根和同字根的字。 */
+export function checkRoot(word: string, raw: OwnRoot | undefined): OwnRoot | null {
+  const key = word.toLowerCase();
+  const form = raw?.form.trim().replace(/^-|-$/g, '').toLowerCase() ?? '';
+  const links = (raw?.links ?? []).filter((link) => /^[a-z][a-z' -]*$/i.test(link.word) && link.word.toLowerCase() !== key && link.zh);
+  if (!raw || !form || !raw.zh || links.length === 0) return null;
+  const parts = raw.parts.map((part) => ({ text: part.text.replace(/^-|-$/g, ''), zh: part.zh }));
+  const fits = parts.map((part) => part.text).join('').toLowerCase() === key && parts.some((part) => part.text.toLowerCase() === form);
+  return { form, zh: raw.zh, parts: fits ? parts : [], hint: raw.hint, links };
+}
+
+/** 用原句當例句，做一張完整的單字卡；沒有原句時請 Gemini 寫一句。 */
 /** used 是別張卡用過的圖，盡量不重複。 */
-export async function makeCard(access: Access, word: string, sentence: string, used: ReadonlySet<string> = new Set()): Promise<Omit<Card, 'id'>> {
-  const { emojis, ...raw } = await askGemini<Omit<Card, 'id' | 'example' | 'pic'> & { emojis?: string[] }>({
+export async function makeCard(access: Access, word: string, sentence: string, used: ReadonlySet<string> = new Set(), meaning = ''): Promise<Omit<Card, 'id'>> {
+  const { emojis, root, ...raw } = await askGemini<Omit<Card, 'id' | 'pic' | 'root'> & { emojis?: string[]; root?: OwnRoot }>({
     access,
     system: TEACHER,
-    schema: CARD_SCHEMA,
-    prompt: `替 <字> 做一張雅思單字卡，意思以它在 <句子> 裡的用法為準。
+    schema: sentence ? CARD_SCHEMA : CARD_WITH_EXAMPLE,
+    prompt: `替 <字> 做一張雅思單字卡，意思以${sentence ? '它在 <句子> 裡的用法' : meaning ? `「${meaning}」` : '最常用的'}為準。
 - word：原形，英式拼法。片語保留整個片語。
 - ipa：英式音標，前後加斜線。
 - pos：n. v. adj. adv. 或 phr.
 - en：自己寫的簡短英文釋義。
 - zh：繁體中文意思。
-- exampleZh：<句子> 的中文翻譯。
+${sentence ? '- exampleZh：<句子> 的中文翻譯。' : '- example：一句能用在雅思寫作的英文例句，英式拼法。\n- exampleZh：example 的中文翻譯。'}
 - collocations：三個常見搭配。
 - synonyms：一到三個同義詞，沒有合適的就給空陣列。
 - topics：一到兩個最相關的主題。
 - band：5 到 8，雅思程度。
 - emojis：四個能讓人聯想到這個意思的表情符號，選具體的東西，不要用臉，最貼切的放前面。
+- root：拉丁文、希臘文或英文的字根，幫助一串一起記。
+  form 是字根在這個字裡的寫法；zh 是字根的意思。
+  parts 把整個字照順序切開，接起來要和 word 一模一樣，每段寫中文意思，沒有意思的字尾給空字串。
+  hint 是十五個字以內的聯想。links 是四到六個同字根的常用字和中文意思。
+  沒把握，或拆不出字根時，form 和 hint 給空字串，parts 和 links 給空陣列。
 
-<字>${word}</字>
-<句子>${sentence}</句子>`,
+<字>${word}</字>${sentence && `\n<句子>${sentence}</句子>`}`,
   });
   const pic = picByEmoji(emojis, used);
-  return { ...raw, band: raw.band as Band, example: sentence, ...(pic && { pic }) };
+  return { ...raw, band: raw.band as Band, example: sentence || raw.example, root: checkRoot(raw.word, root), ...(pic && { pic }) };
 }
 
 export interface Explanation {
@@ -244,6 +262,40 @@ export const explain = (access: Access, word: string, sentence: string): Promise
 
 <字>${word}</字>
 <句子>${sentence}</句子>`,
+  });
+
+/** 同一個句型再給三個例句，主題不同。 */
+export const moreExamples = async (access: Access, card: Card): Promise<{ en: string; zh: string }[]> =>
+  (await askGemini<{ examples: { en: string; zh: string }[] }>({
+    access,
+    system: TEACHER,
+    schema: object({ examples: list(object({ en: text, zh: text })) }),
+    prompt: `用 <句型> 寫三個英文例句和中文翻譯。由短到長，主題分別是日常生活、社會議題、圖表或研究結果，英式拼法，不要和 <例句> 相似。
+
+<句型>${card.word}</句型>
+<例句>${card.example}</例句>`,
+  })).examples;
+
+export interface Checked {
+  good: boolean;
+  fixed: string;
+  why: string;
+}
+
+/** 看自己照句型寫的句子對不對。 */
+export const checkSentence = (access: Access, card: Card, mine: string): Promise<Checked> =>
+  askGemini<Checked>({
+    access,
+    system: TEACHER,
+    schema: object({ good: { type: 'boolean' }, fixed: text, why: text }),
+    prompt: `學生用 <句型> 把 <題目> 寫成英文。看 <學生的句子> 文法對不對、有沒有用到句型。
+- good：文法正確而且用對句型就是 true，和參考寫法不同沒關係。
+- fixed：改好的句子，盡量保留學生的字；good 是 true 時照抄。
+- why：兩句以內說明最重要的問題；good 是 true 時說一個可以更好的地方。
+
+<句型>${card.word}</句型>
+<題目>${card.pattern?.prompt ?? ''}</題目>
+<學生的句子>${mine}</學生的句子>`,
   });
 
 const PATTERN_SCHEMA = object({ word: text, zh: text, use: text, blanks: list(text), prompt: text, answer: text, band: { type: 'integer', enum: [5, 6, 7, 8] } });

@@ -25,6 +25,8 @@ interface Input {
   now: Date;
   /** 只複習這幾張；每日新字上限仍然算全部的卡。 */
   only?: ReadonlySet<string>;
+  /** 有給時，複習和新字混在一起照這個順序；當天重考的仍然優先。 */
+  rank?: (card: Card) => number;
 }
 
 const related = (a: Card, b: Card) => a.synonyms.includes(b.word) || b.synonyms.includes(a.word);
@@ -40,7 +42,7 @@ function pickFresh(candidates: Card[], today: Card[], count: number): Card[] {
   return [...picked, ...skipped].slice(0, Math.max(0, count));
 }
 
-export function buildQueue({ cards, progress, newLimit, reviewLimit = Infinity, now, only }: Input): Queue {
+export function buildQueue({ cards, progress, newLimit, reviewLimit = Infinity, now, only, rank }: Input): Queue {
   const start = dayStart(now);
   const end = dayEnd(now);
   const learning: [Card, Date][] = [];
@@ -82,8 +84,10 @@ export function buildQueue({ cards, progress, newLimit, reviewLimit = Infinity, 
 
   const byDue = (list: [Card, Date][]) => list.sort((a, b) => a[1].getTime() - b[1].getTime()).map(([card]) => card);
   const fresh = waiting > 0 ? [] : pickFresh(unseen, introducedToday, newLimit - introducedToday.length);
+  const main = [...(waiting > 0 ? reviews.map(([card]) => card) : byDue(reviews)), ...fresh];
+  if (rank) main.sort((a, b) => rank(a) - rank(b));
   return {
-    cards: [...byDue(learning), ...(waiting > 0 ? reviews.map(([card]) => card) : byDue(reviews)), ...fresh, ...byDue(soon)],
+    cards: [...byDue(learning), ...main, ...byDue(soon)],
     reviews: learning.length + reviews.length + soon.length,
     fresh: fresh.length,
     waiting,

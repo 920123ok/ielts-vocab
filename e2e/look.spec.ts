@@ -36,3 +36,15 @@ test('疊卡：評分後翻完的卡甩出去，下一張接上', async ({ page 
   await expect(review.locator('.tossed')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { tossed: string }).tossed)).toBe(first);
 });
+
+test('白底配色在手機深色模式下也是白的', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./#/settings');
+  const paper = () => page.evaluate(() => getComputedStyle(document.querySelector('.shell')!).backgroundColor);
+  expect(await paper()).not.toBe('rgb(255, 255, 255)');
+  await page.getByText('白底').click();
+  await expect.poll(paper).toBe('rgb(255, 255, 255)');
+  await expect(page.getByRole('group', { name: '明暗' })).toHaveCount(0);
+  await page.reload();
+  await expect.poll(paper).toBe('rgb(255, 255, 255)');
+});

@@ -6,7 +6,10 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('pre
 async function open(page: Page) {
   await page.goto('./#/read');
   await page.getByRole('button', { name: /^Why cities/ }).click();
-  return page.getByRole('dialog', { name: '閱讀' });
+  const reader = page.getByRole('dialog', { name: '閱讀' });
+  // evaluate 不會重試，文章從資料庫讀出來才能反白
+  await expect(reader.locator('[data-block="1"]')).toBeVisible();
+  return reader;
 }
 /** 反白：從某段開頭，到某段的第幾個字元。 */
 const select = (reader: Locator, from: number, to: number, length: number) =>

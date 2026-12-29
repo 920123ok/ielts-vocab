@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { feel } from '../lib/feel';
-import { applyLook, AUTOS, FONTS, INKS, LAYOUTS, MARKERS, MODES, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
+import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
 import { Backup } from './backup';
 import { ImportWords } from './import-words';
 import { Sky } from './sky';
@@ -190,16 +190,46 @@ function Choice<K extends keyof Look>({ name, legend, options }: { name: K; lege
   );
 }
 
-function Appearance() {
+const LIGHTS: { label: string; set: Pick<Look, 'mode'> & Partial<Pick<Look, 'auto'>> }[] = [
+  { label: '照時間', set: { mode: 'system', auto: 'clock' } },
+  { label: '跟手機', set: { mode: 'system', auto: 'phone' } },
+  { label: '一直亮', set: { mode: 'light' } },
+  { label: '一直暗', set: { mode: 'dark' } },
+];
+
+/** 天空永遠看得到；拉了把手就等於選「照時間」。 */
+function Light() {
   const { look } = usePrefs();
+  return (
+    <section>
+      <h2>開燈關燈</h2>
+      <Sky />
+      <fieldset class="choices">
+        <legend class="hidden">明暗</legend>
+        {LIGHTS.map(({ label, set }) => {
+          const choose = () => {
+            const next = { ...look, ...set };
+            setPrefs({ look: next });
+            applyLook(next);
+          };
+          return (
+            <label key={label}>
+              <input type="radio" name="light" class="hidden" checked={look.mode === set.mode && (!set.auto || look.auto === set.auto)} onChange={choose} />
+              {label}
+            </label>
+          );
+        })}
+      </fieldset>
+    </section>
+  );
+}
+
+function Appearance() {
   return (
     <section class="appearance">
       <h2>外觀</h2>
       <p class="specimen" lang="en">Trees <span class="marked">mitigate</span> the heat.</p>
       <Choice name="theme" legend="配色" options={THEMES} />
-      <Choice name="mode" legend="明暗" options={MODES} />
-      {look.mode === 'system' && <Choice name="auto" legend="自動切換" options={AUTOS} />}
-      {look.mode === 'system' && look.auto === 'clock' && <Sky />}
       <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
       <Choice name="font" legend="英文字型" options={FONTS} />
       <Choice name="weight" legend="英文字粗細" options={WEIGHTS} />
@@ -214,7 +244,7 @@ const BUZZES = [['crisp', '清脆'], ['soft', '輕柔'], ['heavy', '厚實'], ['
 const TONES = [['default', '木頭玻璃'], ['mech', '機械'], ['bubble', '泡泡'], ['press', '觸控板']] as const;
 
 /** 選了就馬上試一次；data-feel 讓整頁共用的點擊回饋不要疊上來。 */
-function Pick<T extends string>({ legend, name, options, value, onPick }: { legend: string; name: string; options: readonly (readonly [T, string])[]; value: T; onPick: (id: T) => void }) {
+function Samples<T extends string>({ legend, name, options, value, onPick }: { legend: string; name: string; options: readonly (readonly [T, string])[]; value: T; onPick: (id: T) => void }) {
   return (
     <fieldset class="choices" data-feel="own">
       <legend>{legend}</legend>
@@ -236,14 +266,14 @@ function Touch() {
         <input type="checkbox" role="switch" checked={haptics} onChange={(event) => { setPrefs({ haptics: event.currentTarget.checked }); feel('right'); }} />
         <span>震動<span class="gloss">（安卓手機才有）</span></span>
       </label>
-      {haptics && <Pick legend="震動手感" name="buzz" options={BUZZES} value={buzz} onPick={(id) => setPrefs({ buzz: id })} />}
+      {haptics && <Samples legend="震動手感" name="buzz" options={BUZZES} value={buzz} onPick={(id) => setPrefs({ buzz: id })} />}
       <label class="switch">
         <input type="checkbox" role="switch" checked={sounds} onChange={(event) => { setPrefs({ sounds: event.currentTarget.checked }); feel('right'); }} />
         音效
       </label>
       {sounds && (
         <>
-          <Pick legend="音色" name="tone" options={TONES} value={tone} onPick={(id) => setPrefs({ tone: id })} />
+          <Samples legend="音色" name="tone" options={TONES} value={tone} onPick={(id) => setPrefs({ tone: id })} />
           <label class="volume">音量
             <input type="range" min="10" max="100" step="10" value={volume} onChange={(event) => { setPrefs({ volume: Number(event.currentTarget.value) }); feel('right'); }} />
           </label>
@@ -268,6 +298,7 @@ export function Settings() {
   return (
     <>
       <h1>設定</h1>
+      <Light />
       <Appearance />
       <Touch />
       <Daily />

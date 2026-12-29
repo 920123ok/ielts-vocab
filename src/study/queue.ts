@@ -23,11 +23,11 @@ interface Input {
 
 const related = (a: Card, b: Card) => a.synonyms.includes(b.word) || b.synonyms.includes(a.word);
 
-/** 程度低的先學；意思相近的字同一天學容易混淆，有別的字可學時先跳過。 */
+/** 自己加的、沒有標程度的字最先學，再從程度低的開始；意思相近的字同一天學容易混淆，有別的字可學時先跳過。 */
 function pickFresh(candidates: Card[], today: Card[], count: number): Card[] {
   const picked: Card[] = [];
   const skipped: Card[] = [];
-  for (const card of candidates.sort((a, b) => a.band - b.band || a.word.localeCompare(b.word, 'en'))) {
+  for (const card of candidates.sort((a, b) => (a.band ?? 0) - (b.band ?? 0) || a.word.localeCompare(b.word, 'en'))) {
     if (picked.length >= count) break;
     (([...today, ...picked].some((other) => related(card, other))) ? skipped : picked).push(card);
   }

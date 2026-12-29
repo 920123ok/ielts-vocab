@@ -16,7 +16,7 @@ export function Face({ card, open, from }: { card: Card; open: boolean; from: 'n
       <p class="headword" lang="en"><span>{card.word}</span></p>
       <p class="meta" lang="en">{card.ipa} {card.pos}</p>
       <SpeakButton text={card.word} label={`播放 ${card.word}`} />
-      <p class="meta">Band {card.band}　{card.topics.join('、')}</p>
+      <p class="meta">{[card.band && `Band ${card.band}`, card.topics.join('、')].filter(Boolean).join('　')}</p>
       <div class="answer" inert={!open}>
         <div>
           <p class="zh">{card.zh}</p>
@@ -27,10 +27,8 @@ export function Face({ card, open, from }: { card: Card; open: boolean; from: 'n
             <SpeakButton text={card.example} label="播放例句" />
           </div>
           <dl>
-            <dt>搭配詞</dt>
-            <dd lang="en">{card.collocations.join(', ')}</dd>
-            <dt>同義詞</dt>
-            <dd lang="en">{card.synonyms.join(', ')}</dd>
+            {card.collocations.length > 0 && <><dt>搭配詞</dt><dd lang="en">{card.collocations.join(', ')}</dd></>}
+            {card.synonyms.length > 0 && <><dt>同義詞</dt><dd lang="en">{card.synonyms.join(', ')}</dd></>}
           </dl>
         </div>
       </div>

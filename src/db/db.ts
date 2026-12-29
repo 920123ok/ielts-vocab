@@ -1,4 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { Annotation } from '../read/annotate';
+import type { Chapter } from '../read/epub';
+import type { TextInfo } from '../read/shelf';
 import type { Progress, ReviewLog } from '../study/schedule';
 import type { Card } from '../types';
 
@@ -7,12 +10,15 @@ interface Schema extends DBSchema {
   meta: { key: string; value: unknown };
   progress: { key: string; value: Progress };
   logs: { key: string; value: ReviewLog };
+  texts: { key: string; value: TextInfo };
+  chapters: { key: [id: string, chapter: number]; value: Chapter };
+  notes: { key: [id: string, chapter: number, block: number]; value: Annotation };
 }
 
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 2;
+const VERSION = 3;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -24,6 +30,11 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
       if (oldVersion < 2) {
         db.createObjectStore('progress', { keyPath: 'cardId' });
         db.createObjectStore('logs', { keyPath: 'id' });
+      }
+      if (oldVersion < 3) {
+        db.createObjectStore('texts', { keyPath: 'id' });
+        db.createObjectStore('chapters');
+        db.createObjectStore('notes');
       }
     },
     // 另一個視窗要升級資料結構時讓路，否則它會一直等

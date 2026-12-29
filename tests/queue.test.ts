@@ -33,6 +33,9 @@ describe('新卡', () => {
     expect(queue([card('a'), card('b')], [], 0).nextDueAt).toBeNull();
   });
   it('程度低的先學', () => expect(words([card('hard', 8), card('easy', 5), card('mid', 7)])).toEqual(['easy', 'mid', 'hard']));
+  it('沒有標程度的字（自己從文章加的）最先學', () => {
+    expect(words([card('easy', 5), { ...card('mine'), band: null }])).toEqual(['mine', 'easy']);
+  });
   it('意思相近的字盡量不排在同一天', () => {
     const cards = [card('alleviate', 6, ['mitigate']), card('mitigate', 6), card('zebra', 6)];
     expect(words(cards, [], 2)).toEqual(['alleviate', 'zebra']);

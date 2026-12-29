@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('五個分頁都能切換', async ({ page }) => {
   await page.goto('./');
-  for (const name of ['練習', '卡片', '統計', '設定']) {
+  for (const name of ['閱讀', '卡片', '統計', '設定']) {
     await page.getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
   }

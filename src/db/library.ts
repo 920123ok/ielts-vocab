@@ -3,6 +3,8 @@ import { SEED_CARDS } from '../data/seed';
 import { createStore } from '../lib/store';
 import { loadScheduler, type Mode, type Progress, type Rating, type ReviewLog, type Scheduler } from '../study/schedule';
 import type { Card } from '../types';
+import { SAMPLE, SAMPLE_ID, SAMPLE_NOTES } from '../data/sample';
+import { addText, saveNote } from '../read/shelf';
 import { allCards, openDb, saveReview, seedOnce, undoReview, type Db } from './db';
 
 export interface ReadyLibrary {
@@ -24,6 +26,11 @@ async function load(): Promise<void> {
   try {
     const [db, scheduler] = await Promise.all([openDb(), loadScheduler()]);
     await seedOnce(db, SEED_CARDS);
+    if (!(await db.get('meta', 'sample'))) {
+      await addText(db, SAMPLE, new Date(0), SAMPLE_ID);
+      await Promise.all(SAMPLE_NOTES.map((note, block) => saveNote(db, SAMPLE_ID, 0, block, note)));
+      await db.put('meta', true, 'sample');
+    }
     const [cards, progress] = await Promise.all([allCards(db), db.getAll('progress')]);
     library.set({ status: 'ready', db, scheduler, cards, progress: new Map(progress.map((p) => [p.cardId, p])) });
   } catch (error) {
@@ -53,6 +60,19 @@ function setProgress(cardId: string, value: Progress | undefined) {
   else progress.delete(cardId);
   library.set({ ...state, progress });
 }
+
+/** 同一個字只留一張，已經有的不覆蓋。 */
+export async function addCard(card: Omit<Card, 'id'>): Promise<{ card: Card; isNew: boolean }> {
+  const state = ready();
+  const existing = findCard(state.cards, card.word);
+  if (existing) return { card: existing, isNew: false };
+  const added = { ...card, id: `my-${card.word.toLowerCase()}` };
+  await state.db.put('cards', added);
+  library.set({ ...state, cards: await allCards(state.db) });
+  return { card: added, isNew: true };
+}
+
+export const findCard = (cards: readonly Card[], word: string) => cards.find((card) => card.word.toLowerCase() === word.toLowerCase());
 
 export interface Answered {
   log: ReviewLog;

@@ -896,15 +896,13 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 .mist { stop-color: color-mix(in oklab, var(--tone) 68%, var(--low)); }
 .night .mist { stop-color: color-mix(in oklab, var(--tone) 80%, var(--low)); }
 .stars { fill: #fdeed3; }
-/* 太陽沿著弧線走：橫向對齊下面的鐘點，高度是正弦，中午最高，6 點和 18 點在地平線 */
+/* 太陽和月亮的位置在 skyPlaces 算好，這裡只負責滑過去 */
 @property --hour { syntax: '<number>'; inherits: true; initial-value: 12; }
-.sun, .moon { position: absolute; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * (var(--hour) - 4) / 24); top: calc(64% - 46% * sin((var(--hour) - var(--rise)) * 15deg)); translate: -50% -50%; border-radius: 50%; transition: --hour 1100ms cubic-bezier(0.3, 0.1, 0.2, 1); }
+.sun, .moon { position: absolute; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * (var(--hour) - 4) / 24); translate: -50% -50%; border-radius: 50%; transition: --hour 1100ms cubic-bezier(0.3, 0.1, 0.2, 1), top 1100ms cubic-bezier(0.3, 0.1, 0.2, 1); }
 [data-held='true'] :is(.sun, .moon) { transition-duration: 120ms; }
 [data-motion='off'] :is(.sun, .moon) { transition: none; }
-.day { --rise: 6; }
-.night { --rise: 18; }
-.day > * { --hour: var(--sun); }
-.night > * { --hour: var(--moon); }
+.sun { --hour: var(--sun); top: var(--sun-top); }
+.moon { --hour: var(--moon); top: var(--moon-top); }
 /* 太陽由亮到暖，外面一層散開的柔光；月亮不加光圈 */
 .sun, .moon { width: var(--orb); height: var(--orb); }
 .sun { background: linear-gradient(160deg, #fff3c9, #ffd070 55%, #ffae5c); box-shadow: 0 0 1.25rem 0.25rem rgb(255 205 120 / 0.55), 0 0 4rem 1.5rem rgb(255 190 110 / 0.35); }

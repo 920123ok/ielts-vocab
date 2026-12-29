@@ -5,7 +5,7 @@ test('換配色和排版，重開還在', async ({ page }) => {
   const before = await page.locator('.shell').evaluate((shell) => getComputedStyle(shell).backgroundColor);
   await page.getByText('夜讀').click();
   await page.getByText(/^報章/).click();
-  await page.getByRole('group', { name: '明暗' }).getByText('一直暗').click();
+  await page.getByRole('group', { name: '明暗' }).getByText('常暗').click();
   await expect(page.locator('.shell')).not.toHaveCSS('background-color', before);
 
   await page.goto('./#/cards');
@@ -64,14 +64,14 @@ test('照時間開關燈：拉把手改時間，到點自己換', async ({ page 
   await page.goto('./#/settings');
   const html = page.locator('html');
   const choice = page.getByRole('group', { name: '明暗' });
-  // 選「一直暗」時天空也看得到，一拉把手就改成照時間
-  await choice.getByText('一直暗').click();
+  // 選「常暗」時天空也看得到，一拉把手就改成照時間
+  await choice.getByText('常暗').click();
   await expect(html).toHaveAttribute('data-mode', 'dark');
   const on = page.getByRole('slider', { name: '開燈時間' });
   await on.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowLeft');
-  await expect(choice.getByRole('radio', { name: '照時間' })).toBeChecked();
+  await expect(choice.getByRole('radio', { name: '自訂' })).toBeChecked();
   await expect(html).toHaveAttribute('data-mode', 'light');
   const sky = page.locator('.sky');
   await expect(sky).toContainText('早上 6 點 開燈，晚上 11 點 關燈');
@@ -91,10 +91,10 @@ test('照時間開關燈：拉把手改時間，到點自己換', async ({ page 
   await expect(sky).toContainText('凌晨 1 點 關燈');
   await expect(html).toHaveAttribute('data-mode', 'light');
 
-  // 開燈的把手推過頭，會停在關燈前兩小時
+  // 開燈的把手推過頭，會停在關燈前四小時
   await on.focus();
   await page.keyboard.press('End');
-  await expect(sky).toContainText('晚上 11 點 開燈');
+  await expect(sky).toContainText('晚上 9 點 開燈');
   await page.reload();
-  await expect(sky).toContainText('晚上 11 點 開燈，凌晨 1 點 關燈');
+  await expect(sky).toContainText('晚上 9 點 開燈，凌晨 1 點 關燈');
 });

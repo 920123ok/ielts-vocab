@@ -191,13 +191,13 @@ function Choice<K extends keyof Look>({ name, legend, options }: { name: K; lege
 }
 
 const LIGHTS: { label: string; set: Pick<Look, 'mode'> & Partial<Pick<Look, 'auto'>> }[] = [
-  { label: '照時間', set: { mode: 'system', auto: 'clock' } },
-  { label: '跟手機', set: { mode: 'system', auto: 'phone' } },
-  { label: '一直亮', set: { mode: 'light' } },
-  { label: '一直暗', set: { mode: 'dark' } },
+  { label: '自訂', set: { mode: 'system', auto: 'clock' } },
+  { label: '跟隨系統', set: { mode: 'system', auto: 'phone' } },
+  { label: '常亮', set: { mode: 'light' } },
+  { label: '常暗', set: { mode: 'dark' } },
 ];
 
-/** 天空永遠看得到；拉了把手就等於選「照時間」。 */
+/** 天空永遠看得到；拉了把手就等於選「自訂」。 */
 function Light() {
   const { look } = usePrefs();
   return (

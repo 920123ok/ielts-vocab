@@ -92,15 +92,23 @@ export function autoDark({ auto, on, off }: Pick<Look, 'auto' | 'on' | 'off'>, n
   return today < on || today >= off;
 }
 
-/** 太陽和月亮畫在幾點的位置（小時）。太陽 6 點升 18 點落，月亮接著走；拉把手時跟著手，平常在現在。 */
-export function skyHours({ on, off }: Pick<Look, 'on' | 'off'>, now: number, held = now): { sun: number; moon: number } {
-  const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-  const night = Math.max(off, 18.5 * 60);
-  return {
-    // 再早或再晚，太陽就完全在山後面，畫面會空掉
-    sun: clamp(held, clamp(on, 6.5 * 60, 17.5 * 60), clamp(off, 6.5 * 60, 17.5 * 60)) / 60,
-    moon: (now >= night ? now : (night + DAY_END) / 2) / 60,
-  };
+/** 太陽離把手至少這麼遠（分鐘），整顆才不會被切到。 */
+const INSET = 90;
+
+/**
+ * 太陽和月亮的位置：x 是下面刻度的鐘點，y 是離頂端幾 %。
+ * 太陽從開燈那邊升起，白天正中間最高，往關燈那邊落下，永遠整顆在亮的那一段、在山的上面；月亮在暗的那一段照樣走。
+ */
+export function skyPlaces({ on, off }: Pick<Look, 'on' | 'off'>, now: number): { sun: [x: number, y: number]; moon: [x: number, y: number] } {
+  const day = now > on && now < off ? (now - on) / (off - on) : 0.5;
+  const sun = (on + INSET + (off - on - 2 * INSET) * day) / 60;
+  // 14 點附近是山頂，太陽在那裡不能降太低
+  const dip = 10 + 12 * Math.min(1, Math.abs(sun - 14) / 6);
+  // 右邊的夜晚太窄就改到左邊
+  const [from, to] = off <= DAY_END - INSET ? [off + 75, DAY_END - 30] : [DAY_START - 10, on - 75];
+  const night = now > off ? (now - off) / (DAY_END - off) : 0.5;
+  const moon = (to > from ? from + (to - from) * night : (from + to) / 2) / 60;
+  return { sun: [sun, 16 + dip * (1 - Math.sin(Math.PI * day))], moon: [moon, 20 + 8 * (1 - Math.sin(Math.PI * night))] };
 }
 
 /** 開關燈：自動時先換成跟現在相反的，再按換另一種，最後回到自動。 */

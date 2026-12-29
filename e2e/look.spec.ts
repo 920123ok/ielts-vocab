@@ -82,7 +82,7 @@ test('照時間開關燈：拉把手改時間，到點自己換', async ({ page 
   const off = page.getByRole('slider', { name: '關燈時間' });
   await off.evaluate((input) => input.scrollIntoView({ block: 'center' })); // 不要停在底部選單後面
   const box = (await off.boundingBox())!;
-  const x = (hour: number) => box.x + 14 + (box.width - 28) * ((hour - 4) / 24);
+  const x = (hour: number) => box.x + 12 + (box.width - 24) * ((hour - 4) / 24);
   const y = box.y + box.height * 0.68; // 把手在下半部，不擋太陽
   await page.mouse.move(x(23), y);
   await page.mouse.down();

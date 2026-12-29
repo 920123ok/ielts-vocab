@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { autoDark, clockLabel, DEFAULT_LOOK, MARKERS, nextMode, readLook, skyPlaces, THEMES } from '../src/lib/look';
+import { autoDark, clockLabel, DEFAULT_LOOK, MARKERS, nextMode, readLook, skyHours, THEMES } from '../src/lib/look';
 
 it('外觀設定：認得的照用，缺的或不認得的換回預設', () => {
   expect(readLook(undefined)).toEqual(DEFAULT_LOOK);
@@ -21,18 +21,16 @@ it('照時間開關燈：關燈可以過午夜', () => {
   expect(readLook({ on: 1200, off: 480 })).toMatchObject({ on: DEFAULT_LOOK.on, off: DEFAULT_LOOK.off });
 });
 
-it('太陽從開燈升、往關燈落，中間最高，永遠整顆在亮的那一段', () => {
+it('太陽照鐘點走，拉把手時跟著走，永遠整顆在亮的那一段', () => {
   const day = { on: 360, off: 1380 };
-  const sun = (hour: number) => skyPlaces(day, hour * 60).sun;
-  expect(sun(7)[0]).toBeLessThan(sun(12)[0]);
-  expect(sun(12)[0]).toBeLessThan(sun(22)[0]);
-  expect(sun(14.5)).toEqual([14.5, 16]);
-  expect(sun(22)[1]).toBeGreaterThan(sun(14.5)[1]);
-  expect(sun(26)).toEqual([14.5, 16]); // 關燈後也不躲到山後面
+  const sun = (hour: number, held?: number) => skyHours(day, hour * 60, held).sun;
+  expect([sun(9), sun(12), sun(16)]).toEqual([9, 12, 16]);
+  expect([sun(5), sun(21), sun(26)]).toEqual([7.5, 17.5, 17.5]); // 太早太晚就停在低處，不躲到山後面
+  expect(sun(21, 11 * 60)).toBe(11);
   for (let on = 240; on <= 1440; on += 30) {
     for (let off = on + 240; off <= 1680; off += 30) {
       for (let now = 240; now < 1680; now += 30) {
-        const [x] = skyPlaces({ on, off }, now).sun;
+        const { sun: x } = skyHours({ on, off }, now);
         expect(x * 60 >= on + 90 && x * 60 <= off - 90, `${on} ${off} ${now}`).toBe(true);
       }
     }

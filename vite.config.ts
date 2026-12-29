@@ -2,6 +2,7 @@ import preact from '@preact/preset-vite';
 import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { WORD_PICS } from './src/data/word-pics.ts';
 
 // GitHub Pages 的專案網址是 https://<帳號>.github.io/<repo 名稱>/
 const base = '/ielts-vocab/';
@@ -50,7 +51,15 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,mp3,woff2,webmanifest}'] },
+      workbox: {
+        // 小圖有一千多張，安裝時只先存示範卡用到的，其他的看到才存
+        globPatterns: ['**/*.{js,css,html,svg,png,mp3,woff2,webmanifest}', `pics/{${Object.values(WORD_PICS).join(',')}}.webp`],
+        // 文章目錄每天會變：先問網路，離線或三秒沒回應就用上次的。打開過的文章另外存在 IndexedDB
+        runtimeCaching: [
+          { urlPattern: ({ url }) => url.pathname.endsWith('/library/index.json'), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
+          { urlPattern: ({ url }) => url.pathname.includes('/pics/'), handler: 'CacheFirst', options: { cacheName: 'pics' } },
+        ],
+      },
     }),
   ],
   test: { include: ['tests/**/*.test.ts'] },

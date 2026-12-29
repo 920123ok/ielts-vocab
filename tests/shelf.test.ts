@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
 import { openDb } from '../src/db/db';
-import { addText, getChapter, getNotes, listTexts, removeText, saveNote, savePlace } from '../src/read/shelf';
+import { addText, finish, getChapter, getNotes, isArticle, listTexts, removeText, saveArticle, saveNote, savePlace } from '../src/read/shelf';
 
 const book = (title: string) => ({ title, author: 'A', chapters: [{ title: 'One', blocks: [{ kind: 'text' as const, text: 'Hello there.' }] }, { title: 'Two', blocks: [] }] });
 const note = { units: [{ start: 0, end: 5, zh: '哈囉', pos: '', key: false }], hard: [] };
@@ -37,4 +37,21 @@ it('註解依章節分開存，刪書時一起刪，不動到別的書', async (
   expect(await getChapter(db, a, 0)).toBeUndefined();
   expect((await getNotes(db, a, 0)).size + (await getNotes(db, a, 1)).size).toBe(0);
   expect((await getNotes(db, b, 0)).size).toBe(1);
+});
+
+it('文章庫的文章帶出處，不會混進「我的書」；讀完記下日期', async () => {
+  const db = await openDb('library');
+  const article = {
+    id: 'fym-1', source: 'fym' as const, title: 'Sleep', date: '2026-01-02', added: '2026-12-29', topic: '健康' as const, pic: 'bed', tier: 1 as const, score: 0.4, words: 3,
+    authors: 'Ann Lee, Bo Wu', url: 'https://kids.frontiersin.org/1', blocks: [{ kind: 'text' as const, text: 'We all sleep.', zh: '我們都要睡覺。' }], glossary: [{ term: 'Sleep', en: 'rest' }],
+  };
+  const text = await saveArticle(db, article, new Date(2027, 0, 1));
+  expect(text).toMatchObject({ id: 'lib:fym-1', author: 'Ann Lee, Bo Wu', consent: true, article: { source: 'fym', url: article.url, glossary: article.glossary } });
+  expect((await getChapter(db, text.id, 0))?.blocks[0]?.zh).toBe('我們都要睡覺。');
+  expect(isArticle(text)).toBe(true);
+  await finish(db, text.id, new Date(2027, 0, 3));
+  expect((await listTexts(db))[0]!.finished).toEqual(new Date(2027, 0, 3));
+  // 再存一次不會蓋掉讀到的位置
+  await savePlace(db, text.id, { chapter: 0, block: 4 });
+  expect((await saveArticle(db, article, new Date(2027, 0, 5))).place.block).toBe(4);
 });

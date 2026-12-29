@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { useOfflineReady } from '../lib/offline';
+import { SOURCE_INFO } from '../library/sources';
 import { MODELS } from '../read/models';
 import { geminiKey, getPrefs, setGeminiKey, setPrefs, usePrefs } from '../lib/prefs';
 import { SEED_CARDS } from '../data/seed';
@@ -156,10 +157,18 @@ export function Settings() {
       <Device />
       <h2>素材來源</h2>
       <p class="gloss">
-        內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。主題動圖改自{' '}
-        <a href="https://googlefonts.github.io/noto-emoji-animation/">Google Noto Animated Emoji</a>（
-        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），已縮小尺寸並減少影格。英文字型是{' '}
+        內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。單字和文章旁的小圖是{' '}
+        <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。英文字型是{' '}
         <a href="https://github.com/productiontype/Newsreader">Newsreader</a>（SIL OFL 1.1）。
+      </p>
+      <p class="gloss">
+        單字等級來自 <a href="https://www.cefr-j.org/">The CEFR-J Wordlist Version 1.5</a>（Compiled by Yukio Tono, Tokyo University of Foreign Studies）和{' '}
+        <a href="https://github.com/openlanguageprofiles/olp-en-cefrj">Octanove Vocabulary Profile</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>）。
+      </p>
+      <p class="gloss">
+        文章庫的文章來自{' '}
+        {Object.values(SOURCE_INFO).map(({ name, home, licence }, index) => <>{index > 0 && '、'}<a href={home}>{name}</a>（{licence}）</>)}
+        。每篇文末有作者和原文連結。
       </p>
     </>
   );

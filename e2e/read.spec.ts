@@ -1,5 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { strToU8, zipSync } from 'fflate';
+import { tapWord } from './tap';
+
+// 這裡測自己的書；文章庫在 library.spec.ts
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('prefs', JSON.stringify({ shelf: 'mine', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') }))));
 
 const SENTENCE = 'The harbour wall had stood for centuries before the storm carried it away.';
 const page = (body: string) => `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body>${body}</body></html>`;
@@ -13,25 +17,6 @@ function epub(): Buffer {
     'b.xhtml': page(`<h1>Evening</h1>${filler}`),
   };
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)]))));
-}
-
-/** 點畫面上某個字的正中央。 */
-async function tapWord(reader: Locator, word: string) {
-  await expect(reader.locator('article')).toContainText(word);
-  const at = await reader.locator('article').evaluate((article, target) => {
-    const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const start = walker.currentNode.textContent!.indexOf(target);
-      if (start < 0) continue;
-      const range = document.createRange();
-      range.setStart(walker.currentNode, start);
-      range.setEnd(walker.currentNode, start + target.length);
-      const box = range.getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    }
-    throw new Error(`找不到 ${target}`);
-  }, word);
-  await reader.page().mouse.click(at.x, at.y);
 }
 
 async function importBook(page: Page) {
@@ -96,6 +81,24 @@ test('沒有金鑰時，點字說明怎麼開啟註解，也能自己填意思',
   await expect(sheet.getByRole('status')).toContainText('已加入');
 });
 
+test('面板一出現就打字，字不會被清掉', async ({ page }) => {
+  const reader = await importBook(page);
+  await expect(reader.locator('article')).toContainText('centuries');
+  // 在畫面更新的當下填字，模擬慢的裝置
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      const input = document.querySelector<HTMLInputElement>('.sheet .own');
+      if (!input) return;
+      observer.disconnect();
+      input.value = '好幾世紀';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }).observe(document.querySelector('.reader')!, { childList: true, subtree: true });
+  });
+  await tapWord(reader, 'centuries');
+  await page.waitForTimeout(300);
+  await expect(reader.getByRole('textbox', { name: '自己填中文意思' })).toHaveValue('好幾世紀');
+});
+
 test.describe('Gemini（模擬回應）', () => {
   const note = {
     units: SENTENCE.replace('.', '').split(' ').map((t) => `${t === 'centuries' ? '*' : ''}${t}|${t} 的意思|`),
@@ -158,7 +161,7 @@ test.describe('Gemini（模擬回應）', () => {
     const sheet = reader.getByRole('region', { name: '單字解釋' });
     await sheet.getByRole('button', { name: /^同意/ }).click();
     await expect(sheet.locator('.sheet-zh')).toBeVisible();
-    const card = { word: 'storm', ipa: '/stɔːm/', pos: 'n.', en: 'very bad weather', zh: '暴風雨', exampleZh: '譯文', collocations: ['a violent storm'], synonyms: [], topics: ['環境'], band: 5 };
+    const card = { word: 'storm', ipa: '/stɔːm/', pos: 'n.', en: 'very bad weather', zh: '暴風雨', exampleZh: '譯文', collocations: ['a violent storm'], synonyms: [], topics: ['環境'], band: 5, emojis: ['🌪️', '⛈️'] };
     await page.unroute('https://generativelanguage.googleapis.com/**');
     await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill(reply(card)));
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
@@ -166,6 +169,12 @@ test.describe('Gemini（模擬回應）', () => {
     await tapWord(reader, 'carried');
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
     await expect(sheet.getByRole('status')).toContainText('單字卡裡已經有 storm');
+
+    await reader.getByRole('button', { name: '關閉' }).click();
+    await page.goto('./#/cards');
+    await page.getByRole('searchbox').fill('storm');
+    await page.getByRole('button', { name: /^storm/ }).click();
+    await expect(page.getByRole('dialog', { name: '單字卡' }).locator('.art')).toHaveAttribute('src', /tornado/);
   });
 
   test('設定裡換模型，之後的註解改用它；可以重新註解同一段', async ({ page }) => {

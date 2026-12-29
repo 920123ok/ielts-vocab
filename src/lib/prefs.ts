@@ -1,3 +1,4 @@
+import type { Browse } from '../library/browse';
 import { DEFAULT_MODEL, MODELS } from '../read/models';
 import { createStore } from './store';
 
@@ -11,6 +12,13 @@ export interface Prefs {
   autoNotes: boolean;
   /** 註解用的 Gemini 模型。 */
   model: string;
+  /** 閱讀分頁上次停在文章庫還是自己的書。 */
+  shelf: 'library' | 'mine';
+  browse: Browse;
+  /** B2 以上的字換顏色。 */
+  colourWords: boolean;
+  /** 有譯文的段落一律顯示中文。 */
+  showZh: boolean;
 }
 
 const KEY_GEMINI = 'gemini-key';
@@ -33,7 +41,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true, model: DEFAULT_MODEL };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

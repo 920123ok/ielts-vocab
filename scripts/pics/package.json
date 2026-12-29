@@ -1,0 +1,11 @@
+{
+  "name": "pics",
+  "private": true,
+  "description": "從 Google Noto Emoji 產生單字卡和文章的小圖，和 app 分開安裝",
+  "type": "module",
+  "dependencies": {
+    "@iconify-json/noto": "^1.2.0",
+    "emojibase-data": "^18.0.0",
+    "sharp": "^0.34.0"
+  }
+}

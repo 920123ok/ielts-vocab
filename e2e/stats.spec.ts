@@ -76,6 +76,7 @@ test('第一次使用時說明之後會看到什麼', async ({ page }) => {
 test('讀文章會記時間、字數和查字次數，放著不動不會一直算', async ({ page }) => {
   await page.clock.install({ time: EVENING });
   await page.goto('./#/read');
+  await page.getByText('我的書', { exact: true }).click();
   await page.getByRole('button', { name: /^Why cities/ }).click();
   const reader = page.getByRole('dialog', { name: '閱讀' });
   await reader.locator('.key').first().click();

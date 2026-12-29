@@ -3,6 +3,8 @@ import { strFromU8, unzipSync } from 'fflate';
 export interface Block {
   kind: 'heading' | 'text';
   text: string;
+  /** 有人翻譯好的中文，文章庫的雙語文章才有。 */
+  zh?: string;
 }
 export interface Chapter {
   title: string;

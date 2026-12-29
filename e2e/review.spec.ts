@@ -144,7 +144,7 @@ test('評分按鈕在畫面下方，大小好按，畫面不會左右捲動', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('單字上下左右置中，動圖不會蓋到單字', async ({ page }) => {
+test('單字上下左右置中，小圖不會蓋到單字', async ({ page }) => {
   const review = await start(page);
   const stage = (await review.locator('.stage').boundingBox())!;
   const face = (await review.locator('.face').boundingBox())!;

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLibrary, type ReadyLibrary } from '../db/library';
+import { setPrefs, usePrefs } from '../lib/prefs';
 import { ImportError, parseEpub, type Book, type ImportFailure } from '../read/epub';
-import { addText, listTexts, removeText, type TextInfo } from '../read/shelf';
+import { addText, isArticle, listTexts, removeText, type TextInfo } from '../read/shelf';
 import { parsePasted } from '../read/text';
+import { ArticleLibrary } from './library';
 import { Reader } from './reader';
 
 const PROBLEM: Record<ImportFailure, string> = {
@@ -22,28 +24,28 @@ async function readFile(file: File): Promise<Book> {
   return parseEpub(new Uint8Array(await file.arrayBuffer()));
 }
 
-function Shelf({ library }: { library: ReadyLibrary }) {
+function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: number; onOpen: (text: TextInfo) => void }) {
   const { db } = library;
   const [texts, setTexts] = useState<TextInfo[]>([]);
-  const [open, setOpen] = useState<TextInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [pasted, setPasted] = useState('');
   const paste = useRef<HTMLDialogElement>(null);
 
   const refresh = async () => {
-    const list = await listTexts(db);
+    const list = (await listTexts(db)).filter((text) => !isArticle(text));
     setTexts(list);
     return list;
   };
-  useEffect(() => void refresh(), []);
+  useEffect(() => void refresh(), [closed]);
 
   const add = async (load: () => Promise<Book> | Book) => {
     setBusy(true);
     setProblem('');
     try {
       const id = await addText(db, await load(), new Date());
-      setOpen((await refresh()).find((text) => text.id === id) ?? null);
+      const added = (await refresh()).find((text) => text.id === id);
+      if (added) onOpen(added);
       return true;
     } catch (error) {
       if (!(error instanceof ImportError)) console.error(error);
@@ -78,7 +80,7 @@ function Shelf({ library }: { library: ReadyLibrary }) {
       <ul class="entries">
         {texts.map((text) => (
           <li key={text.id} class="entry">
-            <button type="button" class="row" onClick={() => setOpen(text)}>
+            <button type="button" class="row" onClick={() => onOpen(text)}>
               <span class="word" lang="en">{text.title}</span>
               <span class="gloss">
                 {text.author}
@@ -120,7 +122,25 @@ function Shelf({ library }: { library: ReadyLibrary }) {
           </div>
         </form>
       </dialog>
+    </>
+  );
+}
 
+function Shelves({ library }: { library: ReadyLibrary }) {
+  const { shelf } = usePrefs();
+  const [open, setOpen] = useState<TextInfo | null>(null);
+  const [closed, setClosed] = useState(0);
+  return (
+    <>
+      <fieldset class="segmented" aria-label="書架">
+        {([['library', '文章庫'], ['mine', '我的書']] as const).map(([id, name]) => (
+          <label key={id}>
+            <input type="radio" name="shelf" class="hidden" checked={shelf === id} onChange={() => setPrefs({ shelf: id })} />
+            {name}
+          </label>
+        ))}
+      </fieldset>
+      {shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
       {open && (
         <Reader
           key={open.id}
@@ -128,7 +148,7 @@ function Shelf({ library }: { library: ReadyLibrary }) {
           text={open}
           onClose={() => {
             setOpen(null);
-            void refresh();
+            setClosed(closed + 1);
           }}
         />
       )}
@@ -141,7 +161,7 @@ export function Read() {
   return (
     <>
       <h1>閱讀</h1>
-      {library.status === 'ready' && <Shelf library={library} />}
+      {library.status === 'ready' && <Shelves library={library} />}
       {library.status === 'error' && <p class="lead" role="alert">讀不到這台裝置上的資料。請關掉其他開著單字簿的視窗，再重新開啟。</p>}
     </>
   );

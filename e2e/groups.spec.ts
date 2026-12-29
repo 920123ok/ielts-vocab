@@ -44,3 +44,12 @@ test('下載備份，到另一台還原', async ({ page, browser }) => {
   await expect(other.getByRole('status')).toHaveText('還原好了：加入 0 張卡，更新 1 張卡的進度。');
   await other.context().close();
 });
+
+test('點主題卡只看那一類，卡上有學過幾張', async ({ page }) => {
+  await page.goto('./#/cards');
+  const deck = page.getByRole('list', { name: '主題進度' }).getByRole('button', { name: /教育/ });
+  await expect(deck).toContainText(/0 \/ \d+/);
+  await deck.click();
+  await expect(page.getByRole('combobox', { name: '主題' })).toHaveValue('教育');
+  await expect(page.getByRole('list', { name: '主題進度' })).toHaveCount(0);
+});

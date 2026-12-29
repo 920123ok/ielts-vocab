@@ -32,6 +32,11 @@ export function Cards() {
   const { newLimit } = usePrefs();
   const now = useNow();
   const groups = useMemo(() => (sorter && state.status === 'ready' ? sorter.groupsIn(mine, state.progress, state.scheduler.memoryDays) : null), [sorter, state, mine]);
+  const topics = useMemo(() => {
+    if (!sorter || !groups || state.status !== 'ready') return [];
+    const learned = new Map(sorter.groupsIn(mine.filter(({ id }) => state.progress.has(id)), state.progress, state.scheduler.memoryDays).topic);
+    return groups.topic.map(([topic, count]) => ({ topic, count, learned: learned.get(topic) ?? 0 }));
+  }, [sorter, groups, state, mine]);
   const picked = Object.values(pick).some(Boolean);
   const group = useMemo(() => (sorter && state.status === 'ready' && picked ? mine.filter((card) => sorter.inGroup(card, pick, state.progress, state.scheduler.memoryDays)) : mine), [sorter, state, mine, pick, picked]);
   const hits = useMemo(() => searchCards(group, query), [group, query]);
@@ -73,6 +78,19 @@ export function Cards() {
             value={query}
             onInput={(event) => setQuery(event.currentTarget.value)}
           />
+          {sorter && kind === 'word' && !picked && !query && topics.length > 1 && (
+            <ul class="decks" aria-label="主題進度">
+              {topics.map(({ topic, count, learned }) => (
+                <li key={topic}>
+                  <button type="button" onClick={() => setPick({ ...EVERYTHING, topic })}>
+                    <span>{topic}</span>
+                    <progress aria-label="學過的" value={learned} max={count} />
+                    <small>{learned} / {count}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <div class="filters">
             {groups && FILTERS.filter(({ key }) => groups[key].length > 1 || pick[key]).map(({ key, name, show }) => (
               <select key={key} aria-label={name} value={pick[key]} data-on={pick[key] !== ''} onChange={(event) => setPick({ ...pick, [key]: event.currentTarget.value })}>

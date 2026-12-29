@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { cardKey, isGo, useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
+import { toss } from '../lib/toss';
 import { closeViewer, useViewing, viewCard, type Viewing } from '../lib/viewer';
 import { stopSpeaking } from '../speech/speak';
 import { Face } from './face';
@@ -22,6 +23,7 @@ function Viewer({ cards, index }: Viewing) {
   const go = (to: 'next' | 'previous') => {
     const target = index + (to === 'next' ? 1 : -1);
     if (!cards[target]) return;
+    toss(slider.current, to)();
     stopSpeaking();
     setOpen(false);
     setDirection(to);
@@ -72,11 +74,13 @@ function Viewer({ cards, index }: Viewing) {
           const start = drag.current;
           drag.current = null;
           if (!start) return;
-          moveTo(0, true);
           if (start.moved) {
             const result = resolveSwipe(event.clientX - start.x, event.timeStamp - start.at, event.currentTarget.clientWidth);
             if (result !== 'stay') go(result);
-          } else if (!(event.target as Element).closest('button')) {
+          }
+          moveTo(0, true);
+          if (start.moved) return;
+          if (!(event.target as Element).closest('button')) {
             toggle();
           }
         }}

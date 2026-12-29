@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { answerCard, undoAnswer, type Answered, type ReadyLibrary } from '../db/library';
 import { cardKey, isGo, useKeys } from '../lib/keys';
 import { usePrefs } from '../lib/prefs';
+import { toss } from '../lib/toss';
 import { stopSpeaking } from '../speech/speak';
 import { finishedTitle, formatInterval, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
@@ -47,7 +48,10 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
     if (busy.current) return;
     busy.current = true;
     try {
-      setHistory(await work());
+      const fly = to === 'next' && toss(dialog.current?.querySelector<HTMLElement>('.slider'), to); // 存檔時畫面就會換成下一張，先複製
+      const next = await work();
+      if (fly) fly();
+      setHistory(next);
       stopSpeaking();
       setFailed(false);
       setRevealed(null);

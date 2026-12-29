@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { isGo, useKeys } from '../lib/keys';
 import { useLibrary } from '../db/library';
 import { useInstall } from '../lib/install';
 import { useNow } from '../lib/now';
@@ -15,6 +16,12 @@ export function Today() {
   const { canInstall, install } = useInstall();
   const now = useNow();
   const [reviewing, setReviewing] = useState(false);
+  useKeys((event) => {
+    if (!isGo(event) || event.target instanceof HTMLAnchorElement || document.querySelector('dialog[open]')) return;
+    if (library.status !== 'ready' || buildQueue({ cards: library.cards, progress: library.progress, newLimit, now }).cards.length === 0) return;
+    event.preventDefault();
+    setReviewing(true);
+  });
 
   if (library.status === 'loading') return <h1 class="hidden">今日</h1>;
   if (library.status !== 'ready') {
@@ -48,7 +55,7 @@ export function Today() {
           </>
         )}
       </div>
-      {cards.length > 0 && <button type="button" class="start" onClick={() => setReviewing(true)}>開始複習</button>}
+      {cards.length > 0 && <button type="button" class="start" onClick={() => setReviewing(true)}>開始複習<kbd aria-hidden="true">Enter</kbd></button>}
       {canInstall && <button type="button" class="quiet" onClick={install}>把單字簿安裝到這台裝置</button>}
       {reviewing && <Review library={library} onClose={() => setReviewing(false)} />}
     </div>

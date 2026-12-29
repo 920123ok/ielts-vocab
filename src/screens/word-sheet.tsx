@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { addCard, findCard, type ReadyLibrary } from '../db/library';
 import { pictureOf } from '../lib/pics';
 import { geminiKey, getPrefs } from '../lib/prefs';
-import { makeCard, type Annotation, type HardSentence, type Level, type Unit } from '../read/annotate';
+import { makeCard, makePattern, type Annotation, type HardSentence, type Level, type Unit } from '../read/annotate';
 import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
 import type { NoteState } from '../read/use-notes';
 import type { CefrLevel } from '../library/words';
@@ -50,6 +50,32 @@ function Hard({ hard }: { hard: HardSentence }) {
           </div>
         ))}
       </dl>
+    </>
+  );
+}
+
+function AddPattern({ library, hard, sentence, access }: { library: ReadyLibrary; hard: HardSentence; sentence: string; access: Access }) {
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState('');
+  const existing = library.cards.find((card) => card.pattern && card.example === sentence);
+  if (existing) return <p class="gloss" role="status">已做成句型卡：<span lang="en">{existing.word}</span></p>;
+  const add = async () => {
+    setSaving(true);
+    setProblem('');
+    try {
+      const { card, isNew } = await addCard(await makePattern(access, sentence, hard));
+      if (!isNew) setProblem(`句型卡裡已經有 ${card.word}`);
+    } catch (error) {
+      if (!(error instanceof GeminiError)) console.error(error);
+      setProblem(error instanceof GeminiError ? GEMINI_MESSAGE[error.reason] : '句型卡沒有存下來，請再試一次。');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <>
+      <button type="button" class="add" disabled={saving} onClick={add}>{saving ? '製作句型卡中' : '做成句型卡'}</button>
+      {problem && <p class="problem" role="alert">{problem}</p>}
     </>
   );
 }
@@ -108,6 +134,7 @@ function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
 export function WordSheet({ library, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
   const key = geminiKey.use();
   const word = selection.kind === 'word' ? selection.word : '';
+  const access = consent && key ? { key, model: getPrefs().model } : null;
 
   return (
     <section class="sheet" aria-label={selection.kind === 'word' ? '單字解釋' : '難句解析'}>
@@ -165,7 +192,8 @@ export function WordSheet({ library, selection, unit, term, level, note, state, 
         </p>
       )}
       {note && state && state !== 'loading' && <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>}
-      {selection.kind === 'word' && <AddCard key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={consent && key ? { key, model: getPrefs().model } : null} />}
+      {selection.kind === 'word' && <AddCard key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={access} />}
+      {selection.kind === 'hard' && access && <AddPattern key={selection.sentence} library={library} hard={selection.hard} sentence={selection.sentence} access={access} />}
       {word && <ChainButton word={word} />}
     </section>
   );

@@ -4,6 +4,21 @@ export type Topic = (typeof TOPICS)[number];
 export const BANDS = [5, 6, 7, 8] as const;
 export type Band = (typeof BANDS)[number];
 
+/** 句型卡比單字卡多的部分。這時 word 是句型、zh 是句型的意思、example 是要挖空的句子。 */
+export interface Pattern {
+  /** 什麼時候用、要注意的文法。 */
+  use: string;
+  /** 要挖空的字，照抄 example，依出現順序。 */
+  blanks: string[];
+  /** 句子拆解；內建的句型沒有。 */
+  parts: { label: string; en: string; note: string }[];
+  /** 仿寫題（中文）和參考寫法。 */
+  prompt: string;
+  answer: string;
+  /** 自己寫的句子。 */
+  mine?: string;
+}
+
 export interface Card {
   id: string;
   word: string;
@@ -21,4 +36,5 @@ export interface Card {
   band: Band | null;
   /** 幫助聯想的小圖，名稱見 src/data/pics.ts。沒有就用單字去找。 */
   pic?: string;
+  pattern?: Pattern;
 }

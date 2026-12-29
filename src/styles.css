@@ -360,3 +360,27 @@ mark { background: linear-gradient(transparent 55%, var(--marker) 55% 92%, trans
 .links [aria-current] { font-weight: 700; }
 .links small { display: block; color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
 .chain-open { border: 1.5px solid currentColor; margin: 0.25rem 0 0 0.5rem; }
+
+/* 句型卡 */
+.pattern-zh { font-size: 1.375rem; font-weight: 700; line-height: 1.5; margin: 1rem 0 !important; }
+.cloze { font: 400 1.5rem/1.6 var(--serif); }
+.blank { border-bottom: 2.5px solid var(--accent); }
+.pattern .answer .speak { margin: 0.5rem auto 0; }
+.template { font: 400 1.75rem/1.35 var(--serif); padding-top: 0.75rem; }
+.pattern .zh { padding: 0 0 0.5rem; font-size: 1.25rem; }
+.pattern .parts { margin-top: 1rem; text-align: left; }
+.practice { display: grid; gap: 0.75rem; justify-items: center; margin-top: 1rem; padding: 0.75rem 3px 3px; border-top: 1px solid var(--rule); }
+.practice textarea { width: 100%; padding: 0.75rem; border: 1.5px solid var(--ink); border-radius: 0.5rem; background: var(--paper); color: inherit; font: 1.25rem/1.5 var(--serif); resize: vertical; user-select: text; }
+.reference { font: 400 1.25rem/1.5 var(--serif); }
+.offer { margin: 1rem 0; }
+
+/* 按鍵提示，只在有滑鼠和鍵盤的裝置顯示 */
+kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid currentColor; border-radius: 0.25rem; font: 500 0.8125rem/1.4 system-ui, sans-serif; opacity: 0.75; }
+.shortcuts kbd { display: inline-block; margin: 0 0.375rem 0 0; }
+.shortcuts dt { color: var(--ink); }
+.shortcuts dd { font: inherit; }
+.shortcuts { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  kbd { display: inline-block; vertical-align: middle; }
+  .shortcuts { display: block; }
+}

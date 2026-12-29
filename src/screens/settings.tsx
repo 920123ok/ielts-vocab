@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
+import { SHORTCUTS } from '../lib/keys';
 import { useOfflineReady } from '../lib/offline';
 import { SOURCE_INFO } from '../library/sources';
 import { MODELS } from '../read/models';
@@ -155,6 +156,13 @@ export function Settings() {
       </label>
       <Gemini />
       <Device />
+      <div class="shortcuts">
+        <h2>鍵盤快捷鍵</h2>
+        <dl>
+          {SHORTCUTS.map(([keys, action]) => <div key={action}><dt>{keys.map((key) => <kbd key={key}>{key}</kbd>)}</dt><dd>{action}</dd></div>)}
+        </dl>
+      </div>
+
       <h2>素材來源</h2>
       <p class="gloss">
         內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。單字和文章旁的小圖是{' '}

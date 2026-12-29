@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
-import { applyLook, LAYOUTS, MARKERS, MODES, THEMES, type Look } from '../lib/look';
+import { feel } from '../lib/feel';
+import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, MODES, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
 import { Backup } from './backup';
 import { ImportWords } from './import-words';
 import { CalendarButton } from './calendar-button';
@@ -175,12 +176,36 @@ function Choice<K extends keyof Look>({ name, legend, options }: { name: K; lege
 function Appearance() {
   const { look } = usePrefs();
   return (
-    <>
+    <section class="appearance">
       <h2>外觀</h2>
+      <p class="specimen" lang="en">Trees <span class="marked">mitigate</span> the heat.</p>
       <Choice name="theme" legend="配色" options={THEMES} />
       {look.theme !== 'night' && <Choice name="mode" legend="明暗" options={MODES} />}
       <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
+      <Choice name="font" legend="英文字型" options={FONTS} />
+      <Choice name="weight" legend="英文字粗細" options={WEIGHTS} />
       <Choice name="marker" legend="螢光筆" options={MARKERS} />
+      <Choice name="stroke" legend="筆畫粗細" options={STROKES} />
+      <Choice name="ink" legend="筆畫濃淡" options={INKS} />
+    </section>
+  );
+}
+
+function Touch() {
+  const { haptics, sounds } = usePrefs();
+  return (
+    <>
+      <h2>手感</h2>
+      <Choice name="turn" legend="看答案時" options={TURNS} />
+      <Choice name="motion" legend="動畫" options={MOTIONS} />
+      <label class="switch">
+        <input type="checkbox" role="switch" checked={haptics} onChange={(event) => { setPrefs({ haptics: event.currentTarget.checked }); feel('right'); }} />
+        <span>震動<span class="gloss">（安卓手機才有）</span></span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" role="switch" checked={sounds} onChange={(event) => { setPrefs({ sounds: event.currentTarget.checked }); feel('right'); }} />
+        音效
+      </label>
     </>
   );
 }
@@ -198,6 +223,7 @@ export function Settings() {
     <>
       <h1>設定</h1>
       <Appearance />
+      <Touch />
       <Daily />
       <h2>發音</h2>
       <p class="lead">點一個聲音就會試聽，並設為預設。</p>
@@ -234,7 +260,9 @@ export function Settings() {
         <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。文法檢查用 <a href="https://github.com/automattic/harper">Harper</a>，看題本用{' '}
         <a href="https://github.com/mozilla/pdf.js">PDF.js</a>（都是 <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>）。詞形變化取自{' '}
         <a href="https://github.com/bonaysoft/engra">engra</a>（MIT）。英文字型是{' '}
-        <a href="https://github.com/productiontype/Newsreader">Newsreader</a>（SIL OFL 1.1）。
+        <a href="https://github.com/productiontype/Newsreader">Newsreader</a>、<a href="https://github.com/googlefonts/literata">Literata</a>、<a href="https://github.com/cyrealtype/Lora-Cyrillic">Lora</a>、<a href="https://github.com/googlefonts/nunito">Nunito</a> 和{' '}
+        <a href="https://github.com/googlefonts/atkinson-hyperlegible-next">Atkinson Hyperlegible Next</a>（都是 SIL OFL 1.1）。音效用 <a href="https://github.com/danielwh2/cuelume">Cuelume</a>（MIT），紙花用{' '}
+        <a href="https://github.com/catdad/canvas-confetti">canvas-confetti</a>（ISC）。
       </p>
       <p class="gloss">
         單字等級來自 <a href="https://www.cefr-j.org/">The CEFR-J Wordlist Version 1.5</a>（Compiled by Yukio Tono, Tokyo University of Foreign Studies）和{' '}

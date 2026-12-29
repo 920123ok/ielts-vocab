@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { answerCard, undoAnswer, type Answered, type ReadyLibrary } from '../db/library';
 import { cardKey, isGo, useKeys } from '../lib/keys';
 import { usePrefs } from '../lib/prefs';
-import { toss } from '../lib/toss';
+import { burst, feel } from '../lib/feel';
+import { toss, useTurn } from '../lib/toss';
 import { stopSpeaking } from '../speech/speak';
 import { finishedTitle, formatInterval, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
@@ -43,9 +44,17 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
   /** 翻開答案的時間，按鈕上的間隔從這時起算。評分一存檔進度就換了，不必等下面的狀態更新才蓋回答案。 */
   const revealedAt = revealed && revealed.cardId === card?.id && revealed.before === before ? revealed.at : null;
   const due = revealedAt && scheduler.preview(before, revealedAt);
-  const reveal = (input?: string) => card && !revealedAt && setRevealed({ cardId: card.id, before, at: new Date(), ...(input !== undefined && { input }) });
   const mode = card ? modeFor({ card, progress: before, practice, words: cards.filter((one) => !one.pattern).length, memoryDays: scheduler.memoryDays }) : 'meaning';
   const asking = mode !== 'meaning' && !revealedAt;
+  const { slider, keep } = useTurn(revealedAt !== null);
+  const reveal = (input?: string) => {
+    if (!card || revealedAt) return;
+    const answered = mode !== 'meaning' && checkSpelling(input ?? '', card.word);
+    feel(mode === 'meaning' ? 'flip' : answered ? 'right' : 'wrong');
+    if (answered) void burst(dialog.current?.querySelector('footer')?.getBoundingClientRect());
+    keep();
+    setRevealed({ cardId: card.id, before, at: new Date(), ...(input !== undefined && { input }) });
+  };
   const choices = card && asking && mode === 'listening' ? choicesFor(card, cards) : [];
   /** 拼字或聽力答對了沒；看英文想中文時是 null。 */
   const right = card && revealedAt && mode !== 'meaning' ? checkSpelling(revealed?.input ?? '', card.word) : null;
@@ -55,7 +64,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
     if (busy.current) return;
     busy.current = true;
     try {
-      const fly = to === 'next' && toss(dialog.current?.querySelector<HTMLElement>('.slider'), to); // 存檔時畫面就會換成下一張，先複製
+      const fly = to === 'next' && toss(slider.current, to); // 存檔時畫面就會換成下一張，先複製
       const next = await work();
       if (fly) fly();
       setHistory(next);
@@ -71,8 +80,18 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
       busy.current = false;
     }
   };
-  const rate = (rating: Rating) =>
-    card && save(async () => [...history, await answerCard(card.id, rating, mode, new Date())], 'next');
+  const rate = (rating: Rating) => {
+    if (!card || busy.current) return;
+    const button = dialog.current?.querySelector(`[data-rating="${rating}"]`)?.getBoundingClientRect();
+    void save(async () => {
+      const next = [...history, await answerCard(card.id, rating, mode, new Date())];
+      // 存成功才慶祝；最後一張噴滿
+      const last = queue.cards.length === 1;
+      feel(rating === 1 ? 'wrong' : last ? 'done' : 'right');
+      if (rating > 1) void burst(last ? undefined : button);
+      return next;
+    }, 'next');
+  };
   const undo = () =>
     save(async () => {
       await undoAnswer(history.at(-1)!);
@@ -106,7 +125,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
       </header>
       <progress aria-label="今天的進度" value={history.length} max={Math.max(1, total)} />
       <div class="stage" onClick={(event) => !(event.target as Element).closest('button, textarea, input') && !asking && reveal()}>
-        <div class="slider">
+        <div ref={slider} class="slider">
           {card && asking ? (
             mode === 'spelling'
               ? <Spelling key={`${card.id}-${history.length}`} card={card} onAnswer={reveal} />
@@ -131,7 +150,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
       {!card ? (
         <footer class="single"><button type="button" class="main" onClick={() => dialog.current?.close()}>{only ? '回到卡片' : '回到今日'}</button></footer>
       ) : due ? (
-        <footer class="rate">
+        <footer class="rate" data-feel="own">
           {RATINGS.map(({ rating, label }) => (
             <button key={rating} type="button" data-rating={rating} onClick={() => rate(rating)}>
               <span>{label}<kbd aria-hidden="true">{rating}</kbd></span>
@@ -140,12 +159,12 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
           ))}
         </footer>
       ) : asking ? (
-        <footer class={mode === 'spelling' ? 'pair' : 'single'}>
+        <footer class={mode === 'spelling' ? 'pair' : 'single'} data-feel="own">
           <button type="button" onClick={() => reveal('')}>不知道</button>
           {mode === 'spelling' && <button type="submit" form={SPELLING_FORM} class="main">檢查<kbd aria-hidden="true">Enter</kbd></button>}
         </footer>
       ) : (
-        <footer class="single"><button type="button" class="main" onClick={() => reveal()}>看答案<kbd aria-hidden="true">Enter</kbd></button></footer>
+        <footer class="single" data-feel="own"><button type="button" class="main" onClick={() => reveal()}>看答案<kbd aria-hidden="true">Enter</kbd></button></footer>
       )}
     </dialog>
   );

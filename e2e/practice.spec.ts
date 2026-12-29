@@ -11,7 +11,7 @@ async function again(page: Page, prefs: object) {
   await page.goto('./');
   await page.getByRole('button', { name: '開始複習' }).click();
   const review = page.getByRole('dialog', { name: '每日複習' });
-  const word = await review.locator('.headword').innerText();
+  const word = await review.locator('.slider:not(.copy) .headword').innerText();
   await review.getByRole('button', { name: '看答案' }).click();
   await review.getByRole('button', { name: /^重來/ }).click();
   return { review, word };
@@ -25,7 +25,7 @@ test('看中文拼英文：拼錯看得到自己拼的，拼對按 Enter 換下�
   await input.fill('wrongg');
   await input.press('Enter');
   await expect(review.getByText('你拼的是 wrongg')).toBeVisible();
-  await expect(review.locator('.headword')).toHaveText(word);
+  await expect(review.locator('.slider:not(.copy) .headword')).toHaveText(word);
   await page.keyboard.press('Enter'); // 拼錯時算重來
   await review.getByRole('textbox', { name: '拼出英文' }).fill(` ${word.toUpperCase()} `);
   await review.getByRole('button', { name: /^檢查/ }).click();
@@ -52,7 +52,7 @@ test('聽發音選字：自動唸一次，數字鍵可以選', async ({ page }) 
   const words = (await options.allTextContents()).map((text) => text.replace(/\d$/, ''));
   await page.keyboard.press(String(words.indexOf(word) + 1));
   await expect(review.getByText('答對了')).toBeVisible();
-  await expect(review.locator('.headword')).toHaveText(word);
+  await expect(review.locator('.slider:not(.copy) .headword')).toHaveText(word);
 });
 
 test('填考試日期後，今日頁倒數並建議每天幾個新字', async ({ page }) => {

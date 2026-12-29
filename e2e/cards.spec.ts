@@ -26,11 +26,11 @@ test('搜尋、看解釋、換下一張', async ({ page }) => {
   const viewer = page.getByRole('dialog', { name: '單字卡' });
   await expect(viewer.getByText('1 / 2')).toBeVisible();
   await viewer.getByRole('button', { name: '看解釋' }).click();
-  await expect(viewer.locator('.face')).toHaveAttribute('data-open', 'true');
-  await expect(viewer.getByText('增聘護理師可以緩解急診室的壓力。')).toBeVisible();
+  await expect(viewer.locator('.slider:not(.copy) .face')).toHaveAttribute('data-open', 'true');
+  await expect(viewer.locator('.slider:not(.copy)').getByText('增聘護理師可以緩解急診室的壓力。')).toBeVisible();
   await viewer.getByRole('button', { name: '下一張' }).click();
-  await expect(viewer.locator('.headword')).toHaveText('mitigate');
-  await expect(viewer.locator('.face')).toHaveAttribute('data-open', 'false');
+  await expect(viewer.locator('.slider:not(.copy) .headword')).toHaveText('mitigate');
+  await expect(viewer.locator('.slider:not(.copy) .face')).toHaveAttribute('data-open', 'false');
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
 });
@@ -47,7 +47,7 @@ test('手指左滑換張，點一下看解釋', async ({ page }) => {
   await page.mouse.up();
   await expect(viewer.getByText('2 / 50')).toBeVisible();
   await page.mouse.click(box.x + box.width / 2, y);
-  await expect(viewer.locator('.face')).toHaveAttribute('data-open', 'true');
+  await expect(viewer.locator('.slider:not(.copy) .face')).toHaveAttribute('data-open', 'true');
 });
 
 test('任何分頁都能用快捷鍵快速搜尋，拼錯也找得到', async ({ page }) => {
@@ -59,7 +59,7 @@ test('任何分頁都能用快捷鍵快速搜尋，拼錯也找得到', async ({
   await input.fill('ubiquitious');
   await expect(page.getByRole('option')).toHaveCount(1);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: '單字卡' }).locator('.headword')).toHaveText('ubiquitous');
+  await expect(page.getByRole('dialog', { name: '單字卡' }).locator('.slider:not(.copy) .headword')).toHaveText('ubiquitous');
 });
 
 test('預設播內建英式錄音，選了別的聲音會記住', async ({ page }) => {

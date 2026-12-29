@@ -1,16 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { cardKey, isGo, useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
-import { toss } from '../lib/toss';
+import { feel } from '../lib/feel';
+import { toss, useTurn } from '../lib/toss';
 import { closeViewer, useViewing, viewCard, type Viewing } from '../lib/viewer';
 import { stopSpeaking } from '../speech/speak';
 import { Face } from './face';
 
 function Viewer({ cards, index }: Viewing) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const slider = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; at: number; moved: boolean } | null>(null);
   const [open, setOpen] = useState(false);
+  const { slider, keep } = useTurn(open);
   const [direction, setDirection] = useState<'next' | 'previous' | null>(null);
   const card = cards[index]!;
 
@@ -29,7 +30,11 @@ function Viewer({ cards, index }: Viewing) {
     setDirection(to);
     viewCard(cards, target);
   };
-  const toggle = () => setOpen((value) => !value);
+  const toggle = () => {
+    feel('flip');
+    keep();
+    setOpen((value) => !value);
+  };
 
   const moveTo = (dx: number, animate: boolean) => {
     const element = slider.current;
@@ -96,7 +101,7 @@ function Viewer({ cards, index }: Viewing) {
       {/* 滑鼠點過的按鈕不留焦點，接著按 Enter 才會換張 */}
       <footer onClick={(event) => event.detail > 0 && dialog.current?.focus()}>
         <button type="button" disabled={index === 0} onClick={() => go('previous')}>上一張</button>
-        <button type="button" class="main" onClick={toggle}>{open ? '收起' : <>看解釋<kbd aria-hidden="true">Enter</kbd></>}</button>
+        <button type="button" class="main" data-feel="own" onClick={toggle}>{open ? '收起' : <>看解釋<kbd aria-hidden="true">Enter</kbd></>}</button>
         <button type="button" disabled={index === cards.length - 1} onClick={() => go('next')}>下一張{open && <kbd aria-hidden="true">Enter</kbd>}</button>
       </footer>
     </dialog>

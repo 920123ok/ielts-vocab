@@ -11,9 +11,9 @@ test('加入句型卡，補空格、看用法、寫一句存起來', async ({ pa
   await page.getByRole('button', { name: /^unless/ }).click();
   const viewer = page.getByRole('dialog', { name: '單字卡' });
   await expect(viewer.getByRole('img', { name: '空格' })).toBeVisible();
-  await expect(viewer.locator('.cloze')).not.toContainText('unless');
+  await expect(viewer.locator('.slider:not(.copy) .cloze')).not.toContainText('unless');
   await viewer.getByRole('button', { name: '看解釋' }).click();
-  await expect(viewer.locator('.cloze')).toContainText('unless');
+  await expect(viewer.locator('.slider:not(.copy) .cloze')).toContainText('unless');
 
   const input = viewer.getByRole('textbox', { name: '照句型寫一句英文' });
   // 打字時的空白鍵、數字、字母不會變成快捷鍵
@@ -34,7 +34,7 @@ test('只用鍵盤複習：Enter 開始、看答案、記得，Z 復原', async 
   await expect(page.getByRole('button', { name: '開始複習' })).toBeVisible();
   await page.keyboard.press('Enter');
   const review = page.getByRole('dialog', { name: '每日複習' });
-  const word = review.locator('.headword');
+  const word = review.locator('.slider:not(.copy) .headword');
   const first = await word.textContent();
   await page.keyboard.press('Enter');
   await expect(review.getByRole('button', { name: /^記得/ })).toBeVisible();
@@ -50,5 +50,5 @@ test('瀏覽卡片時，Enter 看解釋再換下一張', async ({ page }) => {
   const viewer = page.getByRole('dialog', { name: '單字卡' });
   await viewer.getByRole('button', { name: '看解釋' }).click();
   await page.keyboard.press('Enter');
-  await expect(viewer.locator('.headword')).toHaveText('alleviate');
+  await expect(viewer.locator('.slider:not(.copy) .headword')).toHaveText('alleviate');
 });

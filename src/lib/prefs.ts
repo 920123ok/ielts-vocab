@@ -38,6 +38,9 @@ export interface Prefs {
   /** 有譯文的段落一律顯示中文。 */
   showZh: boolean;
   look: Look;
+  /** 按按鈕時手機輕輕震一下。 */
+  haptics: boolean;
+  sounds: boolean;
 }
 
 const KEY_GEMINI = 'gemini-key';
@@ -60,7 +63,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK, haptics: true, sounds: false };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

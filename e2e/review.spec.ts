@@ -18,13 +18,13 @@ test('看答案後才能評分，評完換下一張，重開後進度還在', as
   const review = await start(page);
   await expect(review.getByRole('status')).toHaveText('還剩 20 張');
   await expect(review.getByRole('button', { name: /記得/ })).toHaveCount(0);
-  const first = await review.locator('.headword').innerText();
+  const first = await review.locator('.slider:not(.copy) .headword').innerText();
   await review.getByRole('button', { name: '看答案' }).click();
-  await expect(review.locator('.zh')).toBeVisible();
+  await expect(review.locator('.slider:not(.copy) .zh')).toBeVisible();
   await expect(review.getByRole('button', { name: /^記得/ })).toContainText('5 天');
   await review.getByRole('button', { name: /^記得/ }).click();
   await expect(review.getByRole('status')).toHaveText('還剩 19 張');
-  await expect(review.locator('.headword')).not.toHaveText(first);
+  await expect(review.locator('.slider:not(.copy) .headword')).not.toHaveText(first);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天有 19 張卡');
 });
@@ -35,11 +35,11 @@ test('按重來的卡會再出現，全部做完後顯示下一次時間', async
     await review.getByRole('button', { name: '看答案' }).click();
     await review.getByRole('button', { name }).click();
   };
-  const first = await review.locator('.headword').innerText();
+  const first = await review.locator('.slider:not(.copy) .headword').innerText();
   await answer(/^重來/);
-  await expect(review.locator('.headword')).not.toHaveText(first);
+  await expect(review.locator('.slider:not(.copy) .headword')).not.toHaveText(first);
   await answer(/^簡單/);
-  await expect(review.locator('.headword')).toHaveText(first);
+  await expect(review.locator('.slider:not(.copy) .headword')).toHaveText(first);
   await answer(/^簡單/);
   await expect(review.getByText('今天做完了')).toBeVisible();
   await expect(review.getByText('下一次：明天')).toBeVisible();
@@ -67,13 +67,13 @@ test('手機很慢時，剛忘掉的字也能接著考，做完後畫面會說�
 test('按錯可以復原', async ({ page }) => {
   const review = await start(page);
   await expect(review.getByRole('button', { name: '復原' })).toBeDisabled();
-  const first = await review.locator('.headword').innerText();
+  const first = await review.locator('.slider:not(.copy) .headword').innerText();
   await review.getByRole('button', { name: '看答案' }).click();
   await review.getByRole('button', { name: /^簡單/ }).click();
   await expect(review.getByRole('status')).toHaveText('還剩 19 張');
   await review.getByRole('button', { name: '復原' }).click();
   await expect(review.getByRole('status')).toHaveText('還剩 20 張');
-  await expect(review.locator('.headword')).toHaveText(first);
+  await expect(review.locator('.slider:not(.copy) .headword')).toHaveText(first);
 });
 
 test('鍵盤：一打開就能用空白鍵看答案，數字鍵評分', async ({ page }) => {
@@ -81,7 +81,7 @@ test('鍵盤：一打開就能用空白鍵看答案，數字鍵評分', async ({
   await page.keyboard.press('3');
   await expect(review.getByRole('status')).toHaveText('還剩 20 張');
   await page.keyboard.press(' ');
-  await expect(review.locator('.face')).toHaveAttribute('data-open', 'true');
+  await expect(review.locator('.slider:not(.copy) .face')).toHaveAttribute('data-open', 'true');
   await page.keyboard.press('3');
   await expect(review.getByRole('status')).toHaveText('還剩 19 張');
 });
@@ -96,7 +96,7 @@ test('複習一打開，馬上按空白鍵也有效', async ({ page }) => {
     }).observe(document.body, { subtree: true, childList: true, attributes: true });
     button.click();
   });
-  await expect(page.locator('.face')).toHaveAttribute('data-open', 'true');
+  await expect(page.locator('.slider:not(.copy) .face')).toHaveAttribute('data-open', 'true');
 });
 
 test('滑鼠按看答案後，數字鍵和空白鍵仍然有效', async ({ page }) => {
@@ -108,7 +108,7 @@ test('滑鼠按看答案後，數字鍵和空白鍵仍然有效', async ({ page 
   await review.getByRole('button', { name: /^記得/ }).click();
   await expect(review.getByRole('status')).toHaveText('還剩 18 張');
   await page.keyboard.press(' ');
-  await expect(review.locator('.face')).toHaveAttribute('data-open', 'true');
+  await expect(review.locator('.slider:not(.copy) .face')).toHaveAttribute('data-open', 'true');
 });
 
 test('複習中不會跳出快速搜尋，免得數字鍵同時評分', async ({ page }) => {
@@ -149,8 +149,8 @@ test('單字上下左右置中，小圖不會蓋到單字', async ({ page }) => 
   // 開啟動畫會移動位置，跑完再量
   await review.evaluate((dialog) => Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)));
   const stage = (await review.locator('.stage').boundingBox())!;
-  const face = (await review.locator('.face').boundingBox())!;
-  const word = (await review.locator('.headword').boundingBox())!;
+  const face = (await review.locator('.slider:not(.copy) .face').boundingBox())!;
+  const word = (await review.locator('.slider:not(.copy) .headword').boundingBox())!;
   const art = (await review.locator('.art').boundingBox())!;
   expect(Math.abs(face.y + face.height / 2 - (stage.y + stage.height / 2))).toBeLessThan(2);
   expect(Math.abs(word.x + word.width / 2 - (stage.x + stage.width / 2))).toBeLessThan(2);

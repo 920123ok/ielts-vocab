@@ -166,7 +166,6 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
               <p class="headword finished"><span>{only ? '這一組做完了' : finishedTitle(queue.nextDueAt, now)}</span></p>
               <p class="meta">剛才評了 {history.length} 次</p>
               {queue.nextDueAt && <p class="meta">下一次：{formatNext(queue.nextDueAt, now)}</p>}
-              <NextUp library={library} />
             </div>
           )}
         </div>
@@ -177,6 +176,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
         </p>
       )}
       {failed && <p class="failed" role="alert">這次評分沒有存下來。請再按一次；還是不行的話，檢查裝置的儲存空間。</p>}
+      {!card && <NextUp library={library} />}
       {!card ? (
         <footer class="single"><button type="button" class="main" onClick={() => dialog.current?.close()}>{only ? '回到卡片' : '回到今日'}</button></footer>
       ) : due ? (

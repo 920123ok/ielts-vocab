@@ -45,7 +45,7 @@ test('按重來的卡會再出現，全部做完後顯示下一次時間', async
   await expect(review.getByText('下一次：明天')).toBeVisible();
   await review.getByRole('button', { name: '回到今日' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天做完了');
-  await expect(page.getByRole('navigation', { name: '接著練' }).getByRole('button')).toHaveCount(3);
+  await expect(page.getByRole('group', { name: '練習' }).getByRole('button')).toHaveCount(3);
 
   await page.clock.setFixedTime(new Date(2027, 0, 10, 9));
   await page.reload();
@@ -173,20 +173,24 @@ test('每日新字上限可以調整', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('今天有 3 張卡');
 });
 
-test('做完單字卡，接著讀用到這些字的文章，或去聽、寫', async ({ page }) => {
+test('做完單字卡，接著聽、寫，或讀用到這些字的文章', async ({ page }) => {
   const review = await start(page, 1);
   const word = await review.locator('.slider:not(.copy) .headword').innerText();
+  const entry = { id: 'fym-1', title: 'A test article', source: 'fym', topic: '科技', date: '2026-01-01', added: '2026-01-01', words: 100, score: 0.5, tier: 1, pic: 'robot' };
   await page.route('**/library/words.json', (route) => route.fulfill({ json: { ids: ['a', 'fym-1'], words: { [word.toLowerCase()]: [1] } } }));
-  await page.route('**/library/index.json', (route) => route.fulfill({ json: { updated: '2027-01-08', articles: [{ id: 'fym-1', title: 'A test article', source: 'fym', topic: '科技', date: '2026-01-01', words: 100, tier: 1, pic: 'robot', zh: false }] } }));
+  await page.route('**/library/index.json', (route) => route.fulfill({ json: { updated: '2027-01-08', articles: [entry] } }));
+  await page.route('**/library/fym-1.json', (route) => route.fulfill({ json: { ...entry, authors: 'Ann', url: 'https://example.com', blocks: [{ kind: 'text', text: 'Every neuron needs rest.' }], glossary: [] } }));
   await review.getByRole('button', { name: '看答案' }).click();
   await review.getByRole('button', { name: /^簡單/ }).click();
-  const next = review.getByRole('navigation', { name: '接著練' });
-  await expect(next).toContainText('A test article');
-  await expect(next).toContainText(`用到今天的 ${word}`);
-  await next.getByRole('button', { name: /^寫/ }).click();
+  const next = review.getByRole('group', { name: '練習' });
+  await next.getByRole('button', { name: '寫' }).click();
   await expect(page.getByRole('button', { name: '寫一篇' })).toBeVisible();
   await expect(page.getByRole('radio', { name: '寫作' })).toBeChecked();
   await page.goto('./#/today');
-  await page.getByRole('navigation', { name: '接著練' }).getByRole('button', { name: /^聽/ }).click();
+  await page.getByRole('group', { name: '練習' }).getByRole('button', { name: '聽' }).click();
   await expect(page.getByRole('button', { name: '加入影片' })).toBeVisible();
+  await page.goto('./#/today');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('group', { name: '練習' }).getByRole('button', { name: '讀' }).click();
+  await expect(page.getByRole('dialog', { name: '閱讀' })).toContainText('Every neuron needs rest.');
 });

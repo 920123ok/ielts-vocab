@@ -17,6 +17,7 @@ function epub(): Buffer {
 
 /** 點畫面上某個字的正中央。 */
 async function tapWord(reader: Locator, word: string) {
+  await expect(reader.locator('article')).toContainText(word);
   const at = await reader.locator('article').evaluate((article, target) => {
     const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -57,6 +58,8 @@ test('示範文章：點字看句中意思、看難句解析、加入單字卡',
   const hard = reader.getByRole('region', { name: '難句解析' });
   await expect(hard).toContainText('如今卻被視為緩解極端高溫最省錢的方法之一');
   await expect(reader.getByText('What was once', { exact: false }).first()).toBeInViewport();
+  await expect(reader.getByRole('button', { name: '難句 C1' })).toBeVisible();
+  await expect(hard).toContainText('約 C1');
   await expect(hard.getByRole('term')).toHaveText(['主詞', '動詞', '補語', '修飾']);
   await hard.getByRole('button', { name: '收起' }).click();
   await expect(hard).toHaveCount(0);
@@ -163,6 +166,33 @@ test.describe('Gemini（模擬回應）', () => {
     await tapWord(reader, 'carried');
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
     await expect(sheet.getByRole('status')).toContainText('單字卡裡已經有 storm');
+  });
+
+  test('設定裡換模型，之後的註解改用它；可以重新註解同一段', async ({ page }) => {
+    await withKey(page);
+    const models: string[] = [];
+    let zh = '第一次';
+    await page.unroute('https://generativelanguage.googleapis.com/**');
+    await page.route('https://generativelanguage.googleapis.com/**', async (route) => {
+      models.push(route.request().url().match(/models\/(.+):/)![1]!);
+      await route.fulfill(reply({ units: [`*storm|${zh}|n.`], hard: [] }));
+    });
+    const reader = await importBook(page);
+    await tapWord(reader, 'storm');
+    const sheet = reader.getByRole('region', { name: '單字解釋' });
+    await sheet.getByRole('button', { name: /^同意/ }).click();
+    await expect(sheet.locator('.sheet-zh')).toHaveText('第一次');
+
+    await page.goto('./#/settings');
+    await page.getByRole('radio', { name: /Flash-Lite/ }).check();
+    await page.goto('./#/read');
+    await page.getByRole('button', { name: /^The Harbour/ }).click();
+    await tapWord(reader, 'storm');
+    await expect(sheet.locator('.sheet-zh')).toHaveText('第一次');
+    zh = '第二次';
+    await sheet.getByRole('button', { name: '重新註解這段' }).click();
+    await expect(sheet.locator('.sheet-zh')).toHaveText('第二次');
+    expect(models).toEqual(['gemini-helium', 'gemini-3.5-flash-lite']);
   });
 
   test('金鑰錯誤時說明原因，可以重試', async ({ page }) => {

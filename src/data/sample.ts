@@ -17,6 +17,7 @@ const PARAGRAPHS: Paragraph[] = [
     text: 'On a hot afternoon, a car park can feel far warmer than the garden next door. Asphalt absorbs heat all day and releases it slowly after dark, which is why city centres often stay uncomfortable well into the night.',
     units: 'On|在（某個時候）; a hot afternoon|一個炎熱的下午; a|一座; car park|停車場（英式說法，美式是 parking lot）; can|可能會; feel|讓人感覺; far|（加強比較級）……得多; warmer|更熱的; than|比; the garden|花園; next door|隔壁的; *Asphalt|柏油|n.; *absorbs|吸收（熱）|v.; heat|熱; all day|一整天; and|然後; *releases|釋放出來|v.; it|它，指熱; slowly|慢慢地; after dark|天黑以後; which is why|這就是為什麼; city centres|市中心; often|常常; stay|一直維持; uncomfortable|不舒服的; *well into the night|直到深夜，well 在這裡加強「很久」|片語',
     hard: [{
+      level: 'B2',
       s: 'Asphalt absorbs heat all day and releases it slowly after dark, which is why city centres often stay uncomfortable well into the night.',
       zh: '柏油整天吸熱，天黑後才慢慢釋放，所以市中心常常到深夜還是悶熱難受。',
       parts: [
@@ -30,6 +31,7 @@ const PARAGRAPHS: Paragraph[] = [
     text: 'Some councils have begun to tear up unused car parks and plant trees in their place. What was once dismissed as a costly experiment is now seen as one of the cheapest ways to mitigate extreme heat.',
     units: 'Some|有些; *councils|地方議會、市政當局|n.; have begun to|已經開始; *tear up|挖掉、拆掉（路面）|片語; unused|沒在使用的; car parks|停車場; and|並且; plant|種; trees|樹; *in their place|在原來的位置，their 指停車場|片語; What|……的事物（帶出整個主詞）; was once|曾經; *dismissed as|被當成……而不受重視|片語; a|一個; *costly|昂貴的|adj.; experiment|實驗; is now|如今; seen as|被視為; one of|其中之一; the cheapest|最便宜的; ways|方法; to|用來; *mitigate|緩解、減輕|v.; *extreme heat|極端高溫|n.',
     hard: [{
+      level: 'C1',
       s: 'What was once dismissed as a costly experiment is now seen as one of the cheapest ways to mitigate extreme heat.',
       zh: '這種做法曾被當成昂貴的實驗，沒人重視，如今卻被視為緩解極端高溫最省錢的方法之一。',
       parts: [

@@ -1,12 +1,16 @@
 import type { Band, Card } from '../types';
-import { askGemini } from './gemini';
+import { askGemini, type Access } from './gemini';
 import { chunks } from './text';
 
 /** 要 Gemini 回傳的格式。units 每項寫成「原文|意思|詞性」，* 開頭的是重點字；比每項都帶欄位名稱省一半左右的字數。 */
 export interface RawAnnotation {
   units: string[];
-  hard: { s: string; zh: string; parts: Part[] }[];
+  hard: { s: string; zh: string; level?: string; parts: Part[] }[];
 }
+
+/** 難句等級，用 CEFR 的名稱。由模型判斷，只是大概。 */
+export const LEVELS = ['B2', 'C1', 'C2'] as const;
+export type Level = (typeof LEVELS)[number];
 
 export interface Part {
   label: string;
@@ -24,6 +28,7 @@ export interface HardSentence {
   start: number;
   end: number;
   zh: string;
+  level?: Level | undefined;
   parts: Part[];
 }
 /** 對好原文位置的註解。 */
@@ -58,9 +63,9 @@ export function alignAnnotation(text: string, raw: RawAnnotation): Annotation {
     units.push({ start, end: cursor, zh, pos, key: word.startsWith('*') });
   }
   const hard: HardSentence[] = [];
-  for (const { s, zh, parts } of raw.hard) {
+  for (const { s, zh, level, parts } of raw.hard) {
     const start = folded.indexOf(fold(s.trim()));
-    if (start >= 0) hard.push({ start, end: start + s.trim().length, zh, parts });
+    if (start >= 0) hard.push({ start, end: start + s.trim().length, zh, level: LEVELS.find((known) => known === level), parts });
   }
   return { units, hard };
 }
@@ -100,11 +105,11 @@ const list = (items: object) => ({ type: 'array', items });
 
 const ANNOTATION_SCHEMA = object({
   units: list(text),
-  hard: list(object({ s: text, zh: text, parts: list(object({ label: text, en: text, note: text })) })),
+  hard: list(object({ s: text, zh: text, level: { type: 'string', enum: [...LEVELS] }, parts: list(object({ label: text, en: text, note: text })) })),
 });
 
 interface Passage {
-  key: string;
+  access: Access;
   title: string;
   before: string;
   text: string;
@@ -133,9 +138,9 @@ export async function annotate({ text: whole, before, ...rest }: Passage): Promi
   };
 }
 
-async function annotatePart({ key, title, before, text: passage, signal }: Passage): Promise<Annotation> {
+async function annotatePart({ access, title, before, text: passage, signal }: Passage): Promise<Annotation> {
   const raw = await askGemini<RawAnnotation>({
-    key,
+    access,
     signal,
     system: TEACHER,
     schema: ANNOTATION_SCHEMA,
@@ -147,9 +152,13 @@ units：依原文順序，從第一個字到最後一個字，不要跳過。每
 - 意思：這個字在這句話裡的意思，不列其他意思。冠詞、介系詞、代名詞也要寫，代名詞寫出指誰或指什麼。
 - * 開頭：值得雅思考生學的字，每段最多三成，這些字才寫詞性（n. v. adj. adv. 片語）。
 
-hard：結構複雜、台灣高中畢業程度的讀者容易看錯的句子，沒有就給空陣列。
+hard：台灣高中畢業程度的讀者容易看錯的句子，沒有就給空陣列。不要為了湊數把簡單的句子放進來。
 - s：照抄整句原文。
 - zh：通順的中文翻譯。
+- level：看句子結構，不看單字難不難。
+  B2：有一層子句或較長的修飾語，順著讀看得懂，但要慢下來。
+  C1：兩層以上的子句、很長的主詞、倒裝、省略或分詞構句，要回頭找主詞和動詞。
+  C2：多層結構疊在一起，再加上抽象的論點、反諷或省略的前提，多數人要重讀。
 - parts：把句子拆成 2 到 5 塊，label 寫功能（主詞、動詞、受詞、修飾、插入語、連接等），en 照抄原文，note 說明意思或容易看錯的地方。
 
 書名：${title}
@@ -166,9 +175,9 @@ const CARD_SCHEMA = object({
 });
 
 /** 用原句當例句，做一張完整的單字卡。 */
-export async function makeCard(key: string, word: string, sentence: string): Promise<Omit<Card, 'id'>> {
+export async function makeCard(access: Access, word: string, sentence: string): Promise<Omit<Card, 'id'>> {
   const raw = await askGemini<Omit<Card, 'id' | 'example'>>({
-    key,
+    access,
     system: TEACHER,
     schema: CARD_SCHEMA,
     prompt: `替 <字> 做一張雅思單字卡，意思以它在 <句子> 裡的用法為準。

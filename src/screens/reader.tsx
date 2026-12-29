@@ -47,7 +47,7 @@ function Paragraph({ block, index, note, state, selection, onHard }: BlockProps)
       {segments(block.text, note, selection).map((segment) => (
         <>
           <span data-start={segment.start} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''}`}>{segment.text}</span>
-          {segment.hard !== undefined && <button type="button" class="hard" onClick={() => onHard(segment.hard!)}>難句</button>}
+          {segment.hard !== undefined && <button type="button" class="hard" data-level={note!.hard[segment.hard]!.level} onClick={() => onHard(segment.hard!)}>難句{note!.hard[segment.hard]!.level && ` ${note!.hard[segment.hard]!.level}`}</button>}
         </>
       ))}
     </Tag>
@@ -64,7 +64,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   const [consent, setConsent] = useState(text.consent);
   const key = geminiKey.use();
   const { autoNotes } = usePrefs();
-  const { notes, states, ready, request } = useNotes(db, text.id, text.title, chapterIndex, chapter);
+  const { notes, states, ready, request, redo } = useNotes(db, text.id, text.title, chapterIndex, chapter);
   const active = Boolean(key) && consent;
 
   useLayoutEffect(() => {
@@ -154,9 +154,11 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   // 註解回來後，把選到的單字擴大成整個片語
   const unit = selection?.kind === 'word' ? unitAt(notes.get(selection.block), selection.start) : undefined;
   const shown = useMemo(() => {
-    if (selection?.kind !== 'word' || !unit || !chapter) return selection;
+    // 重新註解後，難句改用新的解析
+    if (selection?.kind === 'hard') return { ...selection, hard: notes.get(selection.block)?.hard.find((hard) => hard.start === selection.start) ?? selection.hard };
+    if (!selection || !unit || !chapter) return selection;
     return { ...selection, start: unit.start, end: unit.end, word: chapter.blocks[selection.block]!.text.slice(unit.start, unit.end) };
-  }, [selection, unit, chapter]);
+  }, [selection, unit, chapter, notes]);
 
   const agree = () => {
     void giveConsent(db, text.id);
@@ -219,6 +221,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           byGemini={text.id !== SAMPLE_ID}
           onConsent={agree}
           onRetry={() => request(shown.block, true)}
+          onRedo={() => redo(shown.block)}
           onClose={() => setSelection(null)}
         />
       )}

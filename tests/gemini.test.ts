@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { askGemini, GeminiError, MODEL } from '../src/read/gemini';
+import { askGemini, GeminiError } from '../src/read/gemini';
 
 const respond = (status: number, body: unknown) => vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify(body), { status }));
 const answer = (text: string, finishReason = 'STOP') => ({ candidates: [{ finishReason, content: { parts: [{ text: '想法', thought: true }, { text }] } }] });
-const ask = () => askGemini<{ ok: boolean }>({ key: 'k-123', system: 's', prompt: 'p', schema: { type: 'object' } });
+const ask = () => askGemini<{ ok: boolean }>({ access: { key: 'k-123', model: 'gemini-x' }, system: 's', prompt: 'p', schema: { type: 'object' } });
 const reason = async () => ask().then(() => 'none', (error: GeminiError) => error.reason);
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('金鑰只放在標頭，不放進網址', async () => {
+it('用指定的模型；金鑰只放在標頭，不放進網址', async () => {
   const fetch = respond(200, answer('{"ok":true}'));
   vi.stubGlobal('fetch', fetch);
   expect(await ask()).toEqual({ ok: true });
   const [url, init] = fetch.mock.calls[0]!;
-  expect(url).toBe(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`);
+  expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-x:generateContent');
   expect(init.headers).toMatchObject({ 'x-goog-api-key': 'k-123' });
   expect(JSON.parse(init.body as string).generationConfig.responseFormat.text).toEqual({ mimeType: 'APPLICATION_JSON', schema: { type: 'object' } });
 });
@@ -25,6 +25,7 @@ describe('錯誤分類', () => {
     ['金鑰剛建立還沒生效', failure(401, 'UNAUTHENTICATED'), 'key'],
     ['金鑰被停用', failure(403, 'PERMISSION_DENIED'), 'key'],
     ['超過用量', failure(429, 'RESOURCE_EXHAUSTED'), 'quota'],
+    ['模型不存在或已下架', failure(404, 'NOT_FOUND'), 'model'],
     ['服務忙線', failure(503, 'UNAVAILABLE'), 'busy'],
     ['其他請求錯誤', failure(400, 'INVALID_ARGUMENT'), 'failed'],
     ['內容被擋', respond(200, { promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }), 'blocked'],

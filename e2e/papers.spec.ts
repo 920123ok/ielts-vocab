@@ -64,3 +64,20 @@ test('不是 PDF 的檔案說清楚，題本可以刪除', async ({ page }) => {
   await page.getByRole('button', { name: '刪除 paper' }).click();
   await expect(page.getByRole('button', { name: /^paper/ })).toHaveCount(0);
 });
+
+test('連續很快填好幾題、馬上重新整理，一題都不會掉', async ({ page }) => {
+  const room = await open(page);
+  await room.getByRole('button', { name: '開始作答' }).click();
+  await room.getByRole('button', { name: /^閱讀/ }).click();
+  await room.getByLabel('第 1 題', { exact: true }).waitFor();
+  // 同一瞬間填完，畫面來不及重畫
+  await page.evaluate(() => {
+    for (const input of [...document.querySelectorAll<HTMLInputElement>('.answers li input')].slice(0, 5)) {
+      input.value = 'a';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    location.reload();
+  });
+  await page.getByRole('button', { name: /^paper/ }).click();
+  for (const question of [1, 2, 3, 4, 5]) await expect(room.getByLabel(`第 ${question} 題`, { exact: true })).toHaveValue('a');
+});

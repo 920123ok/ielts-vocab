@@ -12,5 +12,11 @@ export interface Video {
 }
 
 export const listVideos = async (db: Db): Promise<Video[]> => (await db.getAll('videos')).sort((a, b) => b.addedAt.getTime() - a.addedAt.getTime());
-export const saveVideo = async (db: Db, video: Video): Promise<void> => void (await db.put('videos', video));
+/** 馬上 commit，存到一半關掉 app 也寫得進去。 */
+export async function saveVideo(db: Db, video: Video): Promise<void> {
+  const tx = db.transaction('videos', 'readwrite');
+  void tx.store.put(video);
+  tx.commit();
+  await tx.done;
+}
 export const removeVideo = (db: Db, id: string): Promise<void> => db.delete('videos', id);

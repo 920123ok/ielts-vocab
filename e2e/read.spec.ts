@@ -143,7 +143,7 @@ test.describe('Gemini（模擬回應）', () => {
     const sheet = reader.getByRole('region', { name: '單字解釋' });
     await sheet.getByRole('button', { name: /^同意/ }).click();
     await expect(sheet.locator('.sheet-zh')).toBeVisible();
-    const card = { word: 'storm', ipa: '/stɔːm/', pos: 'n.', en: 'very bad weather', zh: '暴風雨', exampleZh: '譯文', collocations: ['a violent storm'], synonyms: [], topics: ['環境'], band: 5 };
+    const card = { word: 'storm', ipa: '/stɔːm/', pos: 'n.', en: 'very bad weather', zh: '暴風雨', exampleZh: '譯文', collocations: ['a violent storm'], synonyms: [], topics: ['環境'], band: 5, emojis: ['🌪️', '⛈️'] };
     await page.unroute('https://generativelanguage.googleapis.com/**');
     await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill(reply(card)));
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
@@ -151,6 +151,12 @@ test.describe('Gemini（模擬回應）', () => {
     await tapWord(reader, 'carried');
     await sheet.getByRole('button', { name: '加入單字卡' }).click();
     await expect(sheet.getByRole('status')).toContainText('單字卡裡已經有 storm');
+
+    await reader.getByRole('button', { name: '關閉' }).click();
+    await page.goto('./#/cards');
+    await page.getByRole('searchbox').fill('storm');
+    await page.getByRole('button', { name: /^storm/ }).click();
+    await expect(page.getByRole('dialog', { name: '單字卡' }).locator('.art')).toHaveAttribute('src', /tornado/);
   });
 
   test('設定裡換模型，之後的註解改用它；可以重新註解同一段', async ({ page }) => {

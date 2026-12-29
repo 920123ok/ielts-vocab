@@ -6,9 +6,9 @@ import { loadArticle, loadIndex } from '../library/fetch';
 import { SOURCE_INFO } from '../library/sources';
 import type { LibraryEntry, LibraryIndex } from '../library/types';
 import { setPrefs, usePrefs } from '../lib/prefs';
-import { topicArt } from '../lib/topic-art';
 import { findArticle, isArticle, listTexts, saveArticle, type TextInfo } from '../read/shelf';
 import { TOPICS } from '../types';
+import { Picture } from './picture';
 
 const TIERS: Record<Tier, { name: string; about: string }> = {
   1: { name: '入門', about: '句子短，常用字多。' },
@@ -20,17 +20,16 @@ const PAGE = 30;
 const minutes = (words: number) => Math.max(1, Math.round(words / 120));
 
 function Row({ entry, text, busy, onOpen }: { entry: LibraryEntry; text: TextInfo | undefined; busy: boolean; onOpen: () => void }) {
-  const art = topicArt([entry.topic]);
   const progress = text && (text.finished ? '讀完了' : '讀到一半');
   return (
     <li class="entry">
       <button type="button" class="row article-row" data-busy={busy} onClick={onOpen}>
-        {art && <img src={art.still} alt="" width="40" height="40" loading="lazy" />}
+        <Picture name={entry.pic} size={44} />
         <span>
           <span class="word" lang="en">{entry.title}</span>
           {entry.titleZh && <span>{entry.titleZh}</span>}
           <span class="gloss">
-            {SOURCE_INFO[entry.source].name}　{entry.date.slice(0, 4)} 年　約 {minutes(entry.words)} 分鐘
+            {SOURCE_INFO[entry.source].name}　{entry.date.slice(0, 4)} 年　{minutes(entry.words)} 分鐘
           </span>
           {(entry.zh || progress) && (
             <span class="tags">

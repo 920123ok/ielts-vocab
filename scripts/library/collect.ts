@@ -1,5 +1,5 @@
-import type { LibraryArticle, LibraryEntry, SourceId } from '../../src/library/types.ts';
-import { grade, Rejected } from './grade.ts';
+import type { LibraryEntry, SourceId } from '../../src/library/types.ts';
+import { grade, type Graded, Rejected } from './grade.ts';
 import type { Get, Source } from './source.ts';
 
 interface Options {
@@ -14,7 +14,7 @@ interface Options {
 }
 
 export interface Collected {
-  articles: LibraryArticle[];
+  articles: Graded[];
   /** 退稿原因，下次不用再抓。 */
   skipped: Record<string, string>;
   errors: string[];

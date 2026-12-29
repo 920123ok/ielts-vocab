@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { LibraryArticle, LibraryIndex } from '../../src/library/types';
 import { TOPICS } from '../../src/types';
@@ -13,7 +13,7 @@ it('目錄和文章檔案對得起來，每篇都有作者、原文連結和內�
   const broken = articles.filter((entry) => {
     const { authors, url, blocks, glossary, ...rest } = read<LibraryArticle>(`${entry.id}.json`);
     const text = blocks.filter(({ kind }) => kind === 'text').length;
-    return !authors || !url.startsWith('https://') || text < 3 || !Array.isArray(glossary) || !TOPICS.includes(entry.topic) || JSON.stringify(rest) !== JSON.stringify(entry);
+    return !authors || !url.startsWith('https://') || text < 3 || !Array.isArray(glossary) || !TOPICS.includes(entry.topic) || !existsSync(new URL(`../pics/${entry.pic}.webp`, DIR)) || JSON.stringify(rest) !== JSON.stringify(entry);
   });
   expect(broken.map(({ id }) => id)).toEqual([]);
 });

@@ -3,7 +3,7 @@ import { pick } from '../../src/library/browse';
 import type { LibraryEntry } from '../../src/library/types';
 
 const entry = (id: string, change: Partial<LibraryEntry> = {}): LibraryEntry => ({
-  id, source: 'fym', title: id, date: '2025-01-01', added: '2026-12-29', topic: '健康', tier: 1, score: 0.5, words: 600, ...change,
+  id, source: 'fym', title: id, date: '2025-01-01', added: '2026-12-29', topic: '健康', pic: 'pill', tier: 1, score: 0.5, words: 600, ...change,
 });
 const all = { tier: 1, topic: '', zhOnly: false, order: 'new' } as const;
 const ids = (entries: LibraryEntry[]) => entries.map(({ id }) => id);

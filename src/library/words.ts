@@ -78,7 +78,7 @@ export function levelOf(input: string): CefrLevel | null {
 export function easiestLevelOf(input: string): CefrLevel | null {
   const own = levelOf(input);
   const word = input.toLowerCase();
-  const base = BASE.get(word) ?? (/[^s]s$/.test(word) ? word.slice(0, -1) : undefined);
-  const other = base ? (LEVEL.get(base) ?? null) : null;
-  return own && other && CEFR_LEVELS.indexOf(other) < CEFR_LEVELS.indexOf(own) ? other : own;
+  if (!own || (!BASE.has(word) && !/(?:[^s]s|ed|ing)$/.test(word))) return own;
+  const levels = [...bases(word)].flatMap((base) => LEVEL.get(base) ?? []);
+  return CEFR_LEVELS[Math.min(CEFR_LEVELS.indexOf(own), ...levels.map((level) => CEFR_LEVELS.indexOf(level)))]!;
 }

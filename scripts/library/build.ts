@@ -8,9 +8,11 @@ import { join } from 'node:path';
 import type { LibraryArticle, LibraryEntry, LibraryIndex, SourceId } from '../../src/library/types.ts';
 import { collect, mergeIndex } from './collect.ts';
 import { elife } from './elife.ts';
+import type { Graded } from './grade.ts';
 import { fym } from './fym.ts';
 import { politeGet } from './get.ts';
 import { gv } from './gv.ts';
+import { choosePicture } from './pictures.ts';
 import { horizon } from './horizon.ts';
 import { scidev } from './scidev.ts';
 import { sjk } from './sjk.ts';
@@ -42,9 +44,20 @@ const titles = new Set(index.articles.map(({ source, title }) => `${source} ${ti
 const get = politeGet();
 
 await mkdir(LIBRARY, { recursive: true });
+
+/** 每張圖用過幾次，新文章才會挑沒用過的。 */
+const used = new Map<string, number>();
+for (const { pic } of index.articles) used.set(pic, (used.get(pic) ?? 0) + 1);
+const illustrate = (article: Graded): LibraryArticle => {
+  const pic = choosePicture({ title: article.title, text: article.blocks.map(({ text }) => text).join(' '), topic: article.topic }, used);
+  used.set(pic, (used.get(pic) ?? 0) + 1);
+  return { ...article, pic };
+};
+
 const results = await Promise.all(
   quotas.map(async ([id, quota]) => {
-    const result = await collect(id, SOURCES[id], { quota, known, titles, get, today });
+    const found = await collect(id, SOURCES[id], { quota, known, titles, get, today });
+    const result = { ...found, articles: found.articles.map(illustrate) };
     for (const article of result.articles) {
       await writeFile(join(LIBRARY, `${article.id}.json`), JSON.stringify(article));
       console.log([`第 ${article.tier} 級`, article.words, article.topic, article.zh ? '中英' : '英文', article.id, article.title].join('\t'));

@@ -29,8 +29,11 @@ export function problem(raw: Raw): string | null {
   return null;
 }
 
+/** 還沒配圖的文章。 */
+export type Graded = Omit<LibraryArticle, 'pic'>;
+
 /** 分級並補上清單需要的欄位；品質不合格時丟出原因。 */
-export function grade(source: SourceId, id: string, raw: Raw, added: string): LibraryArticle {
+export function grade(source: SourceId, id: string, raw: Raw, added: string): Graded {
   const reason = problem(raw);
   if (reason) throw new Rejected(reason);
   const { title, titleZh, authors, date, url, blocks, glossary, hint } = raw;

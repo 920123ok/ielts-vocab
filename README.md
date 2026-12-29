@@ -50,6 +50,16 @@ node generate.mjs bm_george    # 英式男聲
 
 腳本會用語音辨識檢查每段錄音，最後列出聽起來不對的字。
 
+## 重做小圖
+
+小圖放在 `public/pics/`。示範卡用哪張圖寫在 `src/data/word-pics.ts`，文章由程式照標題和內文挑。
+
+```bash
+cd scripts/pics
+npm install
+node generate.mjs
+```
+
 ## 部署到 GitHub Pages
 
 1. Free 帳號的 repo 要設為 Public。
@@ -67,7 +77,7 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 ## 素材來源
 
 - 發音：[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache 2.0
-- 主題動圖：改自 [Google Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/)，CC BY 4.0，已縮小尺寸並減少影格
+- 單字和文章旁的小圖：[Google Noto Emoji](https://github.com/googlefonts/noto-emoji)，Apache 2.0。關鍵字取自 [Emojibase](https://emojibase.dev/)，MIT
 - 英文字型：[Newsreader](https://github.com/productiontype/Newsreader)，SIL OFL 1.1
 - 文章庫：VOA Learning English（公有領域）、Science Journal for Kids（CC BY）、Frontiers for Young Minds（CC BY 4.0）、Global Voices（CC BY 3.0）、Horizon Magazine（CC BY 4.0）、SciDev.Net（CC BY 3.0）、eLife（CC BY 4.0）。每篇附作者和原文連結，已略去圖片和參考文獻
 - 單字等級：[The CEFR-J Wordlist Version 1.5](https://www.cefr-j.org/)（Compiled by Yukio Tono, Tokyo University of Foreign Studies）和 [Octanove Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj)（CC BY-SA 4.0）

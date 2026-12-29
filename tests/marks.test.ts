@@ -13,8 +13,8 @@ it('只標 B2 以上的字，並附上等級', () => {
   expect(marks.every(({ level }) => ['B2', 'C1', 'C2'].includes(level))).toBe(true);
 });
 
-it('means、left 這種字照動詞算，不當成難字', () => {
-  expect(words(levelMarks('It means he left.', levelOf), 'It means he left.')).toEqual([]);
+it('means、left、expected 這種字照動詞算，不當成難字', () => {
+  expect(words(levelMarks('It means he left as expected.', levelOf), 'It means he left as expected.')).toEqual([]);
 });
 
 it('作者解釋過的詞只標第一次出現，大小寫和複數都算', () => {

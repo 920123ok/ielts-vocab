@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { tapWord } from './tap';
 
-const base = { added: '2026-12-29', topic: '健康', score: 0.5, words: 600 };
+const base = { added: '2026-12-29', topic: '健康', pic: 'bed', score: 0.5, words: 600 };
 const entries = [
   { ...base, id: 'fym-1', source: 'fym', title: 'Why We Sleep', titleZh: '我們為什麼要睡覺', date: '2026-02-01', tier: 1, zh: true },
   { ...base, id: 'voa-1', source: 'voa', title: 'A Walk by the River', date: '2020-05-01', tier: 1, topic: '環境', score: 0.2 },

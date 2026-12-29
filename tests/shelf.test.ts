@@ -42,7 +42,7 @@ it('註解依章節分開存，刪書時一起刪，不動到別的書', async (
 it('文章庫的文章帶出處，不會混進「我的書」；讀完記下日期', async () => {
   const db = await openDb('library');
   const article = {
-    id: 'fym-1', source: 'fym' as const, title: 'Sleep', date: '2026-01-02', added: '2026-12-29', topic: '健康' as const, tier: 1 as const, score: 0.4, words: 3,
+    id: 'fym-1', source: 'fym' as const, title: 'Sleep', date: '2026-01-02', added: '2026-12-29', topic: '健康' as const, pic: 'bed', tier: 1 as const, score: 0.4, words: 3,
     authors: 'Ann Lee, Bo Wu', url: 'https://kids.frontiersin.org/1', blocks: [{ kind: 'text' as const, text: 'We all sleep.', zh: '我們都要睡覺。' }], glossary: [{ term: 'Sleep', en: 'rest' }],
   };
   const text = await saveArticle(db, article, new Date(2027, 0, 1));

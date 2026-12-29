@@ -1,3 +1,4 @@
+import { picByEmoji } from '../lib/pics';
 import type { Term } from '../library/types';
 import type { Band, Card } from '../types';
 import { askGemini, type Access } from './gemini';
@@ -186,11 +187,13 @@ const CARD_SCHEMA = object({
   word: text, ipa: text, pos: text, en: text, zh: text, exampleZh: text, collocations: list(text), synonyms: list(text),
   topics: list({ type: 'string', enum: ['教育', '環境', '科技', '健康', '社會', '經濟', '文化'] }),
   band: { type: 'integer', enum: [5, 6, 7, 8] },
+  emojis: list(text),
 });
 
 /** 用原句當例句，做一張完整的單字卡。 */
-export async function makeCard(access: Access, word: string, sentence: string): Promise<Omit<Card, 'id'>> {
-  const raw = await askGemini<Omit<Card, 'id' | 'example'>>({
+/** used 是別張卡用過的圖，盡量不重複。 */
+export async function makeCard(access: Access, word: string, sentence: string, used: ReadonlySet<string> = new Set()): Promise<Omit<Card, 'id'>> {
+  const { emojis, ...raw } = await askGemini<Omit<Card, 'id' | 'example' | 'pic'> & { emojis?: string[] }>({
     access,
     system: TEACHER,
     schema: CARD_SCHEMA,
@@ -205,9 +208,11 @@ export async function makeCard(access: Access, word: string, sentence: string): 
 - synonyms：一到三個同義詞，沒有合適的就給空陣列。
 - topics：一到兩個最相關的主題。
 - band：5 到 8，雅思程度。
+- emojis：四個能讓人聯想到這個意思的表情符號，選具體的東西，不要用臉，最貼切的放前面。
 
 <字>${word}</字>
 <句子>${sentence}</句子>`,
   });
-  return { ...raw, band: raw.band as Band, example: sentence };
+  const pic = picByEmoji(emojis, used);
+  return { ...raw, band: raw.band as Band, example: sentence, ...(pic && { pic }) };
 }

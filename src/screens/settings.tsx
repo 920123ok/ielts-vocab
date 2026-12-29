@@ -157,9 +157,8 @@ export function Settings() {
       <Device />
       <h2>素材來源</h2>
       <p class="gloss">
-        內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。主題動圖改自{' '}
-        <a href="https://googlefonts.github.io/noto-emoji-animation/">Google Noto Animated Emoji</a>（
-        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），已縮小尺寸並減少影格。英文字型是{' '}
+        內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。單字和文章旁的小圖是{' '}
+        <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。英文字型是{' '}
         <a href="https://github.com/productiontype/Newsreader">Newsreader</a>（SIL OFL 1.1）。
       </p>
       <p class="gloss">

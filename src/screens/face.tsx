@@ -1,18 +1,14 @@
-import { topicArt } from '../lib/topic-art';
+import { pictureOf } from '../lib/pics';
 import type { Card } from '../types';
+import { Picture } from './picture';
 import { SpeakButton } from './speak-button';
 
 /** 單字卡的內容：單字置中，open 時在下方展開答案。from 決定換張時從哪邊滑入。 */
 export function Face({ card, open, from }: { card: Card; open: boolean; from: 'next' | 'previous' | null }) {
-  const art = topicArt(card.topics);
+  const pic = pictureOf(card);
   return (
     <div class="face" data-open={open} data-from={from}>
-      {art && (
-        <picture>
-          <source srcset={art.still} media="(prefers-reduced-motion: reduce)" />
-          <img class="art" src={art.moving} alt="" width="72" height="72" draggable={false} />
-        </picture>
-      )}
+      {pic && <Picture name={pic} size={72} />}
       <p class="headword" lang="en"><span>{card.word}</span></p>
       <p class="meta" lang="en">{card.ipa} {card.pos}</p>
       <SpeakButton text={card.word} label={`播放 ${card.word}`} />

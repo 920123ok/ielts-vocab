@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { addCard, findCard, type ReadyLibrary } from '../db/library';
+import { pictureOf } from '../lib/pics';
 import { geminiKey, getPrefs } from '../lib/prefs';
 import { makeCard, type Annotation, type HardSentence, type Level, type Unit } from '../read/annotate';
 import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
@@ -83,7 +84,7 @@ function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
       const translated = note?.hard.find((hard) => sentence.length === hard.end - hard.start)?.zh ?? '';
       const { card, isNew } = await addCard(
         access
-          ? await makeCard(access, word, sentence)
+          ? await makeCard(access, word, sentence, new Set(library.cards.flatMap((card) => pictureOf(card) ?? [])))
           : { word, ipa: '', pos: unit?.pos ?? '', en: '', zh: unit?.zh ?? zh.trim(), example: sentence, exampleZh: translated, collocations: [], synonyms: [], topics: [], band: null },
       );
       setDone(`${isNew ? '已加入單字卡' : `單字卡裡已經有 ${card.word}`}：${isNew ? `${card.word} ` : ''}${card.zh}`);

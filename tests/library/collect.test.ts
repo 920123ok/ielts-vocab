@@ -44,7 +44,7 @@ describe('挑文章', () => {
 });
 
 describe('清單', () => {
-  const entry = (id: string, added: string, date = '2022-01-01'): LibraryEntry => ({ id, source: 'sjk', title: id, date, added, topic: '環境', tier: 1, score: 0.1, words: 300 });
+  const entry = (id: string, added: string, date = '2022-01-01'): LibraryEntry => ({ id, source: 'sjk', title: id, date, added, topic: '環境', pic: 'herb', tier: 1, score: 0.1, words: 300 });
 
   it('新放進來的排前面，超過上限時拿掉最早放的', () => {
     const { articles, removed } = mergeIndex([entry('old', '2026-01-01'), entry('mid', '2026-05-01')], [entry('x', '2026-12-29', '2020-01-01'), entry('y', '2026-12-29', '2026-12-01')], 3);

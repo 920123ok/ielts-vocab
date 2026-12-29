@@ -19,4 +19,6 @@ export interface Card {
   topics: string[];
   /** 自己加的字可能沒有程度。 */
   band: Band | null;
+  /** 幫助聯想的小圖，名稱見 src/data/pics.ts。沒有就用單字去找。 */
+  pic?: string;
 }

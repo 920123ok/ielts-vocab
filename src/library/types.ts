@@ -22,6 +22,8 @@ export interface LibraryEntry {
   /** 哪一天放進文章庫。 */
   added: string;
   topic: Topic;
+  /** 列表上的小圖，名稱見 src/data/pics.ts。 */
+  pic: string;
   tier: Tier;
   /** 難度分數，同一級裡用來排序。 */
   score: number;

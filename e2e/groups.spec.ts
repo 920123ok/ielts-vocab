@@ -37,11 +37,11 @@ test('下載備份，到另一台還原', async ({ page, browser }) => {
 
   const other = await (await browser.newContext()).newPage();
   await other.goto(new URL('#/settings', page.url()).href);
-  const input = other.locator('input[type=file]');
+  const input = other.getByLabel('從備份還原');
   await input.setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('不是備份') });
   await expect(other.getByRole('alert')).toContainText('不是單字簿的備份檔');
   await input.setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer });
-  await expect(other.getByRole('status')).toHaveText('還原好了：加入 0 張卡，更新 1 張卡的進度。');
+  await expect(other.getByRole('region', { name: '備份' }).getByRole('status')).toHaveText('還原好了：加入 0 張卡，更新 1 張卡的進度。');
   await other.context().close();
 });
 

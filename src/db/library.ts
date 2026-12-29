@@ -68,6 +68,18 @@ export async function addCard(card: Omit<Card, 'id'>): Promise<{ card: Card; isN
   return { card: added, isNew: true };
 }
 
+/** 一次加很多張，全部成功才寫入。回傳實際加了幾張。 */
+export async function addCards(cards: readonly Omit<Card, 'id'>[]): Promise<number> {
+  const state = ready();
+  const known = new Set(state.cards.map(({ word }) => word.toLowerCase()));
+  const added = cards.filter(({ word }) => !known.has(word.toLowerCase()));
+  const tx = state.db.transaction('cards', 'readwrite');
+  for (const card of added) void tx.store.put({ ...card, id: `my-${card.word.toLowerCase()}` });
+  await tx.done;
+  library.set({ ...ready(), cards: await allCards(state.db) });
+  return added.length;
+}
+
 /** 句型卡：把自己寫的句子存在卡片上。 */
 export async function saveMine(cardId: string, mine: string): Promise<void> {
   const state = ready();

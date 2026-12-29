@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { applyLook, LAYOUTS, MARKERS, MODES, THEMES, type Look } from '../lib/look';
 import { Backup } from './backup';
+import { ImportWords } from './import-words';
 import { CalendarButton } from './calendar-button';
 import { PRACTICE } from '../study/mode';
 import { SHORTCUTS } from '../lib/keys';
@@ -217,6 +218,7 @@ export function Settings() {
         放慢語速
       </label>
       <Gemini />
+      <ImportWords />
       <Backup />
       <Device />
       <div class="shortcuts">

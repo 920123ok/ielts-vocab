@@ -84,6 +84,7 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 - 看題本 PDF：[PDF.js](https://github.com/mozilla/pdf.js)，Apache 2.0
 - 英文字型：[Newsreader](https://github.com/productiontype/Newsreader)、[Literata](https://github.com/googlefonts/literata)、[Lora](https://github.com/cyrealtype/Lora-Cyrillic)、[Nunito](https://github.com/googlefonts/nunito)、[Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next)，SIL OFL 1.1
 - 英英字典：[Open English WordNet 2025](https://en-word.net/)，CC BY 4.0，取自 Princeton WordNet；`scripts/dictionary.mjs` 切成小檔，只收部分字義和例句
+- 設定裡的山：[Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（Mapzen 整理，高度資料來自 NASA SRTM、USGS 等）算出的玉山稜線
 - 震動節奏參考：[web-haptics](https://www.npmjs.com/package/web-haptics)，MIT
 - 音效：[Cuelume](https://github.com/danielwh2/cuelume)，MIT；紙花：[canvas-confetti](https://github.com/catdad/canvas-confetti)，ISC
 - 文章庫：VOA Learning English（公有領域）、Science Journal for Kids（CC BY）、Frontiers for Young Minds（CC BY 4.0）、Global Voices（CC BY 3.0）、Horizon Magazine（CC BY 4.0）、SciDev.Net（CC BY 3.0）、eLife（CC BY 4.0）。每篇附作者和原文連結，已略去圖片和參考文獻

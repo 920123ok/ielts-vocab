@@ -10,6 +10,7 @@ export const THEMES = [
   { id: 'gruvbox', label: '舊書', note: 'Gruvbox' },
 ] as const;
 export const MODES = [{ id: 'system', label: '自動' }, { id: 'light', label: '亮' }, { id: 'dark', label: '暗' }] as const;
+export const AUTOS = [{ id: 'phone', label: '跟手機的深色模式' }, { id: 'clock', label: '照時間' }] as const;
 export const LAYOUTS = [{ id: 'centre', label: '置中' }, { id: 'press', label: '報章：靠左，圖在右上' }, { id: 'deck', label: '疊卡：一疊卡片' }] as const;
 export const MARKERS = [
   { id: 'auto', label: '跟配色' }, { id: 'yellow', label: '黃' }, { id: 'green', label: '綠' },
@@ -28,6 +29,11 @@ export const MOTIONS = [{ id: 'on', label: '開' }, { id: 'off', label: '關' }]
 export interface Look {
   theme: (typeof THEMES)[number]['id'];
   mode: (typeof MODES)[number]['id'];
+  /** 自動時照手機設定，還是照時間。 */
+  auto: (typeof AUTOS)[number]['id'];
+  /** 開燈、關燈的時間：從午夜起算的分鐘，過了午夜接著往上加，一天從清晨 4 點算起。 */
+  on: number;
+  off: number;
   layout: (typeof LAYOUTS)[number]['id'];
   marker: (typeof MARKERS)[number]['id'];
   stroke: (typeof STROKES)[number]['id'];
@@ -38,13 +44,21 @@ export interface Look {
   motion: (typeof MOTIONS)[number]['id'];
 }
 
-export const DEFAULT_LOOK: Look = { theme: 'magazine', mode: 'system', layout: 'centre', marker: 'auto', stroke: 'half', ink: 'strong', font: 'newsreader', weight: 'regular', turn: 'flip', motion: 'on' };
+export const DEFAULT_LOOK: Look = { theme: 'magazine', mode: 'system', auto: 'phone', on: 6 * 60, off: 23 * 60, layout: 'centre', marker: 'auto', stroke: 'half', ink: 'strong', font: 'newsreader', weight: 'regular', turn: 'flip', motion: 'on' };
+
+/** 天空的左右兩端：清晨 4 點到隔天清晨 4 點。 */
+export const DAY_START = 4 * 60;
+export const DAY_END = 28 * 60;
 
 /** 存檔缺欄位或不認得的值，換回預設。 */
 export function readLook(saved: unknown): Look {
   const value = (saved && typeof saved === 'object' ? saved : {}) as Partial<Record<keyof Look, unknown>>;
   const pick = <T extends string>(options: readonly { id: T }[], key: keyof Look, fallback: T) => options.find(({ id }) => id === value[key])?.id ?? fallback;
+  const { on, off } = value;
+  const fits = typeof on === 'number' && typeof off === 'number' && on >= DAY_START && off <= DAY_END && on < off;
   return {
+    ...(fits ? { on, off } : { on: DEFAULT_LOOK.on, off: DEFAULT_LOOK.off }),
+    auto: pick(AUTOS, 'auto', DEFAULT_LOOK.auto),
     theme: pick(THEMES, 'theme', DEFAULT_LOOK.theme),
     mode: pick(MODES, 'mode', DEFAULT_LOOK.mode),
     layout: pick(LAYOUTS, 'layout', DEFAULT_LOOK.layout),
@@ -58,16 +72,48 @@ export function readLook(saved: unknown): Look {
   };
 }
 
+/** 早上 6 點、晚上 11 點半。 */
+export function clockLabel(minutes: number): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const part = hour < 5 ? '凌晨' : hour < 12 ? '早上' : hour < 13 ? '中午' : hour < 18 ? '下午' : '晚上';
+  return `${part} ${hour === 0 ? 12 : hour > 12 ? hour - 12 : hour} 點${minutes % 60 ? '半' : ''}`;
+}
+
+/** 今天從清晨 4 點算起的分鐘；半夜 1 點是 25 點。 */
+export function dayMinutes(now: Date): number {
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  return minutes < DAY_START ? minutes + 24 * 60 : minutes;
+}
+
+/** 自動的時候，現在該不該暗。 */
+export function autoDark({ auto, on, off }: Pick<Look, 'auto' | 'on' | 'off'>, now = new Date()): boolean {
+  if (auto === 'phone') return matchMedia('(prefers-color-scheme: dark)').matches;
+  const today = dayMinutes(now);
+  return today < on || today >= off;
+}
+
+/** 太陽和月亮畫在幾點的位置（小時）。太陽 6 點升 18 點落，月亮接著走；拉把手時跟著手，平常在現在。 */
+export function skyHours({ on, off }: Pick<Look, 'on' | 'off'>, now: number, held = now): { sun: number; moon: number } {
+  const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+  const night = Math.max(off, 18.5 * 60);
+  return {
+    // 再早或再晚，太陽就完全在山後面，畫面會空掉
+    sun: clamp(held, clamp(on, 6.5 * 60, 17.5 * 60), clamp(off, 6.5 * 60, 17.5 * 60)) / 60,
+    moon: (now >= night ? now : (night + DAY_END) / 2) / 60,
+  };
+}
+
 /** 開關燈：自動時先換成跟現在相反的，再按換另一種，最後回到自動。 */
-export function nextMode(mode: Look['mode'], systemDark: boolean): Look['mode'] {
-  const [same, other] = systemDark ? (['dark', 'light'] as const) : (['light', 'dark'] as const);
+export function nextMode(mode: Look['mode'], dark: boolean): Look['mode'] {
+  const [same, other] = dark ? (['dark', 'light'] as const) : (['light', 'dark'] as const);
   return mode === 'system' ? other : mode === other ? same : 'system';
 }
 
 /** 套用到整頁，並讓手機狀態列跟著換色。 */
 export function applyLook(look: Look): void {
   const root = document.documentElement;
-  Object.assign(root.dataset, look);
+  const { on: _on, off: _off, ...rest } = look;
+  Object.assign(root.dataset, rest, look.mode === 'system' && look.auto === 'clock' && { mode: autoDark(look) ? 'dark' : 'light' });
   const paper = getComputedStyle(document.body).getPropertyValue('--bar').trim();
   const probe = document.createElement('i');
   probe.style.color = paper;

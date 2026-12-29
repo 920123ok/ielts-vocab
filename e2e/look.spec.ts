@@ -58,3 +58,36 @@ test('開關燈：深色模式的手機按一下就是白底，再按變暗，�
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(shell).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
+
+test('照時間開關燈：拉把手改時間，到點自己換', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 5, 22, 58) });
+  await page.goto('./#/settings');
+  await page.getByRole('group', { name: '自動切換' }).getByText('照時間').click();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+  const sky = page.locator('.sky');
+  await expect(sky).toContainText('早上 6 點 開燈，晚上 11 點 關燈');
+  await page.clock.runFor(3 * 60_000);
+  await expect(html).toHaveAttribute('data-mode', 'dark');
+
+  // 用手拉關燈的把手，往右拉到超過現在的時間，馬上亮回來
+  const off = page.getByRole('slider', { name: '關燈時間' });
+  await off.evaluate((input) => input.scrollIntoView({ block: 'center' })); // 不要停在底部選單後面
+  const box = (await off.boundingBox())!;
+  const x = (hour: number) => box.x + 14 + (box.width - 28) * ((hour - 4) / 24);
+  const y = box.y + box.height * 0.68; // 把手在下半部，不擋太陽
+  await page.mouse.move(x(23), y);
+  await page.mouse.down();
+  await page.mouse.move(x(25), y, { steps: 5 });
+  await page.mouse.up();
+  await expect(sky).toContainText('凌晨 1 點 關燈');
+  await expect(html).toHaveAttribute('data-mode', 'light');
+
+  // 開燈的把手推過頭，會停在關燈前兩小時
+  const on = page.getByRole('slider', { name: '開燈時間' });
+  await on.focus();
+  await page.keyboard.press('End');
+  await expect(sky).toContainText('晚上 11 點 開燈');
+  await page.reload();
+  await expect(sky).toContainText('晚上 11 點 開燈，凌晨 1 點 關燈');
+});

@@ -8,6 +8,13 @@ import './styles.css';
 const look = () => applyLook(getPrefs().look);
 look();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', look);
+// 照時間開關燈：到點就換，手機從口袋拿出來時也看一次
+const byClock = () => {
+  const { mode, auto } = getPrefs().look;
+  if (mode === 'system' && auto === 'clock') look();
+};
+setInterval(byClock, 30_000);
+document.addEventListener('visibilitychange', byClock);
 feelTaps();
 render(<App />, document.getElementById('app')!);
 

@@ -1,4 +1,4 @@
-import { applyLook, MODES, nextMode, type Look } from '../lib/look';
+import { applyLook, autoDark, MODES, nextMode, type Look } from '../lib/look';
 import { setPrefs, usePrefs } from '../lib/prefs';
 
 /** 自動是半亮半暗的圓，亮是太陽，暗是月亮。 */
@@ -13,7 +13,7 @@ export function Lamp() {
   const { look } = usePrefs();
   const { label } = MODES.find(({ id }) => id === look.mode)!;
   const press = () => {
-    const next = { ...look, mode: nextMode(look.mode, matchMedia('(prefers-color-scheme: dark)').matches) };
+    const next = { ...look, mode: nextMode(look.mode, autoDark(look)) };
     setPrefs({ look: next });
     applyLook(next);
   };

@@ -58,12 +58,13 @@ function Columns({ days }: { days: Activity[] }) {
   const shown = days.find((day) => day.day === picked) ?? days.at(-1)!;
   return (
     <>
-      <p class="legend"><span class="reading">閱讀</span><span class="review">複習</span></p>
-      <div class="columns" role="img" aria-label="最近 14 天每天閱讀和複習的時間" onPointerOver={pick} onClick={pick}>
+      <p class="legend"><span class="reading">閱讀</span><span class="review">複習</span><span class="practice">練習</span></p>
+      <div class="columns" role="img" aria-label="最近 14 天每天閱讀、複習和練習的時間" onPointerOver={pick} onClick={pick}>
         <span class="tick" style={{ bottom: '100%' }}>{max} 分鐘</span>
         <span class="tick" style={{ bottom: '50%' }}>{max / 2}</span>
         {days.map((day) => (
           <div key={day.day} data-day={day.day} class={day === shown ? 'picked' : undefined}>
+            <i class="practice" style={{ height: `${((day.practice ?? 0) / 60 / max) * 100}%` }} />
             <i class="review" style={{ height: `${(day.review / 60 / max) * 100}%` }} />
             <i class="reading" style={{ height: `${(day.reading / 60 / max) * 100}%` }} />
           </div>
@@ -107,7 +108,7 @@ const rounded = (value: number) => Number(value.toFixed(1));
 function Reading({ activity, now }: { activity: ActivityMap; now: Date }) {
   const current = readingSummary(activity, now, 30);
   const before = readingSummary(activity, now, 30, 30);
-  if (current.words === 0) return <p class="gloss">到「閱讀」讀一篇文章，這裡會記下字數、查字次數和速度。</p>;
+  if (current.words === 0) return <p class="gloss">到「讀寫」讀一篇文章，這裡會記下字數、查字次數和速度。</p>;
   return (
     <dl class="figures">
       <div>

@@ -1,6 +1,6 @@
 export const TABS = [
   { id: 'today', label: '今日' },
-  { id: 'read', label: '閱讀' },
+  { id: 'read', label: '讀寫' },
   { id: 'cards', label: '卡片' },
   { id: 'stats', label: '統計' },
   { id: 'settings', label: '設定' },

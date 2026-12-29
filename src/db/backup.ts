@@ -4,6 +4,7 @@ import type { Chapter } from '../read/epub';
 import type { TextInfo } from '../read/shelf';
 import type { Progress, ReviewLog } from '../study/schedule';
 import type { StudyDay } from '../study/stats';
+import type { Essay } from '../write/essays';
 import type { Card } from '../types';
 import type { Db } from './db';
 
@@ -20,13 +21,13 @@ export class BackupError extends Error {
 }
 
 export async function exportBackup(db: Db, now: Date): Promise<string> {
-  const tx = db.transaction(['cards', 'progress', 'logs', 'days', 'texts', 'chapters', 'notes']);
-  const [cards, progress, logs, days, texts, chapterKeys, chapters, noteKeys, notes] = await Promise.all([
-    tx.objectStore('cards').getAll(), tx.objectStore('progress').getAll(), tx.objectStore('logs').getAll(), tx.objectStore('days').getAll(), tx.objectStore('texts').getAll(),
+  const tx = db.transaction(['cards', 'progress', 'logs', 'days', 'texts', 'chapters', 'notes', 'essays']);
+  const [cards, progress, logs, days, texts, essays, chapterKeys, chapters, noteKeys, notes] = await Promise.all([
+    tx.objectStore('cards').getAll(), tx.objectStore('progress').getAll(), tx.objectStore('logs').getAll(), tx.objectStore('days').getAll(), tx.objectStore('texts').getAll(), tx.objectStore('essays').getAll(),
     tx.objectStore('chapters').getAllKeys(), tx.objectStore('chapters').getAll(), tx.objectStore('notes').getAllKeys(), tx.objectStore('notes').getAll(),
   ]);
   return JSON.stringify({
-    app: APP, version: VERSION, at: now, cards, progress, logs, days, texts,
+    app: APP, version: VERSION, at: now, cards, progress, logs, days, texts, essays,
     chapters: chapterKeys.map((key, index) => [key, chapters[index]]),
     notes: noteKeys.map((key, index) => [key, notes[index]]),
   });
@@ -62,7 +63,7 @@ const BACKUP = shape({
     }),
   })),
   logs: list(shape({ id: text, cardId: text, at: date, rating: oneOf(1, 2, 3, 4), mode: text, stateBefore: text })),
-  days: list(shape({ day: text, reading: number, review: number, words: number, lookups: number })),
+  days: list(shape({ day: text, reading: number, review: number, practice: optional(number), words: number, lookups: number })),
   texts: list(shape({
     id: text, title: text, author: text, addedAt: date, chapterTitles: list(text), place: shape({ chapter: number, block: number }), consent: flag, finished: optional(date),
     article: optional(shape({
@@ -70,6 +71,11 @@ const BACKUP = shape({
       url: (value) => text(value) && /^https?:\/\//.test(value as string), glossary: list(shape({ term: text, en: text, zh: optional(text) })),
     })),
   })),
+  // 舊的備份檔沒有作文
+  essays: optional(list(shape({
+    id: text, task: oneOf(1, 2), prompt: text, text, startedAt: date, updatedAt: date, seconds: number,
+    review: optional(shape({ at: date, scores: list(shape({ band: number, note: text })), fixes: list(shape({ from: text, to: text, why: text })), next: text })),
+  }))),
   chapters: list(keyed(2, shape({ title: text, blocks: list(shape({ kind: oneOf('heading', 'text'), text, zh: optional(text) })) }))),
   notes: list(keyed(3, shape({
     units: list(shape({ start: number, end: number, zh: text, pos: text, key: flag })),
@@ -77,7 +83,7 @@ const BACKUP = shape({
   }))),
 });
 
-const DATES = new Set(['introducedAt', 'dueAt', 'lastReviewAt', 'at', 'addedAt', 'finished']);
+const DATES = new Set(['introducedAt', 'dueAt', 'lastReviewAt', 'at', 'addedAt', 'finished', 'startedAt', 'updatedAt']);
 
 interface Backup {
   cards: Card[];
@@ -85,6 +91,7 @@ interface Backup {
   logs: ReviewLog[];
   days: StudyDay[];
   texts: TextInfo[];
+  essays?: Essay[];
   chapters: [key: [string, number], chapter: Chapter][];
   notes: [key: [string, number, number], note: Annotation][];
 }
@@ -106,7 +113,7 @@ function parse(input: string): Backup {
 /** 和這台裝置的資料合併，不會刪掉任何東西；全部成功才寫入。 */
 export async function importBackup(db: Db, input: string): Promise<{ cards: number; progress: number }> {
   const backup = parse(input);
-  const tx = db.transaction(['cards', 'progress', 'logs', 'days', 'texts', 'chapters', 'notes'], 'readwrite');
+  const tx = db.transaction(['cards', 'progress', 'logs', 'days', 'texts', 'chapters', 'notes', 'essays'], 'readwrite');
   const added = { cards: 0, progress: 0 };
 
   // 這台已有的卡不覆蓋，只補上還沒寫的造句
@@ -131,12 +138,18 @@ export async function importBackup(db: Db, input: string): Promise<{ cards: numb
   for (const item of backup.days) {
     const own = await days.get(item.day);
     void days.put(own ? {
-      day: item.day, reading: Math.max(own.reading, item.reading), review: Math.max(own.review, item.review),
+      day: item.day, reading: Math.max(own.reading, item.reading), review: Math.max(own.review, item.review), practice: Math.max(own.practice ?? 0, item.practice ?? 0),
       words: Math.max(own.words, item.words), lookups: Math.max(own.lookups, item.lookups),
     } : item);
   }
   const texts = tx.objectStore('texts');
   for (const item of backup.texts) if (!(await texts.get(item.id))) void texts.put(item);
+  // 兩邊都改過的作文，留比較晚改的
+  const essays = tx.objectStore('essays');
+  for (const item of backup.essays ?? []) {
+    const own = await essays.get(item.id);
+    if (!own || own.updatedAt < item.updatedAt) void essays.put(item);
+  }
   const chapters = tx.objectStore('chapters');
   for (const [key, chapter] of backup.chapters) if ((await chapters.getKey(key)) === undefined) void chapters.put(chapter, key);
   const notes = tx.objectStore('notes');

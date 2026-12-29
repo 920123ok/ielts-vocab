@@ -229,7 +229,8 @@ export function Settings() {
       <h2>素材來源</h2>
       <p class="gloss">
         內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。單字和文章旁的小圖是{' '}
-        <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。詞形變化取自{' '}
+        <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。文法檢查用 <a href="https://github.com/automattic/harper">Harper</a>，看題本用{' '}
+        <a href="https://github.com/mozilla/pdf.js">PDF.js</a>（都是 <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>）。詞形變化取自{' '}
         <a href="https://github.com/bonaysoft/engra">engra</a>（MIT）。英文字型是{' '}
         <a href="https://github.com/productiontype/Newsreader">Newsreader</a>（SIL OFL 1.1）。
       </p>

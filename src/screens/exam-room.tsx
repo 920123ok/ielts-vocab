@@ -70,7 +70,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
   const [audio, setAudio] = useState<PaperFile[]>([]);
   const [sheet, setSheet] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  useStudyTime(db, 'reading');
+  useStudyTime(db, 'practice');
 
   useLayoutEffect(() => {
     dialog.current?.showModal();

@@ -6,6 +6,7 @@ import type { Progress, ReviewLog } from '../study/schedule';
 import { dayKey } from '../study/day';
 import type { StudyDay } from '../study/stats';
 import type { Card } from '../types';
+import type { Essay } from '../write/essays';
 import type { Attempt, Paper, PaperFile } from '../exam/papers';
 
 interface Schema extends DBSchema {
@@ -18,6 +19,7 @@ interface Schema extends DBSchema {
   notes: { key: [id: string, chapter: number, block: number]; value: Annotation };
   days: { key: string; value: StudyDay };
   papers: { key: string; value: Paper };
+  essays: { key: string; value: Essay };
   /** 題本的 PDF 和音檔，和清單分開存，列清單時不必讀出來。 */
   files: { key: string; value: PaperFile; indexes: { paper: string } };
   attempts: { key: string; value: Attempt; indexes: { paper: string } };
@@ -26,7 +28,7 @@ interface Schema extends DBSchema {
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 5;
+const VERSION = 6;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -50,6 +52,7 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
         db.createObjectStore('files', { keyPath: 'id' }).createIndex('paper', 'paperId');
         db.createObjectStore('attempts', { keyPath: 'id' }).createIndex('paper', 'paperId');
       }
+      if (oldVersion < 6) db.createObjectStore('essays', { keyPath: 'id' });
     },
     // 另一個視窗要升級資料結構時讓路，否則它會一直等
     blocking(_current, _next, event) {
@@ -101,6 +104,7 @@ export async function addStudy(db: Db, change: Partial<Omit<StudyDay, 'day'>>, n
     day,
     reading: old.reading + (change.reading ?? 0),
     review: old.review + (change.review ?? 0),
+    ...((old.practice || change.practice) && { practice: (old.practice ?? 0) + (change.practice ?? 0) }),
     words: old.words + (change.words ?? 0),
     lookups: old.lookups + (change.lookups ?? 0),
   });

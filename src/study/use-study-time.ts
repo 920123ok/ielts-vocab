@@ -4,7 +4,7 @@ import { StudyClock } from './clock';
 import type { StudyDay } from './stats';
 
 /** 多久沒動作就當作離開。閱讀時一個畫面會看比較久。 */
-const IDLE = { review: 60_000, reading: 180_000 };
+const IDLE = { review: 60_000, reading: 180_000, practice: 180_000 };
 const SAVE_EVERY = 15_000;
 
 type Change = Partial<Omit<StudyDay, 'day'>>;

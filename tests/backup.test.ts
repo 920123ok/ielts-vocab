@@ -70,5 +70,18 @@ it('不是備份檔或內容壞掉時，什麼都不改', async () => {
 
 it('備份檔裡沒有 Gemini 金鑰', async () => {
   const text = await exportBackup(await fresh(), NOW);
-  expect(Object.keys(JSON.parse(text)).sort()).toEqual(['app', 'at', 'cards', 'chapters', 'days', 'logs', 'notes', 'progress', 'texts', 'version']);
+  expect(Object.keys(JSON.parse(text)).sort()).toEqual(['app', 'at', 'cards', 'chapters', 'days', 'essays', 'logs', 'notes', 'progress', 'texts', 'version']);
+});
+
+it('作文一起備份，兩邊都改過的留比較晚的；沒有作文的舊備份照樣能還原', async () => {
+  const [phone, mac] = [await fresh(), await fresh()];
+  const essay = { id: 'e', task: 2 as const, prompt: '', text: 'old', startedAt: NOW, updatedAt: new Date(2027, 0, 8), seconds: 5 };
+  await phone.put('essays', essay);
+  await mac.put('essays', { ...essay, text: 'new', updatedAt: new Date(2027, 0, 9) });
+  await importBackup(phone, await exportBackup(mac, NOW));
+  expect((await phone.get('essays', 'e'))?.text).toBe('new');
+  await importBackup(mac, await exportBackup(phone, NOW));
+  expect((await mac.get('essays', 'e'))?.updatedAt).toEqual(new Date(2027, 0, 9));
+  const { essays: _, ...old } = JSON.parse(await exportBackup(mac, NOW)) as Record<string, unknown>;
+  await importBackup(await fresh(), JSON.stringify(old));
 });

@@ -80,6 +80,8 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 - 詞形變化：[engra](https://github.com/bonaysoft/engra)，MIT。字根的意思、拆解和聯想為這個 app 自行撰寫
 - 部分配色：[Rosé Pine](https://github.com/rose-pine/rose-pine-palette)、[Catppuccin](https://github.com/catppuccin/catppuccin)、[Nord](https://github.com/nordtheme/nord)、[Gruvbox](https://github.com/morhetz/gruvbox)，MIT，顏色有調整
 - 單字和文章旁的小圖：[Google Noto Emoji](https://github.com/googlefonts/noto-emoji)，Apache 2.0。關鍵字取自 [Emojibase](https://emojibase.dev/)，MIT
+- 文法檢查：[Harper](https://github.com/automattic/harper)，Apache 2.0。在裝置上執行，不會上傳
+- 看題本 PDF：[PDF.js](https://github.com/mozilla/pdf.js)，Apache 2.0
 - 英文字型：[Newsreader](https://github.com/productiontype/Newsreader)，SIL OFL 1.1
 - 文章庫：VOA Learning English（公有領域）、Science Journal for Kids（CC BY）、Frontiers for Young Minds（CC BY 4.0）、Global Voices（CC BY 3.0）、Horizon Magazine（CC BY 4.0）、SciDev.Net（CC BY 3.0）、eLife（CC BY 4.0）。每篇附作者和原文連結，已略去圖片和參考文獻
 - 單字等級：[The CEFR-J Wordlist Version 1.5](https://www.cefr-j.org/)（Compiled by Yukio Tono, Tokyo University of Foreign Studies）和 [Octanove Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj)（CC BY-SA 4.0）

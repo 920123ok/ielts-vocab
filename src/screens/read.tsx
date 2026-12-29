@@ -4,6 +4,7 @@ import { setPrefs, usePrefs } from '../lib/prefs';
 import { ImportError, parseEpub, type Book, type ImportFailure } from '../read/epub';
 import { addText, isArticle, listTexts, removeText, type TextInfo } from '../read/shelf';
 import { parsePasted } from '../read/text';
+import { Essays } from './essays';
 import { ArticleLibrary } from './library';
 import { Papers } from './papers';
 import { Reader } from './reader';
@@ -134,14 +135,14 @@ function Shelves({ library }: { library: ReadyLibrary }) {
   return (
     <>
       <fieldset class="segmented" aria-label="書架">
-        {([['library', '文章庫'], ['mine', '我的書'], ['papers', '題本']] as const).map(([id, name]) => (
+        {([['library', '文章庫'], ['mine', '我的書'], ['papers', '題本'], ['essays', '寫作']] as const).map(([id, name]) => (
           <label key={id}>
             <input type="radio" name="shelf" class="hidden" checked={shelf === id} onChange={() => setPrefs({ shelf: id })} />
             {name}
           </label>
         ))}
       </fieldset>
-      {shelf === 'papers' ? <Papers library={library} /> : shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
+      {shelf === 'essays' ? <Essays library={library} /> : shelf === 'papers' ? <Papers library={library} /> : shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
       {open && (
         <Reader
           key={open.id}
@@ -161,7 +162,7 @@ export function Read() {
   const library = useLibrary();
   return (
     <>
-      <h1>閱讀</h1>
+      <h1>讀寫</h1>
       {library.status === 'ready' && <Shelves library={library} />}
       {library.status === 'error' && <p class="lead" role="alert">讀不到這台裝置上的資料。請關掉其他開著單字簿的視窗，再重新開啟。</p>}
     </>

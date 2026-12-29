@@ -111,6 +111,7 @@ describe('文字', () => {
     const at = (change: Partial<StudyDay>, reviews = 0) => describeDay({ ...day('2027-01-04', change), reviews });
     expect(at({ reading: 1200, review: 300 }, 12)).toBe('1 月 4 日（週一）：閱讀 20 分，複習 12 次、5 分');
     expect(at({}, 12)).toBe('1 月 4 日（週一）：複習 12 次');
+    expect(at({ practice: 2400 })).toBe('1 月 4 日（週一）：練習 40 分');
     expect(at({ reading: 20 })).toBe('1 月 4 日（週一）：沒有紀錄');
   });
 });

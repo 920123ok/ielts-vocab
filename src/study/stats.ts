@@ -6,6 +6,8 @@ export interface StudyDay {
   day: string;
   reading: number;
   review: number;
+  /** 寫題本和作文；比較晚加的，舊紀錄沒有。 */
+  practice?: number;
   /** 讀了幾個英文字。 */
   words: number;
   /** 閱讀時點了幾次單字。 */
@@ -38,7 +40,7 @@ export const lastDays = (activity: ActivityMap, now: Date, length: number, skip 
     return activity.get(day) ?? empty(day);
   });
 
-const seconds = (day: StudyDay) => day.reading + day.review;
+const seconds = (day: StudyDay) => day.reading + day.review + (day.practice ?? 0);
 export const minutesOf = (day: StudyDay) => Math.round(seconds(day) / 60);
 
 export const sumMinutes = (activity: ActivityMap, now: Date, length: number, skip = 0): number =>
@@ -138,9 +140,11 @@ export const formatDay = (day: string) => `${monthDay(day)}（週${'日一二三
 export function describeDay(day: Activity): string {
   const reading = Math.round(day.reading / 60);
   const review = Math.round(day.review / 60);
+  const practice = Math.round((day.practice ?? 0) / 60);
   const parts = [
     reading > 0 && `閱讀 ${formatMinutes(reading, '分')}`,
     day.reviews > 0 ? `複習 ${day.reviews} 次${review > 0 ? `、${formatMinutes(review, '分')}` : ''}` : review > 0 && `複習 ${formatMinutes(review, '分')}`,
+    practice > 0 && `練習 ${formatMinutes(practice, '分')}`,
   ].filter(Boolean);
   return `${formatDay(day.day)}：${parts.join('，') || '沒有紀錄'}`;
 }

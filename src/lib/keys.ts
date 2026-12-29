@@ -33,7 +33,7 @@ export function cardKey(event: KeyboardEvent, card: Card, open: boolean): void {
 /** 設定頁的說明。 */
 export const SHORTCUTS: readonly [keys: string[], action: string][] = [
   [['Enter', '空白鍵'], '開始複習、看答案；看過答案後再按一次，算「記得」並換下一張'],
-  [['1', '2', '3', '4'], '重來、困難、記得、簡單'],
+  [['1', '2', '3', '4'], '重來、困難、記得、簡單；聽發音選字時是選項'],
   [['Z'], '復原上一次評分'],
   [['S'], '唸單字'],
   [['X'], '唸例句'],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { bandOf, groupsIn, inGroup, masteryOf, topicsOf } from '../src/lib/groups';
-import { EVERYTHING } from '../src/lib/pick';
+import { bandOf, groupsIn, inGroup, topicsOf } from '../src/lib/groups';
+import { EVERYTHING, masteryOf } from '../src/lib/pick';
 import type { Progress } from '../src/study/schedule';
 import type { Card } from '../src/types';
 

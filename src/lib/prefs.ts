@@ -1,6 +1,7 @@
 import { DEFAULT_LOOK, readLook, type Look } from './look';
 import type { Browse } from '../library/browse';
 import { DEFAULT_MODEL, MODELS } from '../read/models';
+import type { Practice } from '../study/mode';
 import { createStore } from './store';
 
 export interface Prefs {
@@ -9,6 +10,11 @@ export interface Prefs {
   slow: boolean;
   /** 每天最多學幾張新卡。 */
   newLimit: number;
+  /** 每天最多複習幾張。 */
+  reviewLimit: number;
+  practice: Practice;
+  /** 考試日期，2027-03-06；沒填是空字串。 */
+  exam: string;
   /** 閱讀時自動註解看得到的段落。 */
   autoNotes: boolean;
   /** 註解用的 Gemini 模型。 */
@@ -43,7 +49,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false, look: DEFAULT_LOOK };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false, look: DEFAULT_LOOK };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

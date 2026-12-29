@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { applyLook, LAYOUTS, MARKERS, MODES, THEMES, type Look } from '../lib/look';
 import { Backup } from './backup';
+import { PRACTICE } from '../study/mode';
 import { SHORTCUTS } from '../lib/keys';
 import { useOfflineReady } from '../lib/offline';
 import { SOURCE_INFO } from '../library/sources';
@@ -36,31 +37,55 @@ function VoiceOption({ id, name, note }: { id: string; name: string; note: strin
   );
 }
 
-const MAX_NEW = 200;
-const setLimit = (value: number) => setPrefs({ newLimit: Math.min(MAX_NEW, Math.max(0, Math.round(value) || 0)) });
-
-function NewLimit() {
-  const { newLimit } = usePrefs();
+function Limit({ name, label, min, max, step }: { name: 'newLimit' | 'reviewLimit'; label: string; min: number; max: number; step: number }) {
+  const value = usePrefs()[name];
+  const set = (next: number) => setPrefs({ [name]: Math.min(max, Math.max(min, Math.round(next) || 0)) });
   return (
     <div class="stepper">
-      <label for="new-limit">每天最多學幾個新字</label>
+      <label for={name}>{label}</label>
       <div>
-        <button type="button" aria-label="減少 5 個" disabled={newLimit === 0} onClick={() => setLimit(newLimit - 5)}>−</button>
+        <button type="button" aria-label={`減少 ${step} 個`} disabled={value === min} onClick={() => set(value - step)}>−</button>
         <input
-          id="new-limit"
+          id={name}
           type="number"
           inputmode="numeric"
-          min="0"
-          max={MAX_NEW}
-          value={newLimit}
+          min={min}
+          max={max}
+          value={value}
           onChange={(event) => {
-            setLimit(event.currentTarget.valueAsNumber);
-            event.currentTarget.value = String(getPrefs().newLimit);
+            set(event.currentTarget.valueAsNumber);
+            event.currentTarget.value = String(getPrefs()[name]);
           }}
         />
-        <button type="button" aria-label="增加 5 個" disabled={newLimit === MAX_NEW} onClick={() => setLimit(newLimit + 5)}>+</button>
+        <button type="button" aria-label={`增加 ${step} 個`} disabled={value === max} onClick={() => set(value + step)}>+</button>
       </div>
     </div>
+  );
+}
+
+function Daily() {
+  const { practice, exam } = usePrefs();
+  return (
+    <>
+      <h2>每日複習</h2>
+      <Limit name="newLimit" label="每天最多學幾個新字" min={0} max={200} step={5} />
+      <Limit name="reviewLimit" label="每天最多複習幾張" min={10} max={500} step={10} />
+      <p class="gloss">積太多時，超過上限的會往後延，先做比較簡單的，新字也先停。</p>
+      <div class="stepper">
+        <label for="exam">考試日期</label>
+        <input id="exam" type="date" value={exam} onChange={(event) => setPrefs({ exam: event.currentTarget.value })} />
+      </div>
+      <fieldset class="choices">
+        <legend>考法</legend>
+        {PRACTICE.map(({ id, label, note }) => (
+          <label key={id}>
+            <input type="radio" name="practice" class="hidden" checked={practice === id} onChange={() => setPrefs({ practice: id })} />
+            {label}{note && <small>{note}</small>}
+          </label>
+        ))}
+      </fieldset>
+      <p class="gloss">第一次看到的字一律先看英文。</p>
+    </>
   );
 }
 
@@ -170,8 +195,7 @@ export function Settings() {
     <>
       <h1>設定</h1>
       <Appearance />
-      <h2>每日複習</h2>
-      <NewLimit />
+      <Daily />
       <h2>發音</h2>
       <p class="lead">點一個聲音就會試聽，並設為預設。</p>
       <fieldset>

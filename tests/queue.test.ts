@@ -71,3 +71,29 @@ it('只複習一組時，每日新字上限仍然算全部的卡', () => {
   const only = new Set(['b', 'c', 'd']);
   expect(buildQueue({ cards, progress, newLimit: 2, now: NOW, only }).cards.map(({ word }) => word)).toEqual(['d', 'b']);
 });
+
+describe('積太多時', () => {
+  const words = ['a', 'b', 'c', 'd'];
+  const overdue = (word: string, difficulty: number, day: number, reviewedAt = at(1)) => {
+    const progress = seen(word, 'review', at(day));
+    return { ...progress, srs: { ...progress.srs, difficulty, lastReviewAt: reviewedAt } };
+  };
+  const build = (progress: Progress[], reviewLimit: number) =>
+    buildQueue({ cards: [...words, 'new'].map((word) => card(word)), progress: new Map(progress.map((item) => [item.cardId, item])), newLimit: 5, reviewLimit, now: NOW });
+
+  it('每天只做到上限，簡單的先做，新字先停', () => {
+    const queue = build([overdue('a', 9, 2), overdue('b', 3, 5), overdue('c', 6, 3), overdue('d', 8, 4)], 2);
+    expect(queue.cards.map(({ word }) => word)).toEqual(['b', 'c']);
+    expect(queue).toMatchObject({ waiting: 2, fresh: 0 });
+    expect(queue.nextDueAt).toEqual(at(11, 4));
+  });
+  it('今天做過的算在上限裡', () => {
+    const done = { ...overdue('a', 9, 20, at(10, 8)) };
+    expect(build([done, overdue('b', 3, 5), overdue('c', 6, 3)], 2)).toMatchObject({ waiting: 1, reviews: 1 });
+  });
+  it('沒超過上限時照到期日，新字照學', () => {
+    const queue = build([overdue('a', 9, 2), overdue('b', 3, 5)], 2);
+    expect(queue.cards.map(({ word }) => word)).toEqual(['a', 'b', 'c', 'd', 'new']);
+    expect(queue.waiting).toBe(0);
+  });
+});

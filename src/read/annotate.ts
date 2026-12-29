@@ -3,6 +3,7 @@ import { picByEmoji } from '../lib/pics';
 import type { Term } from '../library/types';
 import type { Band, Card } from '../types';
 import { GeminiError, askGemini, type Access } from './gemini';
+import type { Line } from './lines';
 import { chunks } from './text';
 
 /** 要 Gemini 回傳的格式。units 每項寫成「原文|意思|詞性」，* 開頭的是重點字；比每項都帶欄位名稱省一半左右的字數。 */
@@ -82,6 +83,8 @@ export interface Mark {
   end: number;
   level?: Level;
   term?: Term;
+  /** 自己畫的線。 */
+  line?: Line;
 }
 
 export interface Segment {
@@ -91,6 +94,7 @@ export interface Segment {
   selected: boolean;
   level?: Level;
   term?: Term;
+  line?: Line;
   /** 這一塊的結尾是第幾個難句的句尾。 */
   hard?: number;
 }
@@ -109,7 +113,8 @@ export function segments(text: string, annotation: Annotation | undefined, selec
     const here = marks.filter(inside);
     const level = here.find((mark) => mark.level)?.level;
     const term = here.find((mark) => mark.term)?.term;
-    return { text: text.slice(start, end), start, key: keys.some(inside), selected: inside(selected), ...(level && { level }), ...(term && { term }), ...(hard >= 0 && { hard }) };
+    const line = here.find((mark) => mark.line)?.line;
+    return { text: text.slice(start, end), start, key: keys.some(inside), selected: inside(selected), ...(level && { level }), ...(term && { term }), ...(line && { line }), ...(hard >= 0 && { hard }) };
   });
 }
 

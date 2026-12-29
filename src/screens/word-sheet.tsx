@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { addCard, findCard, type ReadyLibrary } from '../db/library';
 import { pictureOf } from '../lib/pics';
@@ -31,6 +32,8 @@ interface Props {
   onRetry: () => void;
   onRedo: () => void;
   onClose: () => void;
+  /** 畫線和筆記。 */
+  children?: ComponentChildren;
 }
 
 /** 雅思官方說兩套分數沒有一對一對應，這裡只給大概範圍。 */
@@ -135,7 +138,7 @@ function AddCard({ library, from, word, sentence, unit, note, access }: AddProps
   );
 }
 
-export function WordSheet({ library, from, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
+export function WordSheet({ library, from, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose, children }: Props) {
   const key = geminiKey.use();
   const word = selection.kind === 'word' ? selection.word : '';
   const access = consent && key ? { key, model: getPrefs().model } : null;
@@ -199,6 +202,7 @@ export function WordSheet({ library, from, selection, unit, term, level, note, s
       {selection.kind === 'word' && <AddCard from={from} key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={access} />}
       {selection.kind === 'hard' && access && <AddPattern from={from} key={selection.sentence} library={library} hard={selection.hard} sentence={selection.sentence} access={access} />}
       {word && <ChainButton word={word} />}
+      {children}
     </section>
   );
 }

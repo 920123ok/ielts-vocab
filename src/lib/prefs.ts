@@ -2,6 +2,7 @@ import { DEFAULT_LOOK, readLook, type Look } from './look';
 import type { Place } from '../data/exam-dates';
 import type { Browse } from '../library/browse';
 import { DEFAULT_MODEL, MODELS } from '../read/models';
+import type { Level } from '../read/annotate';
 import type { Practice } from '../study/mode';
 import { createStore } from './store';
 
@@ -27,8 +28,13 @@ export interface Prefs {
   /** 寫作時邊寫邊標出錯誤。 */
   liveCheck: boolean;
   browse: Browse;
-  /** B2 以上的字換顏色。 */
+  /** 難字換顏色，從 colourFrom 這一級開始。 */
   colourWords: boolean;
+  colourFrom: Level;
+  /** 閱讀的字體大小，SIZES 的第幾個。 */
+  textSize: number;
+  textGap: 'tight' | 'normal' | 'loose';
+  textFace: 'serif' | 'sans';
   /** 有譯文的段落一律顯示中文。 */
   showZh: boolean;
   look: Look;
@@ -54,7 +60,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false, look: DEFAULT_LOOK };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Annotation } from '../read/annotate';
 import type { Chapter } from '../read/epub';
+import type { Line } from '../read/lines';
 import type { TextInfo } from '../read/shelf';
 import type { Progress, ReviewLog } from '../study/schedule';
 import { dayKey } from '../study/day';
@@ -22,6 +23,7 @@ interface Schema extends DBSchema {
   papers: { key: string; value: Paper };
   essays: { key: string; value: Essay };
   videos: { key: string; value: Video };
+  lines: { key: string; value: Line; indexes: { text: string } };
   /** 題本的 PDF 和音檔，和清單分開存，列清單時不必讀出來。 */
   files: { key: string; value: PaperFile; indexes: { paper: string } };
   attempts: { key: string; value: Attempt; indexes: { paper: string } };
@@ -30,7 +32,7 @@ interface Schema extends DBSchema {
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 7;
+const VERSION = 8;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -56,6 +58,7 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
       }
       if (oldVersion < 6) db.createObjectStore('essays', { keyPath: 'id' });
       if (oldVersion < 7) db.createObjectStore('videos', { keyPath: 'id' });
+      if (oldVersion < 8) db.createObjectStore('lines', { keyPath: 'id' }).createIndex('text', 'text');
     },
     // 另一個視窗要升級資料結構時讓路，否則它會一直等
     blocking(_current, _next, event) {

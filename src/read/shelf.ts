@@ -84,9 +84,11 @@ export async function getNotes(db: Db, id: string, chapter: number): Promise<Map
 }
 
 export async function removeText(db: Db, id: string): Promise<void> {
-  const tx = db.transaction(['texts', 'chapters', 'notes'], 'readwrite');
+  const tx = db.transaction(['texts', 'chapters', 'notes', 'lines'], 'readwrite');
   void tx.objectStore('texts').delete(id);
   void tx.objectStore('chapters').delete(chapterRange(id));
   void tx.objectStore('notes').delete(chapterRange(id));
+  const lines = tx.objectStore('lines');
+  for (const key of await lines.index('text').getAllKeys(id)) void lines.delete(key);
   await tx.done;
 }

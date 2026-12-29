@@ -9,11 +9,32 @@ import type { Block, Chapter } from '../read/epub';
 import { levelMarks, termMarks } from '../read/marks';
 import { finish, getChapter, giveConsent, savePlace, type TextInfo } from '../read/shelf';
 import { sentenceAt, wordAt } from '../read/text';
+import type { Line } from '../read/lines';
+import { pickedPieces, useLines, type Piece } from '../read/use-lines';
 import { useNotes, type NoteState } from '../read/use-notes';
 import { WordsRead } from '../read/words-read';
 import { stopSpeaking } from '../speech/speak';
 import { useStudyTime } from '../study/use-study-time';
+import { Colours, LineEditor, LineList } from './line-tools';
 import { WordSheet, type Selection } from './word-sheet';
+
+/** 閱讀字體大小，單位 rem。 */
+const SIZES = [1.125, 1.3125, 1.5, 1.75, 2];
+const GAPS = [['tight', '緊'], ['normal', '適中'], ['loose', '鬆']] as const;
+const FACES = [['serif', '書本體'], ['sans', '黑體']] as const;
+
+function Choice<T extends string>({ name, options, value, onPick }: { name: string; options: readonly (readonly [T, string])[]; value: T; onPick: (value: T) => void }) {
+  return (
+    <div class="choice">
+      <span>{name}</span>
+      <fieldset class="segmented" aria-label={name}>
+        {options.map(([id, label]) => (
+          <label key={id}><input type="radio" class="hidden" name={name} checked={value === id} onChange={() => onPick(id)} />{label}</label>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
 
 /** 點到的位置在哪一段的第幾個字元。 */
 function hitTest(x: number, y: number): { block: number; offset: number; node: Text; at: number } | null {
@@ -56,7 +77,7 @@ function Paragraph({ block, index, note, state, selection, marks, showZh, onHard
     <Tag data-block={index} data-state={state === 'loading' ? 'loading' : undefined}>
       {segments(block.text, note, selection, marks).map((segment) => (
         <>
-          <span data-start={segment.start} data-word={segment.level} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''} ${segment.term ? 'term' : ''}`}>{segment.text}</span>
+          <span data-start={segment.start} data-word={segment.level} data-line={segment.line?.colour} data-noted={segment.line?.note ? '' : undefined} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''} ${segment.term ? 'term' : ''}`}>{segment.text}</span>
           {segment.hard !== undefined && <button type="button" class="hard" data-level={note!.hard[segment.hard]!.level} onClick={() => onHard(segment.hard!)}>難句{note!.hard[segment.hard]!.level && ` ${note!.hard[segment.hard]!.level}`}</button>}
         </>
       ))}
@@ -97,7 +118,11 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   const [selection, setSelection] = useState<Selection | null>(null);
   const [consent, setConsent] = useState(text.consent);
   const key = geminiKey.use();
-  const { autoNotes, colourWords, showZh } = usePrefs();
+  const { autoNotes, colourWords, colourFrom, showZh, textSize, textGap, textFace } = usePrefs();
+  const { lines, draw, change, erase } = useLines(db, text.id);
+  const [picked, setPicked] = useState<Piece[]>([]);
+  /** 下方面板：全部的畫線，或剛畫好、等著寫筆記的那一條。 */
+  const [panel, setPanel] = useState<'list' | { line: string } | null>(null);
   const { article } = text;
   const { notes, states, ready, request, redo } = useNotes(db, text.id, text.title, chapterIndex, chapter);
   const active = Boolean(key) && consent;
@@ -107,11 +132,15 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   // 等級表 74 KB，打開文章才載入
   const [levelOf, setLevelOf] = useState<(word: string) => CefrLevel | null>();
   useEffect(() => void import('../library/words').then((words) => setLevelOf(() => words.easiestLevelOf)), []);
-  const marks = useMemo(() => {
+  const plain = useMemo(() => {
     const blocks = chapter?.blocks ?? [];
     const terms = termMarks(blocks.map((block) => (block.kind === 'text' ? block.text : '')), article?.glossary ?? []);
-    return blocks.map((block, index) => [...terms[index]!, ...(levelOf && colourWords && block.kind === 'text' ? levelMarks(block.text, levelOf) : [])]);
-  }, [chapter, levelOf, colourWords]);
+    return blocks.map((block, index) => [...terms[index]!, ...(levelOf && colourWords && block.kind === 'text' ? levelMarks(block.text, levelOf, colourFrom) : [])]);
+  }, [chapter, levelOf, colourWords, colourFrom]);
+  const marks = useMemo<Mark[][]>(() => {
+    const drawn = lines.filter((line) => line.chapter === chapterIndex);
+    return plain.map((list, index) => [...list, ...drawn.filter((line) => line.block === index).map((line) => ({ start: line.start, end: line.end, line }))]);
+  }, [plain, lines, chapterIndex]);
   const hasZh = chapter?.blocks.some((block) => block.zh) ?? false;
 
   useLayoutEffect(() => {
@@ -124,6 +153,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     let alive = true;
     setChapter(undefined);
     setSelection(null);
+    setPicked([]);
     void getChapter(db, text.id, chapterIndex).then((value) => alive && setChapter(value));
     return () => {
       alive = false;
@@ -199,9 +229,37 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     if (hidden > 0) root.scrollBy({ top: Math.min(hidden, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [selection]);
 
+  // 長按或拖曳選了一段文字，就問要不要畫線。手機點按鈕時反白會先消失，所以晚一點才收起來
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const update = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const pieces = page.current ? pickedPieces(page.current) : [];
+        setPicked(pieces);
+        if (pieces.length === 0) return;
+        setSelection(null);
+        setPanel(null);
+      }, 250);
+    };
+    document.addEventListener('selectionchange', update);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('selectionchange', update);
+    };
+  }, []);
+
+  const jump = (line: Line) => {
+    setPanel({ line: line.id });
+    if (line.chapter === chapterIndex) return page.current?.querySelector(`[data-block="${line.block}"]`)?.scrollIntoView();
+    restore.current = line.block;
+    setChapterIndex(line.chapter);
+  };
+
   const onTap = (event: MouseEvent) => {
     if ((event.target as Element).closest('button') || !chapter) return;
     if (!getSelection()?.isCollapsed) return; // 正在選取文字
+    setPanel(null);
     const hit = hitTest(event.clientX, event.clientY);
     const body = hit && chapter.blocks[hit.block]?.text;
     const word = hit && body && near(hit.node, hit.at, event.clientX, event.clientY) ? wordAt(body, hit.offset) : null;
@@ -226,6 +284,8 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     setConsent(true);
     if (selection) request(selection.block, true);
   };
+  const lineHere = shown && lines.find((line) => line.chapter === chapterIndex && line.block === shown.block && line.start < shown.end && shown.start < line.end);
+  const fresh = panel && panel !== 'list' ? lines.find((line) => line.id === panel.line) : undefined;
   const term = shown?.kind === 'word' ? marks[shown.block]?.find((mark) => mark.term && mark.start < shown.end && shown.start < mark.end)?.term : undefined;
 
   return (
@@ -236,9 +296,19 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
             {text.chapterTitles.map((title, index) => <option key={index} value={index}>{title}</option>)}
           </select>
         ) : <span />}
+        <button type="button" class="quiet" aria-expanded={panel === 'list'} onClick={() => { setSelection(null); setPanel(panel === 'list' ? null : 'list'); }}>筆記{lines.length > 0 && ` ${lines.length}`}</button>
         <details class="adjust">
           <summary>調整</summary>
           <div>
+            <div class="choice">
+              <span>字體大小</span>
+              <span class="steps">
+                <button type="button" aria-label="字小一點" disabled={textSize <= 0} onClick={() => setPrefs({ textSize: textSize - 1 })}>A−</button>
+                <button type="button" aria-label="字大一點" disabled={textSize >= SIZES.length - 1} onClick={() => setPrefs({ textSize: textSize + 1 })}>A＋</button>
+              </span>
+            </div>
+            <Choice name="行距" options={GAPS} value={textGap} onPick={(value) => setPrefs({ textGap: value })} />
+            <Choice name="字型" options={FACES} value={textFace} onPick={(value) => setPrefs({ textFace: value })} />
             <label class="switch">
               <input type="checkbox" role="switch" checked={colourWords} onChange={(event) => setPrefs({ colourWords: event.currentTarget.checked })} />
               <span>
@@ -246,6 +316,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
                 <span class="levels">{LEVELS.map((level) => <span key={level} data-word={level}>{level}</span>)}</span>
               </span>
             </label>
+            {colourWords && <Choice name="從哪一級開始" options={LEVELS.map((level) => [level, level] as const)} value={colourFrom} onPick={(value) => setPrefs({ colourFrom: value })} />}
             {hasZh && (
               <label class="switch">
                 <input type="checkbox" role="switch" checked={showZh} onChange={(event) => setPrefs({ showZh: event.currentTarget.checked })} />
@@ -262,7 +333,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
         </details>
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
       </header>
-      <div ref={page} class="page" onClick={onTap}>
+      <div ref={page} class="page" data-gap={textGap} data-face={textFace} style={{ '--text-size': `${SIZES[textSize] ?? SIZES[1]}rem` }} onClick={onTap}>
         <article lang="en">
           {chapterIndex === 0 && (
             <div class="masthead">
@@ -284,6 +355,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
               showZh={showZh}
               onHard={(which) => {
                 const hard = notes.get(index)!.hard[which]!;
+                setPanel(null);
                 setSelection({ kind: 'hard', block: index, start: hard.start, end: hard.end, hard, sentence: block.text.slice(hard.start, hard.end) });
               }}
             />
@@ -294,7 +366,25 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           <button type="button" class="next" onClick={() => setChapterIndex(chapterIndex + 1)}>下一章：{text.chapterTitles[chapterIndex + 1]}</button>
         )}
       </div>
-      {shown && (
+      {picked.length > 0 ? (
+        <section class="sheet pick" aria-label="畫線" onPointerDown={(event) => event.preventDefault()} onMouseDown={(event) => event.preventDefault()}>
+          <span>畫線</span>
+          <Colours onPick={(colour) => {
+            const id = draw(chapterIndex, chapter!.blocks, picked, colour);
+            getSelection()?.removeAllRanges();
+            setPicked([]);
+            setPanel(id ? { line: id } : null);
+          }} />
+        </section>
+      ) : panel === 'list' ? (
+        <LineList title={text.title} lines={lines} onJump={jump} onClose={() => setPanel(null)} />
+      ) : fresh ? (
+        <section class="sheet" aria-label="畫線">
+          <button type="button" class="sheet-close quiet" onClick={() => setPanel(null)}>收起</button>
+          <p class="line-quote" lang="en">{fresh.quote}</p>
+          <LineEditor line={fresh} onChange={(next) => change(fresh.id, next)} onErase={() => { erase(fresh.id); setPanel(null); }} />
+        </section>
+      ) : shown && (
         <WordSheet
           library={library}
           from={{ title: text.article?.titleZh ?? text.title, ...(text.article?.topic && { topic: text.article.topic }) }}
@@ -310,7 +400,19 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           onRetry={() => request(shown.block, true)}
           onRedo={() => redo(shown.block)}
           onClose={() => setSelection(null)}
-        />
+        >
+          {lineHere ? (
+            <LineEditor key={lineHere.id} line={lineHere} onChange={(next) => change(lineHere.id, next)} onErase={() => erase(lineHere.id)} />
+          ) : (
+            <div class="line-row">
+              <span>這句畫線</span>
+              <Colours onPick={(colour) => {
+                const { start, end } = shown.kind === 'hard' ? shown : sentenceAt(chapter!.blocks[shown.block]!.text, shown.start);
+                draw(chapterIndex, chapter!.blocks, [{ block: shown.block, start, end }], colour);
+              }} />
+            </div>
+          )}
+        </WordSheet>
       )}
     </dialog>
   );

@@ -33,7 +33,8 @@ test('畫線的位置和輸入框的字對齊', async ({ page }) => {
   await room.getByRole('textbox').fill(`${'The river runs beside the old library and the school. '.repeat(9)}There is many problems.`);
   await expect(room.locator('mark').last()).toHaveText('There is');
   const [back, front] = await room.locator('.paper > *').evaluateAll((elements) => elements.map((element) => {
-    const { width, height } = element.getBoundingClientRect();
+    // 量排版尺寸；getBoundingClientRect 會量到開場動畫縮小的樣子
+    const { offsetWidth: width, offsetHeight: height } = element as HTMLElement;
     return { width, height, inner: element.scrollHeight, font: getComputedStyle(element).font };
   }));
   expect(front!.width).toBe(back!.width);

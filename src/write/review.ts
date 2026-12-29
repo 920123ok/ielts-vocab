@@ -53,5 +53,5 @@ export function reviewFrom(raw: RawReview, text: string, at = new Date()): Revie
 
 export async function reviewEssay(access: Access, essay: { task: 1 | 2; prompt: string; text: string }, signal?: AbortSignal): Promise<Review> {
   const prompt = `Task ${essay.task} question:\n${essay.prompt || '(not given)'}\n\n<essay>\n${essay.text}\n</essay>`;
-  return reviewFrom(await askGemini<RawReview>({ access, system: SYSTEM, prompt, schema: SCHEMA, ...(signal && { signal }) }), essay.text);
+  return reviewFrom(await askGemini<RawReview>({ access, deep: true, system: SYSTEM, prompt, schema: SCHEMA, ...(signal && { signal }) }), essay.text);
 }

@@ -4,6 +4,9 @@ import type { Db } from '../db/db';
 export const COLOURS = [[1, '黃色'], [2, '綠色'], [3, '粉紅色']] as const;
 export type Colour = (typeof COLOURS)[number][0];
 
+export const SHAPES = [['mark', '螢光筆'], ['under', '底線'], ['wave', '波浪線']] as const;
+export type Shape = (typeof SHAPES)[number][0];
+
 /** 文章裡畫的一條線，可以附筆記。 */
 export interface Line {
   id: string;
@@ -15,6 +18,8 @@ export interface Line {
   end: number;
   quote: string;
   colour: Colour;
+  /** 沒寫就是螢光筆。 */
+  shape?: Shape;
   note: string;
   /** 最後改動的時間，合併備份時留比較新的。 */
   at: Date;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Db } from '../db/db';
 import type { Block } from './epub';
-import { deleteLine, getLines, inOrder, lay, saveLines, type Colour, type Line } from './lines';
+import { deleteLine, getLines, inOrder, lay, saveLines, type Colour, type Line, type Shape } from './lines';
 
 export interface Piece {
   block: number;
@@ -27,11 +27,11 @@ export function useLines(db: Db, text: string) {
   }, [text]);
 
   /** 跨段的選取一段畫一條。回傳最後一條，讓畫面接著問要不要寫筆記。 */
-  const draw = (chapter: number, blocks: readonly Block[], pieces: readonly Piece[], colour: Colour): string | null => {
+  const draw = (chapter: number, blocks: readonly Block[], pieces: readonly Piece[], colour: Colour, shape: Shape = 'mark'): string | null => {
     const added: Line[] = [];
     const gone: string[] = [];
     for (const piece of pieces) {
-      const made = lay(latest.current, { id: crypto.randomUUID(), text, chapter, ...piece, quote: '', colour, note: '', at: new Date() }, blocks[piece.block]!.text);
+      const made = lay(latest.current, { id: crypto.randomUUID(), text, chapter, ...piece, quote: '', colour, shape, note: '', at: new Date() }, blocks[piece.block]!.text);
       if (!made.line.quote) continue;
       added.push(made.line);
       gone.push(...made.gone);
@@ -40,7 +40,7 @@ export function useLines(db: Db, text: string) {
     void saveLines(db, added, gone);
     return added.at(-1)?.id ?? null;
   };
-  const change = (id: string, next: Partial<Pick<Line, 'colour' | 'note'>>) => {
+  const change = (id: string, next: Partial<Pick<Line, 'colour' | 'shape' | 'note'>>) => {
     show(latest.current.map((line) => (line.id === id ? { ...line, ...next, at: new Date() } : line)));
     void saveLines(db, latest.current.filter((line) => line.id === id), []);
   };

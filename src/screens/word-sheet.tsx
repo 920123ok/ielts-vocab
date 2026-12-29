@@ -9,6 +9,7 @@ import type { NoteState } from '../read/use-notes';
 import type { CefrLevel } from '../library/words';
 import type { Term } from '../library/types';
 import type { Card } from '../types';
+import { Dictionary } from './dictionary';
 import { ChainButton } from './chain-lazy';
 import { SpeakButton } from './speak-button';
 
@@ -201,6 +202,7 @@ export function WordSheet({ library, from, selection, unit, term, level, note, s
       {note && state && state !== 'loading' && <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>}
       {selection.kind === 'word' && <AddCard from={from} key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={access} />}
       {selection.kind === 'hard' && access && <AddPattern from={from} key={selection.sentence} library={library} hard={selection.hard} sentence={selection.sentence} access={access} />}
+      {word && <Dictionary key={word} word={word} sentence={consent ? selection.sentence : undefined} start={Boolean(note && !unit)} />}
       {word && <ChainButton word={word} />}
       {children}
     </section>

@@ -36,7 +36,7 @@ export function Listening({ card, choices, onAnswer }: { card: Card; choices: re
     <div class="face question">
       <SpeakButton text={card.word} label="再聽一次" />
       <p class="meta">你聽到哪個字？</p>
-      <div class="options">
+      <div class="options" data-feel="own">
         {choices.map((word, index) => (
           <button key={word} type="button" lang="en" onClick={() => onAnswer(word)}>{word}<kbd aria-hidden="true">{index + 1}</kbd></button>
         ))}

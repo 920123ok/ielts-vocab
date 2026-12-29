@@ -14,8 +14,9 @@ import { pickedPieces, useLines, type Piece } from '../read/use-lines';
 import { useNotes, type NoteState } from '../read/use-notes';
 import { WordsRead } from '../read/words-read';
 import { stopSpeaking } from '../speech/speak';
+import { useWide } from '../lib/wide';
 import { useStudyTime } from '../study/use-study-time';
-import { Colours, LineEditor, LineList } from './line-tools';
+import { Colours, LineEditor, LineList, PenBar, type Pen } from './line-tools';
 import { WordSheet, type Selection } from './word-sheet';
 
 /** 閱讀字體大小，單位 rem。 */
@@ -77,7 +78,7 @@ function Paragraph({ block, index, note, state, selection, marks, showZh, onHard
     <Tag data-block={index} data-state={state === 'loading' ? 'loading' : undefined}>
       {segments(block.text, note, selection, marks).map((segment) => (
         <>
-          <span data-start={segment.start} data-word={segment.level} data-line={segment.line?.colour} data-noted={segment.line?.note ? '' : undefined} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''} ${segment.term ? 'term' : ''}`}>{segment.text}</span>
+          <span data-start={segment.start} data-word={segment.level} data-line={segment.line?.colour} data-shape={segment.line?.shape} data-noted={segment.line?.note && segment.line.end === segment.start + segment.text.length ? '' : undefined} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''} ${segment.term ? 'term' : ''}`}>{segment.text}</span>
           {segment.hard !== undefined && <button type="button" class="hard" data-level={note!.hard[segment.hard]!.level} onClick={() => onHard(segment.hard!)}>難句{note!.hard[segment.hard]!.level && ` ${note!.hard[segment.hard]!.level}`}</button>}
         </>
       ))}
@@ -123,6 +124,11 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   const [picked, setPicked] = useState<Piece[]>([]);
   /** 下方面板：全部的畫線，或剛畫好、等著寫筆記的那一條。 */
   const [panel, setPanel] = useState<'list' | { line: string } | null>(null);
+  /** 拿起畫筆後，點和拖曳都是畫線，不查字。 */
+  const [pen, setPen] = useState<Pen | null>(null);
+  const holding = useRef(pen);
+  holding.current = pen;
+  const wide = useWide();
   const { article } = text;
   const { notes, states, ready, request, redo } = useNotes(db, text.id, text.title, chapterIndex, chapter);
   const active = Boolean(key) && consent;
@@ -229,6 +235,9 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     if (hidden > 0) root.scrollBy({ top: Math.min(hidden, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [selection]);
 
+  const drawing = useRef((_pieces: Piece[]) => {});
+  drawing.current = (pieces) => pen && chapter && void draw(chapterIndex, chapter.blocks, pieces, pen.colour, pen.shape);
+
   // 長按或拖曳選了一段文字，就問要不要畫線。手機點按鈕時反白會先消失，所以晚一點才收起來
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -236,11 +245,17 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
       clearTimeout(timer);
       timer = setTimeout(() => {
         const pieces = page.current ? pickedPieces(page.current) : [];
+        if (holding.current) {
+          if (pieces.length === 0) return;
+          drawing.current(pieces);
+          getSelection()?.removeAllRanges();
+          return;
+        }
         setPicked(pieces);
         if (pieces.length === 0) return;
         setSelection(null);
         setPanel(null);
-      }, 250);
+      }, holding.current ? 600 : 250); // 手機要拉兩端的把手，多等一下再畫
     };
     document.addEventListener('selectionchange', update);
     return () => {
@@ -264,6 +279,13 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     const body = hit && chapter.blocks[hit.block]?.text;
     const word = hit && body && near(hit.node, hit.at, event.clientX, event.clientY) ? wordAt(body, hit.offset) : null;
     if (!hit || !body || !word) return setSelection(null);
+    if (pen) {
+      const drawn = lines.find((line) => line.chapter === chapterIndex && line.block === hit.block && line.start <= hit.offset && hit.offset < line.end);
+      if (drawn) return setPanel({ line: drawn.id });
+      const { start, end } = pen.unit === 'block' ? { start: 0, end: body.length } : sentenceAt(body, word.start);
+      drawing.current([{ block: hit.block, start, end }]);
+      return;
+    }
     const { start, end } = unitAt(notes.get(hit.block), word.start) ?? marks[hit.block]?.find((mark) => mark.term && mark.start <= word.start && word.start < mark.end) ?? word;
     setSelection({ kind: 'word', block: hit.block, start, end, word: body.slice(start, end), sentence: sentenceAt(body, word.start).text });
     record({ lookups: 1 });
@@ -297,6 +319,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           </select>
         ) : <span />}
         <button type="button" class="quiet" aria-expanded={panel === 'list'} onClick={() => { setSelection(null); setPanel(panel === 'list' ? null : 'list'); }}>筆記{lines.length > 0 && ` ${lines.length}`}</button>
+        <button type="button" class="quiet" aria-pressed={pen !== null} onClick={() => { setSelection(null); setPanel(null); setPen(pen ? null : { colour: 1, shape: 'mark', unit: 'sentence' }); }}>畫筆</button>
         <details class="adjust">
           <summary>調整</summary>
           <div>
@@ -384,7 +407,9 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           <p class="line-quote" lang="en">{fresh.quote}</p>
           <LineEditor line={fresh} onChange={(next) => change(fresh.id, next)} onErase={() => { erase(fresh.id); setPanel(null); }} />
         </section>
-      ) : shown && (
+      ) : pen ? (
+        <PenBar pen={pen} onChange={setPen} onClose={() => setPen(null)} />
+      ) : shown ? (
         <WordSheet
           library={library}
           from={{ title: text.article?.titleZh ?? text.title, ...(text.article?.topic && { topic: text.article.topic }) }}
@@ -413,7 +438,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
             </div>
           )}
         </WordSheet>
-      )}
+      ) : wide && <LineList title={text.title} lines={lines} onJump={jump} />}
     </dialog>
   );
 }

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function openChain(page: Page) {
   await page.getByRole('button', { name: '看解釋' }).click();
   await expect(page.getByRole('button', { name: '一串一起記' })).toBeVisible();
-  await page.locator('.answer').evaluate((answer) => Promise.all(answer.getAnimations().map((animation) => animation.finished)));
+  await page.locator('.slider:not(.copy) .answer').evaluate((answer) => Promise.all(answer.getAnimations().map((animation) => animation.finished)));
   await page.getByRole('button', { name: '一串一起記' }).click();
 }
 
@@ -27,13 +27,13 @@ test('從卡片走到同字根的字，再加入單字卡', async ({ page }) => 
   await expect(chain.locator('.sheet-word .word')).toHaveText('subsidy');
   await page.keyboard.press('Escape');
   await expect(chain).toBeHidden();
-  await expect(viewer.locator('.headword')).toHaveText('subsidy');
+  await expect(viewer.locator('.slider:not(.copy) .headword')).toHaveText('subsidy');
   await viewer.getByRole('button', { name: '關閉' }).click();
 
   await page.getByRole('searchbox', { name: '搜尋卡片' }).fill('obsess');
   await page.getByRole('button', { name: /^obsess/ }).click();
   await viewer.getByRole('button', { name: '看解釋' }).click();
-  await expect(viewer.locator('.zh')).toHaveText('著迷');
+  await expect(viewer.locator('.slider:not(.copy) .zh')).toHaveText('著迷');
   await expect(viewer.locator('.example')).toHaveCount(0);
 });
 

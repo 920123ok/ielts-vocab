@@ -1,4 +1,5 @@
 import { DEFAULT_LOOK, readLook, type Look } from './look';
+import type { Place } from '../data/exam-dates';
 import type { Browse } from '../library/browse';
 import { DEFAULT_MODEL, MODELS } from '../read/models';
 import type { Practice } from '../study/mode';
@@ -15,12 +16,14 @@ export interface Prefs {
   practice: Practice;
   /** 考試日期，2027-03-06；沒填是空字串。 */
   exam: string;
+  /** 考試月曆上次看哪個考場。 */
+  examPlace: Place;
   /** 閱讀時自動註解看得到的段落。 */
   autoNotes: boolean;
   /** 註解用的 Gemini 模型。 */
   model: string;
-  /** 閱讀分頁上次停在文章庫還是自己的書。 */
-  shelf: 'library' | 'mine';
+  /** 閱讀分頁上次停在哪個書架。 */
+  shelf: 'library' | 'mine' | 'papers';
   browse: Browse;
   /** B2 以上的字換顏色。 */
   colourWords: boolean;
@@ -49,7 +52,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false, look: DEFAULT_LOOK };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false, look: DEFAULT_LOOK };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

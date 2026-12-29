@@ -1,0 +1,79 @@
+import type { Db } from '../db/db';
+import { QUESTIONS, SECTIONS, type Section } from './answers';
+
+/** 匯入的題本。 */
+export interface Paper {
+  id: string;
+  title: string;
+  addedAt: Date;
+  /** 上次看到第幾頁，從 1 算。 */
+  page: number;
+}
+export interface PaperFile {
+  id: string;
+  paperId: string;
+  kind: 'pdf' | 'audio';
+  name: string;
+  data: Blob;
+}
+/** 一次作答。 */
+export interface Attempt {
+  id: string;
+  paperId: string;
+  section: Section;
+  /** 從第幾頁開始寫。 */
+  page: number;
+  startedAt: Date;
+  /** 關掉 app 時間照走，和真的考試一樣。 */
+  endsAt: Date;
+  finishedAt?: Date;
+  answers: string[];
+  key: string[];
+  /** 自己改判對錯的題目，題號從 0 算。 */
+  changed: Record<number, boolean>;
+}
+
+export async function addPaper(db: Db, pdf: File, now: Date): Promise<Paper> {
+  const paper: Paper = { id: crypto.randomUUID(), title: pdf.name.replace(/\.pdf$/i, ''), addedAt: now, page: 1 };
+  const tx = db.transaction(['papers', 'files'], 'readwrite');
+  void tx.objectStore('papers').put(paper);
+  void tx.objectStore('files').put({ id: paper.id, paperId: paper.id, kind: 'pdf', name: pdf.name, data: pdf });
+  await tx.done;
+  return paper;
+}
+
+export async function addAudio(db: Db, paperId: string, files: readonly File[]): Promise<void> {
+  const tx = db.transaction('files', 'readwrite');
+  for (const file of files) void tx.store.put({ id: `${paperId}/${file.name}`, paperId, kind: 'audio', name: file.name, data: file });
+  await tx.done;
+}
+
+export const listPapers = async (db: Db): Promise<Paper[]> => (await db.getAll('papers')).sort((a, b) => b.addedAt.getTime() - a.addedAt.getTime());
+export const getPdf = async (db: Db, paperId: string): Promise<Blob | undefined> => (await db.get('files', paperId))?.data;
+export const getAudio = async (db: Db, paperId: string): Promise<PaperFile[]> =>
+  (await db.getAllFromIndex('files', 'paper', paperId)).filter(({ kind }) => kind === 'audio').sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+export const listAttempts = async (db: Db, paperId: string): Promise<Attempt[]> =>
+  (await db.getAllFromIndex('attempts', 'paper', paperId)).sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
+
+export async function savePage(db: Db, id: string, page: number): Promise<void> {
+  const tx = db.transaction('papers', 'readwrite');
+  const paper = await tx.store.get(id);
+  if (paper) void tx.store.put({ ...paper, page });
+  await tx.done;
+}
+
+export function startAttempt(paperId: string, section: Section, page: number, now: Date): Attempt {
+  const blank = Array.from({ length: QUESTIONS }, () => '');
+  return {
+    id: crypto.randomUUID(), paperId, section, page, startedAt: now, endsAt: new Date(now.getTime() + SECTIONS[section].minutes * 60_000),
+    answers: blank, key: blank, changed: {},
+  };
+}
+export const saveAttempt = async (db: Db, attempt: Attempt): Promise<void> => void (await db.put('attempts', attempt));
+
+export async function removePaper(db: Db, id: string): Promise<void> {
+  const tx = db.transaction(['papers', 'files', 'attempts'], 'readwrite');
+  void tx.objectStore('papers').delete(id);
+  for (const store of ['files', 'attempts'] as const) for (const key of await tx.objectStore(store).index('paper').getAllKeys(id)) void tx.objectStore(store).delete(key);
+  await tx.done;
+}

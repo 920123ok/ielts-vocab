@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { applyLook, LAYOUTS, MARKERS, MODES, THEMES, type Look } from '../lib/look';
 import { Backup } from './backup';
+import { CalendarButton } from './calendar-button';
 import { PRACTICE } from '../study/mode';
 import { SHORTCUTS } from '../lib/keys';
 import { useOfflineReady } from '../lib/offline';
@@ -75,6 +76,7 @@ function Daily() {
         <label for="exam">考試日期</label>
         <input id="exam" type="date" value={exam} onChange={(event) => setPrefs({ exam: event.currentTarget.value })} />
       </div>
+      <CalendarButton />
       <fieldset class="choices">
         <legend>考法</legend>
         {PRACTICE.map(({ id, label, note }) => (

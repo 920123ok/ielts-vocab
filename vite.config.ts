@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import preact from '@preact/preset-vite';
 import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -11,6 +12,8 @@ const base = '/ielts-vocab/';
 const CSP = [
   "default-src 'self'",
   "connect-src 'self' https://generativelanguage.googleapis.com",
+  // PDF 裡壓縮過的掃描圖要用 WebAssembly 解開
+  "script-src 'self' 'wasm-unsafe-eval'",
   "img-src 'self' data:",
   "media-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
@@ -25,11 +28,24 @@ const csp: Plugin = {
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
 };
 
+/** PDF 用到的字型、中文編碼表和圖片解碼程式，照原樣放到 dist/pdf/，用到才下載。 */
+const pdfFiles: Plugin = {
+  name: 'pdf-files',
+  apply: 'build',
+  generateBundle() {
+    for (const folder of ['cmaps', 'standard_fonts', 'wasm']) {
+      const from = new URL(`node_modules/pdfjs-dist/${folder}/`, import.meta.url);
+      for (const name of readdirSync(from)) this.emitFile({ type: 'asset', fileName: `pdf/${folder}/${name}`, source: readFileSync(new URL(name, from)) });
+    }
+  },
+};
+
 export default defineConfig({
   base,
   plugins: [
     preact(),
     csp,
+    pdfFiles,
     VitePWA({
       // 有新版時先詢問，避免複習到一半被重新整理
       registerType: 'prompt',
@@ -54,10 +70,12 @@ export default defineConfig({
       workbox: {
         // 小圖有一千多張，安裝時只先存示範卡用到的，其他的看到才存
         globPatterns: ['**/*.{js,css,html,svg,png,mp3,woff2,webmanifest}', `pics/{${Object.values(WORD_PICS).join(',')}}.webp`],
+        globIgnores: ['pdf/**'],
         // 文章目錄每天會變：先問網路，離線或三秒沒回應就用上次的。打開過的文章另外存在 IndexedDB
         runtimeCaching: [
           { urlPattern: ({ url }) => url.pathname.endsWith('/library/index.json'), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
           { urlPattern: ({ url }) => url.pathname.includes('/pics/'), handler: 'CacheFirst', options: { cacheName: 'pics' } },
+          { urlPattern: ({ url }) => url.pathname.includes('/pdf/') || url.pathname.endsWith('.mjs'), handler: 'CacheFirst', options: { cacheName: 'pdf' } },
         ],
       },
     }),

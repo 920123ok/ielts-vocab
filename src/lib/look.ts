@@ -92,23 +92,21 @@ export function autoDark({ auto, on, off }: Pick<Look, 'auto' | 'on' | 'off'>, n
   return today < on || today >= off;
 }
 
-/** 太陽、月亮離把手至少這麼遠（分鐘），整顆才不會被切到。 */
+/** 太陽離把手至少這麼遠（分鐘），才不會被切成一半。 */
 const INSET = 90;
-/** 太陽再早或再晚就貼到山了，停在這裡。 */
-const RISE = 6.5 * 60;
-const SET = 17.5 * 60;
 
 /**
- * 太陽和月亮在幾點（小時）。高度由樣式照鐘點算，所以永遠走同一條弧線：早上低、中午最高、傍晚低。
- * 拉把手時太陽順著弧線跟過去，平常在現在；靠近把手就停住，整顆留在亮的那一段。
+ * 天空現在的樣子，都是小時。高度由樣式照鐘點算：太陽 6 點從山後升起、18 點落到山後，月亮剛好相反。
+ * sun 是太陽的鐘點，也決定橫向；time 決定月亮多高；moon 是月亮橫向停在哪個刻度，夜裡由左往右走。
  */
-export function skyHours({ on, off }: Pick<Look, 'on' | 'off'>, now: number, held = now): { sun: number; moon: number } {
-  const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-  const sun = clamp(clamp(held, RISE, SET), on + INSET, off - INSET);
+export function skyHours({ on, off }: Pick<Look, 'on' | 'off'>, now: number, held = now): { sun: number; time: number; moon: number } {
+  const time = held / 60;
+  const sun = Math.min(off - INSET, Math.max(on + INSET, held)) / 60;
+  // 傍晚 6 點在最左，早上 6 點在最右；白天躲在山後慢慢走回左邊
+  const walk = time < 6 ? time + 6 : Math.abs(time - 18);
   // 右邊的夜晚太窄就改到左邊
-  const right = off <= DAY_END - INSET;
-  const moon = right ? clamp(now > off ? now : (off + DAY_END) / 2, off + 75, DAY_END - 30) : (DAY_START - 10 + on - 75) / 2;
-  return { sun: sun / 60, moon: moon / 60 };
+  const [from, to] = off <= DAY_END - INSET ? [off + 75, DAY_END - 30] : [DAY_START, Math.max(DAY_START, on - 75)];
+  return { sun, time, moon: (from + ((to - from) * walk) / 12) / 60 };
 }
 
 /** 開關燈：自動時先換成跟現在相反的，再按換另一種，最後回到自動。 */

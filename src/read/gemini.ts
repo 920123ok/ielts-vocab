@@ -44,7 +44,7 @@ interface Reply {
   error?: { status?: string; message?: string; details?: { reason?: string }[] };
 }
 
-function failureOf(status: number, error: Reply['error']): GeminiFailure {
+export function failureOf(status: number, error: Reply['error']): GeminiFailure {
   if (status === 401 || status === 403 || error?.details?.some((detail) => detail.reason?.startsWith('API_KEY'))) return 'key';
   if (status === 404) return 'model';
   if (status === 429) return 'quota';

@@ -1,6 +1,7 @@
+import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { useOfflineReady } from '../lib/offline';
-import { getPrefs, setPrefs, usePrefs } from '../lib/prefs';
+import { geminiKey, getPrefs, setGeminiKey, setPrefs, usePrefs } from '../lib/prefs';
 import { SEED_CARDS } from '../data/seed';
 import { CLIP_VOICES } from '../speech/clips';
 import { speak, useSpeaking, useSystemVoices } from '../speech/speak';
@@ -58,6 +59,39 @@ function NewLimit() {
   );
 }
 
+function Gemini() {
+  const saved = geminiKey.use();
+  const [draft, setDraft] = useState('');
+  return (
+    <>
+      <h2>Gemini 註解</h2>
+      <p class="lead">
+        閱讀時的單字意思和難句解析由 Google 的 Gemini 產生，要用你自己的金鑰。到{' '}
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> 建立一把，貼在這裡。
+      </p>
+      {saved ? (
+        <div class="stepper">
+          <span>金鑰已存在這台裝置（結尾 {saved.slice(-4)}）</span>
+          <button type="button" class="wide" onClick={() => setGeminiKey('')}>移除</button>
+        </div>
+      ) : (
+        <form
+          class="api-key"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setGeminiKey(draft.trim());
+            setDraft('');
+          }}
+        >
+          <input type="password" aria-label="Gemini 金鑰" placeholder="貼上金鑰" autocomplete="off" value={draft} onInput={(event) => setDraft(event.currentTarget.value)} />
+          <button type="submit" disabled={!draft.trim()}>儲存</button>
+        </form>
+      )}
+      <p class="gloss">金鑰只存在這台裝置，不會放進備份檔。別人用得到這台裝置時，請記得移除。</p>
+    </>
+  );
+}
+
 function Device() {
   const { standalone, canInstall, install } = useInstall();
   const ready = useOfflineReady();
@@ -107,6 +141,7 @@ export function Settings() {
         <input type="checkbox" role="switch" checked={slow} onChange={(event) => setPrefs({ slow: event.currentTarget.checked })} />
         放慢語速
       </label>
+      <Gemini />
       <Device />
       <h2>素材來源</h2>
       <p class="gloss">

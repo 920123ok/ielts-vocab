@@ -1,0 +1,75 @@
+export const MODEL = 'gemini-3.8-flash';
+const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+
+export type GeminiFailure = 'key' | 'quota' | 'busy' | 'blocked' | 'offline' | 'failed';
+
+export class GeminiError extends Error {
+  readonly reason: GeminiFailure;
+  constructor(reason: GeminiFailure, detail = '') {
+    super(`Gemini ${reason} ${detail}`.trim());
+    this.reason = reason;
+  }
+}
+
+export const GEMINI_MESSAGE: Record<GeminiFailure, string> = {
+  key: 'Gemini 不接受這把金鑰。剛建立的金鑰要等一分鐘左右；還是不行，就到「設定」重新貼上。',
+  quota: '這把金鑰目前的用量到上限了。等一下再試，或到 Google AI Studio 查看額度。',
+  busy: 'Gemini 現在忙線，過一會兒再試。',
+  blocked: 'Gemini 拒絕註解這一段，其他段落不受影響。',
+  offline: '連不到 Gemini，請檢查網路。',
+  failed: 'Gemini 的回答不完整，請再試一次。',
+};
+
+interface Request {
+  key: string;
+  system: string;
+  prompt: string;
+  schema: object;
+  signal?: AbortSignal;
+}
+
+interface Reply {
+  candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+  promptFeedback?: { blockReason?: string };
+  error?: { status?: string; message?: string; details?: { reason?: string }[] };
+}
+
+function failureOf(status: number, error: Reply['error']): GeminiFailure {
+  if (status === 401 || status === 403 || error?.details?.some((detail) => detail.reason?.startsWith('API_KEY'))) return 'key';
+  if (status === 429) return 'quota';
+  return status >= 500 ? 'busy' : 'failed';
+}
+
+/** 問 Gemini，並要求照 schema 回傳 JSON。 */
+export async function askGemini<T>({ key, system, prompt, schema, signal }: Request): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(ENDPOINT, {
+      method: 'POST',
+      signal: signal ?? null,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          thinkingConfig: { thinkingLevel: 'LOW' },
+          responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema } },
+        },
+      }),
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new GeminiError('offline');
+  }
+  const reply = (await response.json().catch(() => ({}))) as Reply;
+  if (!response.ok) throw new GeminiError(failureOf(response.status, reply.error), reply.error?.message);
+  const candidate = reply.candidates?.[0];
+  const finish = candidate?.finishReason;
+  if (reply.promptFeedback?.blockReason || !candidate) throw new GeminiError('blocked', reply.promptFeedback?.blockReason);
+  if (finish !== 'STOP') throw new GeminiError(finish === 'MAX_TOKENS' ? 'failed' : 'blocked', finish);
+  try {
+    return JSON.parse((candidate.content?.parts ?? []).filter((part) => !part.thought).map((part) => part.text ?? '').join('')) as T;
+  } catch {
+    throw new GeminiError('failed', 'JSON');
+  }
+}

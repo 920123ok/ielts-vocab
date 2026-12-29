@@ -1,14 +1,34 @@
 import preact from '@preact/preset-vite';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 // GitHub Pages 的專案網址是 https://<帳號>.github.io/<repo 名稱>/
 const base = '/ielts-vocab/';
 
+/** 只准連到自己和 Gemini，匯入的書就算夾帶程式也送不出資料。開發伺服器要用行內程式，所以只在建置時加上。 */
+const CSP = [
+  "default-src 'self'",
+  "connect-src 'self' https://generativelanguage.googleapis.com",
+  "img-src 'self' data:",
+  "media-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join('; ');
+
+const csp: Plugin = {
+  name: 'csp',
+  apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+};
+
 export default defineConfig({
   base,
   plugins: [
     preact(),
+    csp,
     VitePWA({
       // 有新版時先詢問，避免複習到一半被重新整理
       registerType: 'prompt',

@@ -6,10 +6,31 @@ export interface Prefs {
   slow: boolean;
   /** 每天最多學幾張新卡。 */
   newLimit: number;
+  /** 閱讀時自動註解看得到的段落。 */
+  autoNotes: boolean;
+}
+
+const KEY_GEMINI = 'gemini-key';
+
+/** 金鑰和其他設定分開存，匯出備份時才不會帶到。 */
+export const geminiKey = createStore(readKey());
+
+function readKey(): string {
+  try {
+    return localStorage.getItem(KEY_GEMINI) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function setGeminiKey(key: string): void {
+  geminiKey.set(key);
+  if (key) localStorage.setItem(KEY_GEMINI, key);
+  else localStorage.removeItem(KEY_GEMINI);
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20 };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

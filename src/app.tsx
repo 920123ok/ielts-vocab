@@ -5,12 +5,13 @@ import { CardViewer } from './screens/card-viewer';
 import { Cards } from './screens/cards';
 import { Coming } from './screens/coming';
 import { QuickSearch } from './screens/quick-search';
+import { Read } from './screens/read';
 import { Settings } from './screens/settings';
 import { Today } from './screens/today';
 
 const ICONS: Record<TabId, string> = {
   today: 'M5 4h14v16H5zM9 4v16M12 9h4M12 13h4',
-  practice: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
+  read: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
   cards: 'M4 8h12v12H4zM8 8V4h12v12h-4',
   stats: 'M5 20v-7M12 20V5M19 20v-10',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -33,6 +34,8 @@ function Screen({ tab }: { tab: TabId }) {
   switch (tab) {
     case 'today':
       return <Today />;
+    case 'read':
+      return <Read />;
     case 'cards':
       return <Cards />;
     case 'settings':

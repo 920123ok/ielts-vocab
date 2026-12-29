@@ -1,0 +1,146 @@
+import { useEffect, useState } from 'preact/hooks';
+import { addCard, findCard, type ReadyLibrary } from '../db/library';
+import { geminiKey as keyStore } from '../lib/prefs';
+import { makeCard, type Annotation, type HardSentence, type Unit } from '../read/annotate';
+import { GEMINI_MESSAGE, GeminiError } from '../read/gemini';
+import type { NoteState } from '../read/use-notes';
+import { SpeakButton } from './speak-button';
+
+export type Selection =
+  | { kind: 'word'; block: number; start: number; end: number; word: string; sentence: string }
+  | { kind: 'hard'; block: number; start: number; end: number; hard: HardSentence; sentence: string };
+
+interface Props {
+  library: ReadyLibrary;
+  selection: Selection;
+  unit: Unit | undefined;
+  note: Annotation | undefined;
+  state: NoteState | undefined;
+  consent: boolean;
+  byGemini: boolean;
+  onConsent: () => void;
+  onRetry: () => void;
+  onClose: () => void;
+}
+
+function Hard({ hard }: { hard: HardSentence }) {
+  return (
+    <>
+      <p class="sheet-zh">{hard.zh}</p>
+      <dl class="parts">
+        {hard.parts.map((part, index) => (
+          <div key={index}>
+            <dt>{part.label}</dt>
+            <dd>
+              <span lang="en">{part.en}</span>
+              {part.note}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+interface AddProps {
+  library: ReadyLibrary;
+  word: string;
+  sentence: string;
+  unit: Unit | undefined;
+  note: Annotation | undefined;
+  /** 沒有金鑰，或這本書還沒同意傳給 Gemini 時是空字串。 */
+  geminiKey: string;
+}
+
+function AddCard({ library, word, sentence, unit, note, geminiKey }: AddProps) {
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState('');
+  const [problem, setProblem] = useState('');
+  const [zh, setZh] = useState('');
+  useEffect(() => {
+    setDone('');
+    setProblem('');
+    setZh('');
+  }, [word, sentence]);
+  const existing = findCard(library.cards, word);
+  if (done) return <p class="gloss" role="status">{done}</p>;
+  if (existing) return <p class="gloss">單字卡裡已經有 {existing.word}：{existing.zh}</p>;
+
+  const add = async () => {
+    setSaving(true);
+    setProblem('');
+    try {
+      const translated = note?.hard.find((hard) => sentence.length === hard.end - hard.start)?.zh ?? '';
+      const { card, isNew } = await addCard(
+        geminiKey
+          ? await makeCard(geminiKey, word, sentence)
+          : { word, ipa: '', pos: unit?.pos ?? '', en: '', zh: unit?.zh ?? zh.trim(), example: sentence, exampleZh: translated, collocations: [], synonyms: [], topics: [], band: null },
+      );
+      setDone(`${isNew ? '已加入單字卡' : `單字卡裡已經有 ${card.word}`}：${isNew ? `${card.word} ` : ''}${card.zh}`);
+    } catch (error) {
+      if (!(error instanceof GeminiError)) console.error(error);
+      setProblem(error instanceof GeminiError ? GEMINI_MESSAGE[error.reason] : '單字卡沒有存下來，請再試一次。');
+    } finally {
+      setSaving(false);
+    }
+  };
+  const needsMeaning = !unit && !geminiKey;
+  return (
+    <>
+      {needsMeaning && (
+        <input type="text" class="own" aria-label="自己填中文意思" placeholder="自己填中文意思" value={zh} onInput={(event) => setZh(event.currentTarget.value)} />
+      )}
+      <button type="button" class="add" disabled={saving || (needsMeaning && !zh.trim())} onClick={add}>
+        {saving ? '製作單字卡中' : '加入單字卡'}
+      </button>
+      {problem && <p class="problem" role="alert">{problem}</p>}
+    </>
+  );
+}
+
+export function WordSheet({ library, selection, unit, note, state, consent, byGemini, onConsent, onRetry, onClose }: Props) {
+  const key = keyStore.use();
+  const word = selection.kind === 'word' ? selection.word : '';
+
+  return (
+    <section class="sheet" aria-label={selection.kind === 'word' ? '單字解釋' : '難句解析'}>
+      <button type="button" class="sheet-close quiet" onClick={onClose}>收起</button>
+      <div aria-live="polite">
+        {selection.kind === 'hard' ? (
+          <Hard hard={selection.hard} />
+        ) : (
+          <>
+            <div class="sheet-word">
+              <p class="word" lang="en">{word}</p>
+              <SpeakButton text={word} label={`播放 ${word}`} />
+            </div>
+            {unit ? (
+              <>
+                <p class="gloss">在這句話裡{unit.pos && `（${unit.pos}）`}</p>
+                <p class="sheet-zh">{unit.zh}</p>
+              </>
+            ) : note ? (
+              <p class="gloss">這個字沒有註解。</p>
+            ) : !key ? (
+              <p>到<a href="#/settings">設定</a>貼上 Gemini 金鑰，就能看這個字在句子裡的意思，難句也會標出來。</p>
+            ) : !consent ? (
+              <>
+                <p>要看註解，這本書你讀到的段落會傳給 Google 的 Gemini。免費版金鑰的內容，Google 會用來改進產品。</p>
+                <button type="button" class="add" onClick={onConsent}>同意，開始註解這本</button>
+              </>
+            ) : state && state !== 'loading' ? (
+              <>
+                <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>
+                <button type="button" class="add" onClick={onRetry}>再試一次</button>
+              </>
+            ) : (
+              <p class="gloss">註解這一段中</p>
+            )}
+          </>
+        )}
+        {note && byGemini && <p class="gloss">Gemini 註解，可能有錯。</p>}
+      </div>
+      {selection.kind === 'word' && <AddCard library={library} word={word} sentence={selection.sentence} unit={unit} note={note} geminiKey={consent ? key : ''} />}
+    </section>
+  );
+}

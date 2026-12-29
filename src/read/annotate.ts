@@ -1,7 +1,8 @@
+import { cloze } from '../lib/cloze';
 import { picByEmoji } from '../lib/pics';
 import type { Term } from '../library/types';
 import type { Band, Card } from '../types';
-import { askGemini, type Access } from './gemini';
+import { GeminiError, askGemini, type Access } from './gemini';
 import { chunks } from './text';
 
 /** 要 Gemini 回傳的格式。units 每項寫成「原文|意思|詞性」，* 開頭的是重點字；比每項都帶欄位名稱省一半左右的字數。 */
@@ -215,4 +216,31 @@ export async function makeCard(access: Access, word: string, sentence: string, u
   });
   const pic = picByEmoji(emojis, used);
   return { ...raw, band: raw.band as Band, example: sentence, ...(pic && { pic }) };
+}
+
+const PATTERN_SCHEMA = object({ word: text, zh: text, use: text, blanks: list(text), prompt: text, answer: text, band: { type: 'integer', enum: [5, 6, 7, 8] } });
+
+/** 把難句做成句型卡：挖空、句型、仿寫題。 */
+export async function makePattern(access: Access, sentence: string, hard: HardSentence): Promise<Omit<Card, 'id'>> {
+  const raw = await askGemini<{ word: string; zh: string; use: string; blanks: string[]; prompt: string; answer: string; band: number }>({
+    access,
+    system: TEACHER,
+    schema: PATTERN_SCHEMA,
+    prompt: `從 <句子> 挑一個最值得學、能用在雅思寫作的句型，做成句型卡。
+- word：句型，用 … 代表可替換的部分，例如 not only … but also …
+- zh：句型的繁體中文意思，可替換的部分也用 …
+- use：一到兩句話說明什麼時候用、文法上要注意什麼。
+- blanks：句子裡屬於這個句型的字，照抄原文，依出現順序，一到四項，每項最多四個字。
+- prompt：一句繁體中文，主題常見、用字簡單，讓學生照句型翻成英文。
+- answer：prompt 的參考英文，要用同一個句型，英式拼法。
+- band：5 到 8，雅思程度。
+
+<句子>${sentence}</句子>`,
+  });
+  const blanks = cloze(sentence, raw.blanks).filter((piece) => piece.blank).map((piece) => piece.text);
+  if (!raw.word.trim() || blanks.length === 0) throw new GeminiError('failed', '句型對不上原文');
+  return {
+    word: raw.word.trim(), ipa: '', pos: '句型', en: '', zh: raw.zh, example: sentence, exampleZh: hard.zh, collocations: [], synonyms: [], topics: [], band: raw.band as Band,
+    pattern: { use: raw.use, blanks, parts: hard.parts, prompt: raw.prompt, answer: raw.answer },
+  };
 }

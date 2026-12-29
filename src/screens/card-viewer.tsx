@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useKeys } from '../lib/keys';
+import { cardKey, isGo, useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
 import { closeViewer, useViewing, viewCard, type Viewing } from '../lib/viewer';
 import { stopSpeaking } from '../speech/speak';
@@ -39,10 +39,11 @@ function Viewer({ cards, index }: Viewing) {
   useKeys((event) => {
     if (event.key === 'ArrowRight') go('next');
     else if (event.key === 'ArrowLeft') go('previous');
-    else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement)) {
+    else if (isGo(event)) {
       event.preventDefault();
-      toggle();
-    }
+      if (open && cards[index + 1]) go('next');
+      else toggle();
+    } else cardKey(event, card, open);
   });
 
   return (
@@ -54,7 +55,7 @@ function Viewer({ cards, index }: Viewing) {
       <div
         class="stage"
         onPointerDown={(event) => {
-          if (event.isPrimary) drag.current = { x: event.clientX, at: event.timeStamp, moved: false };
+          if (event.isPrimary && !(event.target as Element).closest('textarea')) drag.current = { x: event.clientX, at: event.timeStamp, moved: false };
         }}
         onPointerMove={(event) => {
           const start = drag.current;
@@ -88,10 +89,11 @@ function Viewer({ cards, index }: Viewing) {
           <Face key={card.id} card={card} open={open} from={direction} />
         </div>
       </div>
-      <footer>
+      {/* 滑鼠點過的按鈕不留焦點，接著按 Enter 才會換張 */}
+      <footer onClick={(event) => event.detail > 0 && dialog.current?.focus()}>
         <button type="button" disabled={index === 0} onClick={() => go('previous')}>上一張</button>
-        <button type="button" class="main" onClick={toggle}>{open ? '收起' : '看解釋'}</button>
-        <button type="button" disabled={index === cards.length - 1} onClick={() => go('next')}>下一張</button>
+        <button type="button" class="main" onClick={toggle}>{open ? '收起' : <>看解釋<kbd aria-hidden="true">Enter</kbd></>}</button>
+        <button type="button" disabled={index === cards.length - 1} onClick={() => go('next')}>下一張{open && <kbd aria-hidden="true">Enter</kbd>}</button>
       </footer>
     </dialog>
   );

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { answerCard, undoAnswer, type Answered, type ReadyLibrary } from '../db/library';
-import { useKeys } from '../lib/keys';
+import { cardKey, isGo, useKeys } from '../lib/keys';
 import { usePrefs } from '../lib/prefs';
 import { stopSpeaking } from '../speech/speak';
 import { finishedTitle, formatInterval, formatNext } from '../study/interval';
@@ -69,13 +69,16 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
     }, 'previous');
 
   useKeys((event) => {
-    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === ' ' && !(event.target instanceof HTMLButtonElement)) {
+    if (isGo(event)) {
       event.preventDefault();
-      reveal();
+      if (!card) dialog.current?.close();
+      else if (revealedAt) void rate(3);
+      else reveal();
     } else if (revealedAt && /^[1-4]$/.test(event.key)) {
       void rate(Number(event.key) as Rating);
-    }
+    } else if (event.key.toLowerCase() === 'z') {
+      if (history.length > 0) void undo();
+    } else if (card) cardKey(event, card, revealedAt !== null);
   });
 
   const total = history.length + queue.cards.length;
@@ -84,12 +87,12 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
       <header>
         <span role="status">{card ? `還剩 ${queue.cards.length} 張` : '完成'}</span>
         <span>
-          <button type="button" class="quiet" disabled={history.length === 0} onClick={undo}>復原</button>
+          <button type="button" class="quiet" disabled={history.length === 0} onClick={undo}>復原<kbd aria-hidden="true">Z</kbd></button>
           <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
         </span>
       </header>
       <progress aria-label="今天的進度" value={history.length} max={Math.max(1, total)} />
-      <div class="stage" onClick={(event) => !(event.target as Element).closest('button') && reveal()}>
+      <div class="stage" onClick={(event) => !(event.target as Element).closest('button, textarea') && reveal()}>
         <div class="slider">
           {card ? (
             <Face key={`${card.id}-${history.length}`} card={card} open={revealedAt !== null} from={direction} />
@@ -109,13 +112,13 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
         <footer class="rate">
           {RATINGS.map(({ rating, label }) => (
             <button key={rating} type="button" data-rating={rating} onClick={() => rate(rating)}>
-              {label}
+              <span>{label}<kbd aria-hidden="true">{rating}</kbd></span>
               <small>{formatInterval(due[rating].getTime() - revealedAt!.getTime())}</small>
             </button>
           ))}
         </footer>
       ) : (
-        <footer class="single"><button type="button" class="main" onClick={reveal}>看答案</button></footer>
+        <footer class="single"><button type="button" class="main" onClick={reveal}>看答案<kbd aria-hidden="true">Enter</kbd></button></footer>
       )}
     </dialog>
   );

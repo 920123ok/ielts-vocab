@@ -146,6 +146,8 @@ test('評分按鈕在畫面下方，大小好按，畫面不會左右捲動', as
 
 test('單字上下左右置中，小圖不會蓋到單字', async ({ page }) => {
   const review = await start(page);
+  // 開啟動畫會移動位置，跑完再量
+  await review.evaluate((dialog) => Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished)));
   const stage = (await review.locator('.stage').boundingBox())!;
   const face = (await review.locator('.face').boundingBox())!;
   const word = (await review.locator('.headword').boundingBox())!;

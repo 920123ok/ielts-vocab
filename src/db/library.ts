@@ -67,6 +67,25 @@ export async function addCard(card: Omit<Card, 'id'>): Promise<{ card: Card; isN
   return { card: added, isNew: true };
 }
 
+/** 句型卡：把自己寫的句子存在卡片上。 */
+export async function saveMine(cardId: string, mine: string): Promise<void> {
+  const state = ready();
+  const card = state.cards.find(({ id }) => id === cardId);
+  if (!card?.pattern) return;
+  await state.db.put('cards', { ...card, pattern: { ...card.pattern, mine } });
+  library.set({ ...ready(), cards: await allCards(state.db) });
+}
+
+/** 加入內建句型；已經有的不覆蓋。 */
+export async function addPatterns(cards: readonly Card[]): Promise<void> {
+  const state = ready();
+  const known = new Set(state.cards.map(({ id }) => id));
+  const tx = state.db.transaction('cards', 'readwrite');
+  for (const card of cards) if (!known.has(card.id)) void tx.store.put(card);
+  await tx.done;
+  library.set({ ...ready(), cards: await allCards(state.db) });
+}
+
 export const findCard = (cards: readonly Card[], word: string) => cards.find((card) => card.word.toLowerCase() === word.toLowerCase());
 
 export interface Answered {

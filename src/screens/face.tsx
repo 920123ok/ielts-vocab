@@ -1,11 +1,20 @@
 import { pictureOf } from '../lib/pics';
 import type { Card } from '../types';
 import { ChainPreview } from './chain-lazy';
+import { PatternFace } from './pattern-face';
 import { Picture } from './picture';
 import { SpeakButton } from './speak-button';
 
+interface Props {
+  card: Card;
+  open: boolean;
+  from: 'next' | 'previous' | null;
+}
+
+export const Face = (props: Props) => (props.card.pattern ? <PatternFace {...props} pattern={props.card.pattern} /> : <WordFace {...props} />);
+
 /** 單字卡的內容：單字置中，open 時在下方展開答案。from 決定換張時從哪邊滑入。 */
-export function Face({ card, open, from }: { card: Card; open: boolean; from: 'next' | 'previous' | null }) {
+function WordFace({ card, open, from }: Props) {
   const pic = pictureOf(card);
   return (
     <div class="face" data-open={open} data-from={from}>
@@ -13,7 +22,7 @@ export function Face({ card, open, from }: { card: Card; open: boolean; from: 'n
       <p class="headword" lang="en"><span>{card.word}</span></p>
       <p class="meta" lang="en">{card.ipa} {card.pos}</p>
       <SpeakButton text={card.word} label={`播放 ${card.word}`} />
-      <p class="meta">{[card.band && `Band ${card.band}`, card.topics.join('、')].filter(Boolean).join('　')}</p>
+      <p class="meta tags">{[card.band && `Band ${card.band}`, card.topics.join('、')].filter(Boolean).join('　')}</p>
       <div class="answer" inert={!open}>
         <div>
           <p class="zh">{card.zh}</p>

@@ -154,6 +154,20 @@ test.describe('Gemini（模擬回應）', () => {
     expect(asked).toHaveLength(0);
   });
 
+  test('難句做成句型卡', async ({ page }) => {
+    await withKey(page);
+    const reader = await importBook(page);
+    await tapWord(reader, 'centuries');
+    await reader.getByRole('button', { name: /^同意/ }).click();
+    await reader.getByRole('button', { name: '難句' }).click();
+    const sheet = reader.getByRole('region', { name: '難句解析' });
+    const card = { word: '… had p.p. before …', zh: '在……之前已經……', use: '先發生的用 had 加過去分詞。', blanks: ['had stood', 'before'], prompt: '他到之前火車已經開走了。', answer: 'The train had left before he arrived.', band: 5 };
+    await page.unroute('https://generativelanguage.googleapis.com/**');
+    await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill(reply(card)));
+    await sheet.getByRole('button', { name: '做成句型卡' }).click();
+    await expect(sheet.getByRole('status')).toHaveText('已做成句型卡：… had p.p. before …');
+  });
+
   test('加單字卡時 Gemini 補齊欄位；原形已經有卡就不重複加', async ({ page }) => {
     await withKey(page);
     const reader = await importBook(page);

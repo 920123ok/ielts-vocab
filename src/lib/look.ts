@@ -10,7 +10,7 @@ export const THEMES = [
   { id: 'gruvbox', label: '舊書', note: 'Gruvbox' },
 ] as const;
 export const MODES = [{ id: 'system', label: '自動' }, { id: 'light', label: '亮' }, { id: 'dark', label: '暗' }] as const;
-export const AUTOS = [{ id: 'phone', label: '跟手機的深色模式' }, { id: 'clock', label: '照時間' }] as const;
+export const AUTOS = [{ id: 'phone' }, { id: 'clock' }] as const;
 export const LAYOUTS = [{ id: 'centre', label: '置中' }, { id: 'press', label: '報章：靠左，圖在右上' }, { id: 'deck', label: '疊卡：一疊卡片' }] as const;
 export const MARKERS = [
   { id: 'auto', label: '跟配色' }, { id: 'yellow', label: '黃' }, { id: 'green', label: '綠' },

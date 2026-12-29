@@ -66,7 +66,7 @@ test('字型、粗細、螢光筆筆畫換了就看得到，重開還在；音�
   expect(errors).toEqual([]);
 });
 
-test('調外觀時，預覽一直貼在畫面底部，不會被選單蓋住', async ({ page }) => {
+test('調外觀時預覽一直看得到：手機貼底部，電腦貼頂端', async ({ page, isMobile }) => {
   await page.goto('./#/settings');
   const specimen = page.locator('.specimen');
   const height = page.viewportSize()!.height;
@@ -74,8 +74,14 @@ test('調外觀時，預覽一直貼在畫面底部，不會被選單蓋住', as
     await page.getByRole('group', { name }).evaluate((group) => group.scrollIntoView({ block: 'center' }));
     await expect(specimen).toBeInViewport({ ratio: 1 });
     const box = (await specimen.boundingBox())!;
-    expect(box.y).toBeGreaterThan(height / 2);
+    expect(box.y > height / 2).toBe(isMobile);
     const top = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.specimen'), { x: box.x + box.width / 2, y: box.y + box.height - 4 });
     expect(top).toBe(true);
   }
+
+  // 換一個選項，那行字會彈一下
+  const bounces = () => specimen.locator('.bounce').evaluate((line) => line.getAnimations().length);
+  await expect.poll(bounces).toBe(0);
+  await page.getByRole('group', { name: '筆畫濃淡' }).getByText('淡', { exact: true }).click();
+  await expect.poll(bounces, { intervals: [20] }).toBe(1);
 });

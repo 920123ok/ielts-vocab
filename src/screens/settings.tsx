@@ -225,9 +225,14 @@ function Light() {
 }
 
 function Appearance() {
+  const { look } = usePrefs();
   return (
     <section class="appearance">
       <h2>外觀</h2>
+      <p class="specimen" lang="en">
+        {/* 換了選項就重畫這行，讓它彈一下 */}
+        <span key={[look.theme, look.layout, look.font, look.weight, look.marker, look.stroke, look.ink].join()} class="bounce">Trees <span class="marked">mitigate</span> the heat.</span>
+      </p>
       <Choice name="theme" legend="配色" options={THEMES} />
       <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
       <Choice name="font" legend="英文字型" options={FONTS} />
@@ -235,8 +240,6 @@ function Appearance() {
       <Choice name="marker" legend="螢光筆" options={MARKERS} />
       <Choice name="stroke" legend="筆畫粗細" options={STROKES} />
       <Choice name="ink" legend="筆畫濃淡" options={INKS} />
-      {/* 放最後，貼在畫面底部：調到哪一項都看得到變化 */}
-      <p class="specimen" lang="en">Trees <span class="marked">mitigate</span> the heat.</p>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { feel } from '../lib/feel';
-import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, MODES, MOTIONS, STROKES, THEMES, FIXED, TURNS, WEIGHTS, type Look } from '../lib/look';
+import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, MODES, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
 import { Backup } from './backup';
 import { ImportWords } from './import-words';
 import { CalendarButton } from './calendar-button';
@@ -190,13 +190,12 @@ function Choice<K extends keyof Look>({ name, legend, options }: { name: K; lege
 }
 
 function Appearance() {
-  const { look } = usePrefs();
   return (
     <section class="appearance">
       <h2>外觀</h2>
       <p class="specimen" lang="en">Trees <span class="marked">mitigate</span> the heat.</p>
       <Choice name="theme" legend="配色" options={THEMES} />
-      {!FIXED.includes(look.theme) && <Choice name="mode" legend="明暗" options={MODES} />}
+      <Choice name="mode" legend="明暗" options={MODES} />
       <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
       <Choice name="font" legend="英文字型" options={FONTS} />
       <Choice name="weight" legend="英文字粗細" options={WEIGHTS} />

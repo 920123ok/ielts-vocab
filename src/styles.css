@@ -83,7 +83,7 @@ a { color: var(--accent); }
 .shell { display: flex; flex-direction: column; max-width: 36rem; min-height: 100dvh; margin-inline: auto; background: var(--paper); }
 main { flex: 1; padding: calc(env(safe-area-inset-top) + 1.75rem) 1.25rem 2.5rem; animation: enter 260ms var(--glide); }
 
-h1 { margin: 0; padding-right: 4rem; font-size: 2rem; line-height: 1.25; }
+h1 { margin: 0; padding-right: 9.5rem; font-size: 2rem; line-height: 1.25; }
 h2 { margin: 2rem 0 0.25rem; font-size: 1.25rem; }
 .lead { margin: 0.5rem 0 1.25rem; color: var(--muted); }
 .gloss { color: var(--muted); font-size: 0.9375rem; }
@@ -136,6 +136,7 @@ input[type='search'], .quick input {
 }
 main > input[type='search'] { margin-top: 1rem; }
 .count { margin: 0.875rem 0 0.375rem; color: var(--muted); font-size: 0.9375rem; }
+.lamp { position: fixed; z-index: 2; top: calc(env(safe-area-inset-top) + 1.375rem); right: calc(max(0px, 50vw - 18rem) + 4.75rem); display: flex; align-items: center; gap: 0.375rem; min-height: 3rem; padding: 0 0.875rem 0 0.75rem; border-radius: 1.5rem; background: var(--raised); color: var(--accent); font-size: 0.875rem; }
 .search-open {
   position: fixed; top: calc(env(safe-area-inset-top) + 1.375rem); right: max(1.25rem, calc(50vw - 16.75rem)); z-index: 1;
   display: grid; place-items: center; width: 3rem; padding: 0; border-radius: 50%; background: var(--raised); color: var(--accent);
@@ -719,8 +720,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 
 /* 外觀選項。配色只換變數；排版只動單字卡和句型卡 */
 :root[data-mode='light'] { color-scheme: light; }
-:root[data-mode='dark'], :root[data-theme='night'] { color-scheme: dark; }
-:root[data-theme='white'] { color-scheme: light; }
+:root[data-mode='dark'] { color-scheme: dark; }
 [data-theme='game'] {
   --desk: light-dark(#ffd84d, #0c2219);
   --paper: light-dark(#ffffff, #14332a);
@@ -743,17 +743,17 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 [data-theme='game'] .viewer .stage { background: light-dark(#23a06b, #0c2219); }
 [data-theme='game'] .viewer .slider { min-height: calc(100% - 1.5rem); margin: 0.75rem; border-radius: 1.5rem; background: var(--paper); }
 [data-theme='night'] {
-  --desk: #1c1422;
-  --paper: #2a1e33;
-  --raised: #3a2c45;
-  --ink: #f8ebe2;
-  --muted: #c3afc4;
-  --rule: #4d3c59;
-  --marker: #8a4f28;
-  --accent: #f6ab78;
-  --on-accent: #2a1e33;
-  --hard: #ffa9c0;
-  --selected: #6b4a3a;
+  --desk: light-dark(#efe9f1, #1c1422);
+  --paper: light-dark(#ffffff, #2a1e33);
+  --raised: light-dark(#f4eef6, #3a2c45);
+  --ink: light-dark(#33243f, #f8ebe2);
+  --muted: light-dark(#6d5a76, #c3afc4);
+  --rule: light-dark(#e0d6e4, #4d3c59);
+  --marker: light-dark(#ffd5b0, #8a4f28);
+  --accent: light-dark(#a34a12, #f6ab78);
+  --on-accent: light-dark(#ffffff, #2a1e33);
+  --hard: light-dark(#c2185b, #ffa9c0);
+  --selected: light-dark(#ffdcc4, #6b4a3a);
   --sheet: #3a2c45;
   --sheet-accent: #f6ab78;
   --sheet-muted: #cdbccd;
@@ -851,6 +851,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   nav a::before { order: 1; width: 0.375rem; height: 1.5rem; margin: 0 0 0 auto; border-radius: 1rem; }
   nav a[aria-current] { background: var(--raised); }
   .search-open { top: 2.75rem; right: 3rem; }
+  .lamp { top: 2.75rem; right: 6.75rem; }
   .toast { left: 15rem; }
   h1 { font-size: 2.5rem; }
   .shell > main:has(> .today) { display: grid; }

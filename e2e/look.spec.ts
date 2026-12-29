@@ -5,8 +5,8 @@ test('換配色和排版，重開還在', async ({ page }) => {
   const before = await page.locator('.shell').evaluate((shell) => getComputedStyle(shell).backgroundColor);
   await page.getByText('夜讀').click();
   await page.getByText(/^報章/).click();
+  await page.getByRole('group', { name: '明暗' }).getByText('暗', { exact: true }).click();
   await expect(page.locator('.shell')).not.toHaveCSS('background-color', before);
-  await expect(page.getByRole('group', { name: '明暗' })).toHaveCount(0);
 
   await page.goto('./#/cards');
   await page.reload();
@@ -37,14 +37,24 @@ test('疊卡：評分後翻完的卡甩出去，下一張接上', async ({ page 
   expect(await page.evaluate(() => (window as unknown as { tossed: string }).tossed)).toBe(first);
 });
 
-test('白底配色在手機深色模式下也是白的', async ({ page }) => {
+test('開關燈：深色模式的手機按一下就是白底，再按變暗，再按回自動', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('./#/settings');
-  const paper = () => page.evaluate(() => getComputedStyle(document.querySelector('.shell')!).backgroundColor);
-  expect(await paper()).not.toBe('rgb(255, 255, 255)');
-  await page.getByText('白底').click();
-  await expect.poll(paper).toBe('rgb(255, 255, 255)');
-  await expect(page.getByRole('group', { name: '明暗' })).toHaveCount(0);
+  await page.getByText('夜讀').click();
+  await page.goto('./#/today');
+  const shell = page.locator('.shell');
+  const lamp = page.getByRole('button', { name: /^明暗/ });
+  await expect(lamp).toHaveText('自動');
+  await expect(shell).toHaveCSS('background-color', 'rgb(42, 30, 51)');
+  await lamp.click();
+  await expect(shell).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.reload();
-  await expect.poll(paper).toBe('rgb(255, 255, 255)');
+  await expect(shell).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await lamp.click();
+  await expect(lamp).toHaveText('暗');
+  await expect(shell).toHaveCSS('background-color', 'rgb(42, 30, 51)');
+  await lamp.click();
+  await expect(lamp).toHaveText('自動');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(shell).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });

@@ -4,6 +4,7 @@ import { TABS, tabFromHash, type TabId } from './lib/tabs';
 import { CardViewer } from './screens/card-viewer';
 import { ChainViewer } from './screens/chain-lazy';
 import { Cards } from './screens/cards';
+import { Lamp } from './screens/lamp';
 import { QuickSearch } from './screens/quick-search';
 import { Read } from './screens/read';
 import { Settings } from './screens/settings';
@@ -56,6 +57,7 @@ export function App() {
   return (
     <div class="shell">
       <main key={tab}><Screen tab={tab} /></main>
+      <Lamp />
       <QuickSearch />
       <CardViewer />
       <ChainViewer />

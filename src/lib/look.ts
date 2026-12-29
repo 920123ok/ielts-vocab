@@ -1,16 +1,15 @@
 /** 外觀：配色、明暗、排版、字型、螢光筆和動畫。每個選項對應 styles.css 裡 <html> 的 data- 屬性。 */
 export const THEMES = [
-  { id: 'white', label: '白底', note: '最初的版本，深色模式也維持白紙' },
-  { id: 'magazine', label: '雜誌', note: '白天白紙，深色模式變深藍' },
+  { id: 'magazine', label: '雜誌', note: '最初的版本，亮是白紙，暗是深藍' },
   { id: 'game', label: '遊戲', note: '黃底、綠色' },
-  { id: 'night', label: '夜讀', note: '深紫、橘色，固定暗底' },
+  { id: 'night', label: '夜讀', note: '亮是白紙，暗是深紫配橘色' },
   { id: 'indigo', label: '靛藍', note: '藍紫漸層' },
   { id: 'rose', label: '玫瑰', note: 'Rosé Pine' },
   { id: 'cat', label: '牛奶糖', note: 'Catppuccin' },
   { id: 'nord', label: '北歐', note: 'Nord' },
   { id: 'gruvbox', label: '舊書', note: 'Gruvbox' },
 ] as const;
-export const MODES = [{ id: 'system', label: '跟系統' }, { id: 'light', label: '亮' }, { id: 'dark', label: '暗' }] as const;
+export const MODES = [{ id: 'system', label: '自動' }, { id: 'light', label: '亮' }, { id: 'dark', label: '暗' }] as const;
 export const LAYOUTS = [{ id: 'centre', label: '置中' }, { id: 'press', label: '報章：靠左，圖在右上' }, { id: 'deck', label: '疊卡：一疊卡片' }] as const;
 export const MARKERS = [
   { id: 'auto', label: '跟配色' }, { id: 'yellow', label: '黃' }, { id: 'green', label: '綠' },
@@ -25,9 +24,6 @@ export const FONTS = [
 export const WEIGHTS = [{ id: 'light', label: '細' }, { id: 'regular', label: '一般' }, { id: 'bold', label: '粗' }] as const;
 export const TURNS = [{ id: 'flip', label: '整張翻面' }, { id: 'unfold', label: '往下展開' }] as const;
 export const MOTIONS = [{ id: 'on', label: '開' }, { id: 'off', label: '關' }] as const;
-
-/** 固定亮或暗的配色，不用再選明暗。 */
-export const FIXED: readonly string[] = ['white', 'night'];
 
 export interface Look {
   theme: (typeof THEMES)[number]['id'];
@@ -60,6 +56,12 @@ export function readLook(saved: unknown): Look {
     turn: pick(TURNS, 'turn', DEFAULT_LOOK.turn),
     motion: pick(MOTIONS, 'motion', DEFAULT_LOOK.motion),
   };
+}
+
+/** 開關燈：自動時先換成跟現在相反的，再按換另一種，最後回到自動。 */
+export function nextMode(mode: Look['mode'], systemDark: boolean): Look['mode'] {
+  const [same, other] = systemDark ? (['dark', 'light'] as const) : (['light', 'dark'] as const);
+  return mode === 'system' ? other : mode === other ? same : 'system';
 }
 
 /** 套用到整頁，並讓手機狀態列跟著換色。 */

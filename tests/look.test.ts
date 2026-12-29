@@ -1,10 +1,15 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_LOOK, MARKERS, readLook, THEMES } from '../src/lib/look';
+import { DEFAULT_LOOK, MARKERS, nextMode, readLook, THEMES } from '../src/lib/look';
 
 it('外觀設定：認得的照用，缺的或不認得的換回預設', () => {
   expect(readLook(undefined)).toEqual(DEFAULT_LOOK);
   expect(readLook({ theme: 'night', layout: 'press', marker: '已刪除' })).toEqual({ ...DEFAULT_LOOK, theme: 'night', layout: 'press' });
+});
+
+it('開關燈三段：第一下一定看得到變化，第三下回到自動', () => {
+  expect([nextMode('system', true), nextMode('light', true), nextMode('dark', true)]).toEqual(['light', 'dark', 'system']);
+  expect([nextMode('system', false), nextMode('dark', false), nextMode('light', false)]).toEqual(['dark', 'light', 'system']);
 });
 
 const css = readFileSync('src/styles.css', 'utf8');
@@ -29,11 +34,10 @@ it.each(THEMES.flatMap(({ id }) => ([0, 1] as const).map((side) => [id, side ? '
   const look = { ...colours(':root', side), ...(id === 'magazine' ? {} : colours(`[data-theme='${id}']`, side)) };
   const low: string[] = [];
   const check = (text: string, back: string, name: string) => contrast(text, back) < 4.5 && low.push(`${name} ${contrast(text, back).toFixed(2)}`);
-  // 夜讀固定暗底，亮的那一邊不會出現
-  if (id !== 'night' || side) for (const name of ['ink', 'muted', 'accent', 'hard', 'b2', 'c1']) check(look[name]!, look.paper!, name);
+  for (const name of ['ink', 'muted', 'accent', 'hard', 'b2', 'c1']) check(look[name]!, look.paper!, name);
   check(look['on-accent']!, look.accent!, 'on-accent');
   check(look['on-button']!, look.button!, 'on-button');
   for (const name of ['sheet-accent', 'sheet-muted']) check(look[name]!, look.sheet!, name);
-  if (id !== 'night' || side) for (const marker of MARKERS) check(look.ink!, marker.id === 'auto' ? look.marker! : colours(`[data-marker='${marker.id}']`, side).marker!, `螢光筆 ${marker.id}`);
+  for (const marker of MARKERS) check(look.ink!, marker.id === 'auto' ? look.marker! : colours(`[data-marker='${marker.id}']`, side).marker!, `螢光筆 ${marker.id}`);
   expect(low).toEqual([]);
 });

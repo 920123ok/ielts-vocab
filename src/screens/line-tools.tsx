@@ -1,4 +1,6 @@
 import { useState } from 'preact/hooks';
+import { applyLook, INKS, STROKES, type Look } from '../lib/look';
+import { setPrefs, usePrefs } from '../lib/prefs';
 import { COLOURS, notesText, SHAPES, type Colour, type Line, type Shape } from '../read/lines';
 
 export function Colours({ value, onPick }: { value?: Colour | undefined; onPick: (colour: Colour) => void }) {
@@ -28,6 +30,21 @@ export interface Pen {
   unit: 'sentence' | 'block';
 }
 
+/** 濃淡和粗細和設定裡的是同一個，改了全部的線一起變。 */
+function Touches({ name, label, options }: { name: 'ink' | 'stroke'; label: string; options: readonly { id: Look['ink'] | Look['stroke']; label: string }[] }) {
+  const { look } = usePrefs();
+  const choose = (id: string) => {
+    const next = { ...look, [name]: id } as Look;
+    setPrefs({ look: next });
+    applyLook(next);
+  };
+  return (
+    <span class="shapes units" role="group" aria-label={label}>
+      {options.map(({ id, label: text }) => <button key={id} type="button" aria-pressed={look[name] === id} onClick={() => choose(id)}>{text}</button>)}
+    </span>
+  );
+}
+
 /** 畫筆：挑好樣子後連續畫，不必每次再選。 */
 export function PenBar({ pen, onChange, onClose }: { pen: Pen; onChange: (pen: Pen) => void; onClose: () => void }) {
   return (
@@ -38,6 +55,8 @@ export function PenBar({ pen, onChange, onClose }: { pen: Pen; onChange: (pen: P
         <button type="button" aria-pressed={pen.unit === 'sentence'} onClick={() => onChange({ ...pen, unit: 'sentence' })}>一句</button>
         <button type="button" aria-pressed={pen.unit === 'block'} onClick={() => onChange({ ...pen, unit: 'block' })}>整段</button>
       </span>
+      {pen.shape === 'mark' && <Touches name="ink" label="濃淡" options={INKS} />}
+      {pen.shape === 'mark' && <Touches name="stroke" label="粗細" options={STROKES} />}
       <button type="button" class="add" onClick={onClose}>畫好了</button>
       <p class="gloss">點一下就畫{pen.unit === 'sentence' ? '那一句' : '那一段'}，拖曳可以自己選範圍。點畫過的地方寫註記。</p>
     </section>

@@ -28,7 +28,7 @@ export function toss(card: HTMLElement | null | undefined, to: 'next' | 'previou
   };
 }
 
-const TURN: KeyframeAnimationOptions = { duration: 480, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' };
+const TURN: KeyframeAnimationOptions = { duration: 620, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)' };
 const angle = (degrees: number) => `perspective(75rem) rotateY(${degrees}deg)`;
 
 /**

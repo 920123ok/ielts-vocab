@@ -7,7 +7,9 @@ import type { Block, Chapter } from '../read/epub';
 import { getChapter, giveConsent, savePlace, type TextInfo } from '../read/shelf';
 import { sentenceAt, wordAt } from '../read/text';
 import { useNotes, type NoteState } from '../read/use-notes';
+import { WordsRead } from '../read/words-read';
 import { stopSpeaking } from '../speech/speak';
+import { useStudyTime } from '../study/use-study-time';
 import { WordSheet, type Selection } from './word-sheet';
 
 /** 點到的位置在哪一段的第幾個字元。 */
@@ -47,7 +49,7 @@ function Paragraph({ block, index, note, state, selection, onHard }: BlockProps)
       {segments(block.text, note, selection).map((segment) => (
         <>
           <span data-start={segment.start} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''}`}>{segment.text}</span>
-          {segment.hard !== undefined && <button type="button" class="hard" onClick={() => onHard(segment.hard!)}>難句</button>}
+          {segment.hard !== undefined && <button type="button" class="hard" data-level={note!.hard[segment.hard]!.level} onClick={() => onHard(segment.hard!)}>難句{note!.hard[segment.hard]!.level && ` ${note!.hard[segment.hard]!.level}`}</button>}
         </>
       ))}
     </Tag>
@@ -64,8 +66,10 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   const [consent, setConsent] = useState(text.consent);
   const key = geminiKey.use();
   const { autoNotes } = usePrefs();
-  const { notes, states, ready, request } = useNotes(db, text.id, text.title, chapterIndex, chapter);
+  const { notes, states, ready, request, redo } = useNotes(db, text.id, text.title, chapterIndex, chapter);
   const active = Boolean(key) && consent;
+  const record = useStudyTime(db, 'reading');
+  const wordsRead = useMemo(() => new WordsRead(chapter?.blocks.map((block) => block.text) ?? []), [chapter]);
 
   useLayoutEffect(() => {
     dialog.current?.showModal();
@@ -105,8 +109,13 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
       (entries) => {
         for (const entry of entries) {
           const block = Number((entry.target as HTMLElement).dataset.block);
-          if (entry.isIntersecting) visible.add(block);
-          else visible.delete(block);
+          if (entry.isIntersecting) {
+            visible.add(block);
+            wordsRead.show(block, Date.now());
+          } else {
+            visible.delete(block);
+            record({ words: wordsRead.hide(block, Date.now()) });
+          }
         }
         clearTimeout(timer);
         timer = setTimeout(() => {
@@ -121,9 +130,17 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
       { root },
     );
     for (const element of root.querySelectorAll('[data-block]')) observer.observe(element);
+    // 切到別的 app 時先結算，停在背景的時間不算
+    const visibility = () => {
+      if (document.hidden) record({ words: wordsRead.hideAll(Date.now()) });
+      else for (const block of visible) wordsRead.show(block, Date.now());
+    };
+    document.addEventListener('visibilitychange', visibility);
     return () => {
       clearTimeout(timer);
       observer.disconnect();
+      document.removeEventListener('visibilitychange', visibility);
+      record({ words: wordsRead.hideAll(Date.now()) });
     };
   }, [chapter, ready, active, autoNotes]);
 
@@ -148,15 +165,18 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     const unit = unitAt(notes.get(hit.block), word.start);
     const { start, end } = unit ?? word;
     setSelection({ kind: 'word', block: hit.block, start, end, word: body.slice(start, end), sentence: sentenceAt(body, word.start).text });
+    record({ lookups: 1 });
     if (active) request(hit.block, true);
   };
 
   // 註解回來後，把選到的單字擴大成整個片語
   const unit = selection?.kind === 'word' ? unitAt(notes.get(selection.block), selection.start) : undefined;
   const shown = useMemo(() => {
-    if (selection?.kind !== 'word' || !unit || !chapter) return selection;
+    // 重新註解後，難句改用新的解析
+    if (selection?.kind === 'hard') return { ...selection, hard: notes.get(selection.block)?.hard.find((hard) => hard.start === selection.start) ?? selection.hard };
+    if (!selection || !unit || !chapter) return selection;
     return { ...selection, start: unit.start, end: unit.end, word: chapter.blocks[selection.block]!.text.slice(unit.start, unit.end) };
-  }, [selection, unit, chapter]);
+  }, [selection, unit, chapter, notes]);
 
   const agree = () => {
     void giveConsent(db, text.id);
@@ -219,6 +239,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           byGemini={text.id !== SAMPLE_ID}
           onConsent={agree}
           onRetry={() => request(shown.block, true)}
+          onRedo={() => redo(shown.block)}
           onClose={() => setSelection(null)}
         />
       )}

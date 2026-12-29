@@ -1,7 +1,12 @@
-export const MODEL = 'gemini-3.8-flash';
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-export type GeminiFailure = 'key' | 'quota' | 'busy' | 'blocked' | 'offline' | 'failed';
+/** 使用者的金鑰和選的模型。 */
+export interface Access {
+  key: string;
+  model: string;
+}
+
+export type GeminiFailure = 'key' | 'model' | 'quota' | 'busy' | 'blocked' | 'offline' | 'failed';
 
 export class GeminiError extends Error {
   readonly reason: GeminiFailure;
@@ -13,7 +18,8 @@ export class GeminiError extends Error {
 
 export const GEMINI_MESSAGE: Record<GeminiFailure, string> = {
   key: 'Gemini 不接受這把金鑰。剛建立的金鑰要等一分鐘左右；還是不行，就到「設定」重新貼上。',
-  quota: '這把金鑰目前的用量到上限了。等一下再試，或到 Google AI Studio 查看額度。',
+  model: '這個模型現在不能用，請到「設定」換一個。',
+  quota: '這把金鑰目前的用量到上限了。等一下再試，或到「設定」換一個模型。',
   busy: 'Gemini 現在忙線，過一會兒再試。',
   blocked: 'Gemini 拒絕註解這一段，其他段落不受影響。',
   offline: '連不到 Gemini，請檢查網路。',
@@ -21,7 +27,7 @@ export const GEMINI_MESSAGE: Record<GeminiFailure, string> = {
 };
 
 interface Request {
-  key: string;
+  access: Access;
   system: string;
   prompt: string;
   schema: object;
@@ -36,18 +42,19 @@ interface Reply {
 
 function failureOf(status: number, error: Reply['error']): GeminiFailure {
   if (status === 401 || status === 403 || error?.details?.some((detail) => detail.reason?.startsWith('API_KEY'))) return 'key';
+  if (status === 404) return 'model';
   if (status === 429) return 'quota';
   return status >= 500 ? 'busy' : 'failed';
 }
 
 /** 問 Gemini，並要求照 schema 回傳 JSON。 */
-export async function askGemini<T>({ key, system, prompt, schema, signal }: Request): Promise<T> {
+export async function askGemini<T>({ access, system, prompt, schema, signal }: Request): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(ENDPOINT, {
+    response = await fetch(`${ENDPOINT}/${access.model}:generateContent`, {
       method: 'POST',
       signal: signal ?? null,
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': access.key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],

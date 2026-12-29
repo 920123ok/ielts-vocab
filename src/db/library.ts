@@ -3,8 +3,7 @@ import { SEED_CARDS } from '../data/seed';
 import { createStore } from '../lib/store';
 import { loadScheduler, type Mode, type Progress, type Rating, type ReviewLog, type Scheduler } from '../study/schedule';
 import type { Card } from '../types';
-import { SAMPLE, SAMPLE_ID, SAMPLE_NOTES } from '../data/sample';
-import { addText, saveNote } from '../read/shelf';
+import { seedSample } from '../read/seed-sample';
 import { allCards, openDb, saveReview, seedOnce, undoReview, type Db } from './db';
 
 export interface ReadyLibrary {
@@ -26,11 +25,7 @@ async function load(): Promise<void> {
   try {
     const [db, scheduler] = await Promise.all([openDb(), loadScheduler()]);
     await seedOnce(db, SEED_CARDS);
-    if (!(await db.get('meta', 'sample'))) {
-      await addText(db, SAMPLE, new Date(0), SAMPLE_ID);
-      await Promise.all(SAMPLE_NOTES.map((note, block) => saveNote(db, SAMPLE_ID, 0, block, note)));
-      await db.put('meta', true, 'sample');
-    }
+    await seedSample(db);
     const [cards, progress] = await Promise.all([allCards(db), db.getAll('progress')]);
     library.set({ status: 'ready', db, scheduler, cards, progress: new Map(progress.map((p) => [p.cardId, p])) });
   } catch (error) {

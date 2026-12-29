@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { useOfflineReady } from '../lib/offline';
+import { MODELS } from '../read/models';
 import { geminiKey, getPrefs, setGeminiKey, setPrefs, usePrefs } from '../lib/prefs';
 import { SEED_CARDS } from '../data/seed';
 import { CLIP_VOICES } from '../speech/clips';
@@ -61,6 +62,7 @@ function NewLimit() {
 
 function Gemini() {
   const saved = geminiKey.use();
+  const { model } = usePrefs();
   const [draft, setDraft] = useState('');
   return (
     <>
@@ -87,6 +89,15 @@ function Gemini() {
           <button type="submit" disabled={!draft.trim()}>儲存</button>
         </form>
       )}
+      <h3>模型</h3>
+      {MODELS.map(({ id, name, hint }) => (
+        <label key={id} class="voice">
+          <input type="radio" name="model" checked={model === id} onChange={() => setPrefs({ model: id })} />
+          <span>{name}</span>
+          <span class="gloss">{hint}</span>
+        </label>
+      ))}
+      <p class="gloss">換模型只影響之後的註解。想重做舊的，點那一段的字，按「重新註解這段」。</p>
       <p class="gloss">金鑰只存在這台裝置，不會放進備份檔。別人用得到這台裝置時，請記得移除。</p>
     </>
   );

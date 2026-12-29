@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { addCard, findCard, type ReadyLibrary } from '../db/library';
-import { geminiKey as keyStore } from '../lib/prefs';
-import { makeCard, type Annotation, type HardSentence, type Unit } from '../read/annotate';
-import { GEMINI_MESSAGE, GeminiError } from '../read/gemini';
+import { geminiKey, getPrefs } from '../lib/prefs';
+import { makeCard, type Annotation, type HardSentence, type Level, type Unit } from '../read/annotate';
+import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
 import type { NoteState } from '../read/use-notes';
 import { SpeakButton } from './speak-button';
 
@@ -20,13 +20,18 @@ interface Props {
   byGemini: boolean;
   onConsent: () => void;
   onRetry: () => void;
+  onRedo: () => void;
   onClose: () => void;
 }
+
+/** 雅思官方說兩套分數沒有一對一對應，這裡只給大概範圍。 */
+const IELTS: Record<Level, string> = { B2: '雅思約 5.5–6.5 分', C1: '雅思約 7–8 分', C2: '雅思約 8.5 分以上' };
 
 function Hard({ hard }: { hard: HardSentence }) {
   return (
     <>
       <p class="sheet-zh">{hard.zh}</p>
+      {hard.level && <p class="gloss">難度約 {hard.level}（{IELTS[hard.level]}）</p>}
       <dl class="parts">
         {hard.parts.map((part, index) => (
           <div key={index}>
@@ -48,11 +53,11 @@ interface AddProps {
   sentence: string;
   unit: Unit | undefined;
   note: Annotation | undefined;
-  /** 沒有金鑰，或這本書還沒同意傳給 Gemini 時是空字串。 */
-  geminiKey: string;
+  /** 沒有金鑰，或這本書還沒同意傳給 Gemini 時是 null。 */
+  access: Access | null;
 }
 
-function AddCard({ library, word, sentence, unit, note, geminiKey }: AddProps) {
+function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState('');
   const [problem, setProblem] = useState('');
@@ -72,8 +77,8 @@ function AddCard({ library, word, sentence, unit, note, geminiKey }: AddProps) {
     try {
       const translated = note?.hard.find((hard) => sentence.length === hard.end - hard.start)?.zh ?? '';
       const { card, isNew } = await addCard(
-        geminiKey
-          ? await makeCard(geminiKey, word, sentence)
+        access
+          ? await makeCard(access, word, sentence)
           : { word, ipa: '', pos: unit?.pos ?? '', en: '', zh: unit?.zh ?? zh.trim(), example: sentence, exampleZh: translated, collocations: [], synonyms: [], topics: [], band: null },
       );
       setDone(`${isNew ? '已加入單字卡' : `單字卡裡已經有 ${card.word}`}：${isNew ? `${card.word} ` : ''}${card.zh}`);
@@ -84,7 +89,7 @@ function AddCard({ library, word, sentence, unit, note, geminiKey }: AddProps) {
       setSaving(false);
     }
   };
-  const needsMeaning = !unit && !geminiKey;
+  const needsMeaning = !unit && !access;
   return (
     <>
       {needsMeaning && (
@@ -98,8 +103,8 @@ function AddCard({ library, word, sentence, unit, note, geminiKey }: AddProps) {
   );
 }
 
-export function WordSheet({ library, selection, unit, note, state, consent, byGemini, onConsent, onRetry, onClose }: Props) {
-  const key = keyStore.use();
+export function WordSheet({ library, selection, unit, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
+  const key = geminiKey.use();
   const word = selection.kind === 'word' ? selection.word : '';
 
   return (
@@ -138,9 +143,19 @@ export function WordSheet({ library, selection, unit, note, state, consent, byGe
             )}
           </>
         )}
-        {note && byGemini && <p class="gloss">Gemini 註解，可能有錯。</p>}
       </div>
-      {selection.kind === 'word' && <AddCard library={library} word={word} sentence={selection.sentence} unit={unit} note={note} geminiKey={consent ? key : ''} />}
+      {note && byGemini && (
+        <p class="gloss by">
+          <span>Gemini 註解，可能有錯。</span>
+          {key && consent && (
+            <button type="button" class="quiet" disabled={state === 'loading'} onClick={onRedo}>
+              {state === 'loading' ? '重新註解中' : '重新註解這段'}
+            </button>
+          )}
+        </p>
+      )}
+      {note && state && state !== 'loading' && <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>}
+      {selection.kind === 'word' && <AddCard library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={consent && key ? { key, model: getPrefs().model } : null} />}
     </section>
   );
 }

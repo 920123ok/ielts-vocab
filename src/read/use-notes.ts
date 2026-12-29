@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Db } from '../db/db';
-import { geminiKey } from '../lib/prefs';
+import { geminiKey, getPrefs } from '../lib/prefs';
 import { annotate, type Annotation } from './annotate';
 import type { Chapter } from './epub';
 import { GeminiError, type GeminiFailure } from './gemini';
@@ -47,7 +47,7 @@ export function useNotes(db: Db, textId: string, title: string, chapterIndex: nu
       try {
         const { signal } = mine.abort;
         const note = await annotate({
-          key: geminiKey.get(),
+          access: { key: geminiKey.get(), model: getPrefs().model },
           title,
           before: chapter.blocks[block - 1]?.text ?? '',
           text: chapter.blocks[block]!.text,
@@ -92,5 +92,12 @@ export function useNotes(db: Db, textId: string, title: string, chapterIndex: nu
     void work();
   };
 
-  return { notes, states, ready, request };
+  /** 換了模型，或覺得註解不對時，再問一次。新的回來前保留舊的。 */
+  const redo = (block: number) => {
+    if (run.current.waiting.includes(block) || states.get(block) === 'loading') return;
+    run.current.known.delete(block);
+    request(block, true);
+  };
+
+  return { notes, states, ready, request, redo };
 }

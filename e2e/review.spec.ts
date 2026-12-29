@@ -51,7 +51,9 @@ test('按重來的卡會再出現，全部做完後顯示下一次時間', async
   await expect(page.getByText('1 張複習，2 個新字')).toBeVisible();
 });
 
-test('剛忘掉的字稍後還要再考，畫面會說時間', async ({ page }) => {
+test('手機很慢時，剛忘掉的字也能接著考，做完後畫面會說時間', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
   const review = await start(page, 1);
   for (const [minute, name] of [[1, /^重來/], [11, /^記得/]] as const) {
     await review.getByRole('button', { name: '看答案' }).click();
@@ -82,6 +84,19 @@ test('鍵盤：一打開就能用空白鍵看答案，數字鍵評分', async ({
   await expect(review.locator('.face')).toHaveAttribute('data-open', 'true');
   await page.keyboard.press('3');
   await expect(review.getByRole('status')).toHaveText('還剩 19 張');
+});
+
+test('複習一打開，馬上按空白鍵也有效', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: '開始複習' }).evaluate((button: HTMLButtonElement) => {
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('dialog.viewer[open]')) return;
+      observer.disconnect();
+      dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+    button.click();
+  });
+  await expect(page.locator('.face')).toHaveAttribute('data-open', 'true');
 });
 
 test('滑鼠按看答案後，數字鍵和空白鍵仍然有效', async ({ page }) => {

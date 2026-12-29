@@ -33,6 +33,10 @@ describe('alignAnnotation', () => {
       { start: 36, end: 48, zh: '被當成', pos: '片語', key: true },
     ]);
   });
+  it('讀出難句等級，不認得的等級當成沒有標', () => {
+    const levels = (level?: string) => alignAnnotation(TEXT, { units: [], hard: [{ s: HARD, zh: '譯文', parts: [], ...(level && { level }) }] }).hard[0]!.level;
+    expect([levels('B2'), levels('C1'), levels('C2'), levels('A1'), levels()]).toEqual(['B2', 'C1', 'C2', undefined, undefined]);
+  });
   it('難句對到整句的位置，對不上的難句丟掉', () => {
     const parts = [{ label: '主詞', en: 'What was once dismissed', note: '曾被輕視的事' }];
     const { hard } = alignAnnotation(TEXT, raw([], [{ s: HARD, zh: '譯文', parts }, { s: 'Not in the text at all.', zh: 'x', parts: [] }]));
@@ -65,7 +69,7 @@ it('長段落分塊問，合併後位置對得回整段', async () => {
     return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify({ units, hard: [] }) }] } }] });
   });
   vi.stubGlobal('fetch', fetch);
-  const { units } = await annotate({ key: 'k', title: 't', before: '', text: long });
+  const { units } = await annotate({ access: { key: 'k', model: 'm' }, title: 't', before: '', text: long });
   vi.unstubAllGlobals();
   expect(fetch.mock.calls.length).toBeGreaterThan(1);
   expect(units).toHaveLength(40);

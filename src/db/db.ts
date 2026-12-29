@@ -3,6 +3,8 @@ import type { Annotation } from '../read/annotate';
 import type { Chapter } from '../read/epub';
 import type { TextInfo } from '../read/shelf';
 import type { Progress, ReviewLog } from '../study/schedule';
+import { dayKey } from '../study/day';
+import type { StudyDay } from '../study/stats';
 import type { Card } from '../types';
 
 interface Schema extends DBSchema {
@@ -13,12 +15,13 @@ interface Schema extends DBSchema {
   texts: { key: string; value: TextInfo };
   chapters: { key: [id: string, chapter: number]; value: Chapter };
   notes: { key: [id: string, chapter: number, block: number]; value: Annotation };
+  days: { key: string; value: StudyDay };
 }
 
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 3;
+const VERSION = 4;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -36,6 +39,7 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
         db.createObjectStore('chapters');
         db.createObjectStore('notes');
       }
+      if (oldVersion < 4) db.createObjectStore('days', { keyPath: 'day' });
     },
     // 另一個視窗要升級資料結構時讓路，否則它會一直等
     blocking(_current, _next, event) {
@@ -74,6 +78,22 @@ export async function undoReview(db: Db, log: ReviewLog, previous: Progress | un
   if (previous) void tx.objectStore('progress').put(previous);
   else void tx.objectStore('progress').delete(log.cardId);
   void tx.objectStore('logs').delete(log.id);
+  tx.commit();
+  await tx.done;
+}
+
+/** 把這次的時間和字數加到那一天。讀和寫在同一個交易，兩個視窗同時記也不會少算。 */
+export async function addStudy(db: Db, change: Partial<Omit<StudyDay, 'day'>>, now: Date): Promise<void> {
+  const tx = db.transaction('days', 'readwrite');
+  const day = dayKey(now);
+  const old = (await tx.store.get(day)) ?? { day, reading: 0, review: 0, words: 0, lookups: 0 };
+  void tx.store.put({
+    day,
+    reading: old.reading + (change.reading ?? 0),
+    review: old.review + (change.review ?? 0),
+    words: old.words + (change.words ?? 0),
+    lookups: old.lookups + (change.lookups ?? 0),
+  });
   tx.commit();
   await tx.done;
 }

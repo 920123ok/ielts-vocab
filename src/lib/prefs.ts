@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL, MODELS } from '../read/models';
 import { createStore } from './store';
 
 export interface Prefs {
@@ -8,6 +9,8 @@ export interface Prefs {
   newLimit: number;
   /** 閱讀時自動註解看得到的段落。 */
   autoNotes: boolean;
+  /** 註解用的 Gemini 模型。 */
+  model: string;
 }
 
 const KEY_GEMINI = 'gemini-key';
@@ -30,12 +33,14 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true, model: DEFAULT_MODEL };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {
   try {
-    return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) };
+    const saved = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) };
+    // 選過的模型之後可能從清單拿掉
+    return MODELS.some((model) => model.id === saved.model) ? saved : { ...saved, model: DEFAULT_MODEL };
   } catch {
     return DEFAULTS;
   }

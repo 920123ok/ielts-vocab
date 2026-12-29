@@ -227,7 +227,7 @@ function Touch() {
 }
 
 export function Settings() {
-  const { slow, voice } = usePrefs();
+  const { slow, voice, bestVoice, readyVoice } = usePrefs();
   const system = useSystemVoices();
   const key = geminiKey.use();
   const problem = voiceProblem.use();
@@ -255,7 +255,15 @@ export function Settings() {
           <legend>Gemini 真人感語音</legend>
           {ACCENTS.map(({ id, label }) => <VoiceOption key={id} id={`gemini:${id}`} name={label} note={['GB', 'AU', 'NZ', 'US'].includes(id) ? '雅思會考' : ''} />)}
           {problem && <p class="problem" role="alert">{problem}這次先用裝置語音唸。</p>}
-          <p class="gloss">唸的文字會傳給 Google。唸過的存在這台裝置，再聽不用網路，也不再花用量。第一次唸要等一下。</p>
+          <p class="gloss">唸的文字會傳給 Google。唸過的存在這台裝置，再聽不用網路，也不再花用量。</p>
+          <label class="switch">
+            <input type="checkbox" role="switch" checked={readyVoice} onChange={(event) => setPrefs({ readyVoice: event.currentTarget.checked })} />
+            <span>先準備下一張的發音<span class="gloss">（複習時不用等，會多花一點用量）</span></span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" role="switch" checked={bestVoice} onChange={(event) => setPrefs({ bestVoice: event.currentTarget.checked })} />
+            <span>音質優先<span class="gloss">（比較慢，也比較貴）</span></span>
+          </label>
           <MyVoices option={(id, name) => <VoiceOption key={id} id={`my:${id}`} name={name} note="自訂" />} />
         </fieldset>
       ) : <p class="gloss">在下面貼上 Gemini 金鑰，就有更像真人的語音，口音有英國、澳洲、紐西蘭、美國、加拿大、愛爾蘭、南非和印度。</p>}

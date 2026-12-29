@@ -1,15 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** 0.1 秒的無聲 WAV。 */
-const wav = () => {
-  const data = Buffer.alloc(44 + 4800);
-  data.write('RIFF', 0); data.writeUInt32LE(36 + 4800, 4); data.write('WAVEfmt ', 8); data.writeUInt32LE(16, 16);
-  data.writeUInt16LE(1, 20); data.writeUInt16LE(1, 22); data.writeUInt32LE(24000, 24); data.writeUInt32LE(48000, 28); data.writeUInt16LE(2, 32); data.writeUInt16LE(16, 34);
-  data.write('data', 36); data.writeUInt32LE(4800, 40);
-  return data.toString('base64');
+/** 0.1 秒的無聲 PCM，切成兩段。 */
+const sound = () => {
+  const event = `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/l16', data: Buffer.alloc(2400).toString('base64') } }] } }] })}
+
+`;
+  return event + event;
 };
 async function fakeGemini(page: Page, fail = false) {
-  const asked: { voice: string; text: string }[] = [];
+  const asked: { voice: string; text: string; model: string }[] = [];
   const made: string[] = [];
   await page.addInitScript(() => localStorage.setItem('gemini-key', 'test-key'));
   await page.route('https://generativelanguage.googleapis.com/**', (route) => {
@@ -20,8 +19,8 @@ async function fakeGemini(page: Page, fail = false) {
     }
     if (route.request().url().includes('/voices')) return route.fulfill({ json: { voices: [{ id: 'aussie', language_code: 'en-AU', region_code: 'AU', accent: 'Australian' }] } });
     const { contents, generationConfig } = route.request().postDataJSON();
-    asked.push({ voice: generationConfig.speechConfig.voiceConfig.voice, text: contents[0].parts[0].text });
-    return fail ? route.fulfill({ status: 429, json: { error: { status: 'RESOURCE_EXHAUSTED' } } }) : route.fulfill({ json: { candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wav() } }] } }] } });
+    asked.push({ voice: generationConfig.speechConfig.voiceConfig.voice, text: contents[0].parts[0].text, model: /models\/([^:]+)/.exec(route.request().url())![1]! });
+    return fail ? route.fulfill({ status: 429, json: { error: { status: 'RESOURCE_EXHAUSTED' } } }) : route.fulfill({ contentType: 'text/event-stream', body: sound() });
   });
   return { asked, made };
 }
@@ -41,6 +40,62 @@ test('Gemini 口音：聲音庫有的直接用，沒有的做一個；唸過的�
   await voices.getByText('澳洲').click();
   await page.waitForTimeout(400);
   expect(asked).toHaveLength(2);
+});
+
+test('預設用快的模型；選音質優先才換', async ({ page }) => {
+  const { asked } = await fakeGemini(page);
+  await page.goto('./#/settings');
+  const voices = page.getByRole('group', { name: 'Gemini 真人感語音' });
+  await voices.getByText('澳洲').click();
+  await expect.poll(() => asked[0]?.model).toContain('lite');
+  await voices.getByText('音質優先').click();
+  await voices.getByText('澳洲').click();
+  await expect.poll(() => asked[1]?.model).toBe('gemini-3.8-flash-tts');
+});
+
+test('複習時先準備好這張和下一張；按播放不再問', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('prefs', JSON.stringify({ voice: 'mix' })));
+  const { asked } = await fakeGemini(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: /^開始/ }).click();
+  await expect.poll(() => asked.length).toBe(2);
+  const word = (await page.locator('.headword').textContent())!;
+  expect(asked.map(({ text }) => text)).toContain(word);
+  await page.getByRole('button', { name: `播放 ${word}` }).click();
+  await page.waitForTimeout(500);
+  expect(asked).toHaveLength(2);
+  await page.getByRole('button', { name: /^看答案/ }).click();
+  await expect.poll(() => asked.length).toBe(3);
+});
+
+test('聲音還沒做完就開始播', async ({ page }) => {
+  await fakeGemini(page);
+  await page.addInitScript(() => {
+    const real = window.fetch;
+    const log = ((window as unknown as { log: string[] }).log = []) as string[];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      log.push('播');
+      return start.apply(this, args);
+    };
+    window.fetch = async (url, init) => {
+      if (!String(url).includes('streamGenerateContent')) return real(url, init);
+      const event = new TextEncoder().encode(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { data: btoa('\0'.repeat(4800)) } }] } }] })}\n\n`);
+      return new Response(new ReadableStream({
+        async start(controller) {
+          controller.enqueue(event);
+          await new Promise((done) => setTimeout(done, 1500));
+          log.push('做完');
+          controller.enqueue(event);
+          controller.close();
+        },
+      }));
+    };
+  });
+  await page.goto('./#/settings');
+  await page.getByRole('group', { name: 'Gemini 真人感語音' }).getByText('澳洲').click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { log: string[] }).log)).toEqual(['播', '做完', '播']);
+  await expect(page.locator('.voice[data-speaking="true"]')).toHaveCount(0);
 });
 
 test('描述一個聲音：做好後能選、重開還在、能刪除', async ({ page }) => {

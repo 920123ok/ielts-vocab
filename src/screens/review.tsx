@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { answerCard, undoAnswer, type Answered, type ReadyLibrary } from '../db/library';
 import { cardKey, isGo, useKeys } from '../lib/keys';
 import { usePrefs } from '../lib/prefs';
 import { burst, feel } from '../lib/feel';
 import { toss, useTurn } from '../lib/toss';
-import { stopSpeaking } from '../speech/speak';
+import { prepare, stopSpeaking } from '../speech/speak';
 import { finishedTitle, formatInterval, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
 import type { Progress, Rating } from '../study/schedule';
@@ -55,6 +55,14 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
     keep();
     setRevealed({ cardId: card.id, before, at: new Date(), ...(input !== undefined && { input }) });
   };
+  const upcoming = queue.cards[1];
+  useEffect(() => {
+    // 句型卡的正面沒有單字可唸
+    prepare([card, upcoming].flatMap((one) => (one && !one.pattern ? [one.word] : [])));
+  }, [card?.id, upcoming?.id]);
+  useEffect(() => {
+    if (revealedAt && card?.example) prepare([card.example]);
+  }, [revealedAt]);
   const choices = card && asking && mode === 'listening' ? choicesFor(card, cards) : [];
   /** 拼字或聽力答對了沒；看英文想中文時是 null。 */
   const right = card && revealedAt && mode !== 'meaning' ? checkSpelling(revealed?.input ?? '', card.word) : null;

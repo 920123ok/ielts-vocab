@@ -4,6 +4,7 @@ import { geminiKey, getPrefs } from '../lib/prefs';
 import { createStore } from '../lib/store';
 import { GEMINI_MESSAGE, GeminiError } from '../read/gemini';
 import { ACCENTS, another, isAccent, regionOf, type AccentId } from './accents';
+import { streamPlayer, wake } from './pcm';
 import { clipIndex, isClipVoice } from './clips';
 import { englishVoices, pickVoice } from './voice';
 
@@ -12,6 +13,8 @@ const synth: SpeechSynthesis | undefined = window.speechSynthesis;
 const clips = clipIndex(SEED_CARDS);
 const player = new Audio();
 let clipUrl: string | undefined;
+/** 正在邊收邊播的聲音。 */
+let streaming: ReturnType<typeof streamPlayer> | undefined;
 
 // 目前在唸的文字，讓喇叭按鈕顯示動畫
 let current: string | null = null;
@@ -30,6 +33,8 @@ let turn = 0;
 export function stopSpeaking(): void {
   turn++;
   player.pause();
+  streaming?.stop();
+  streaming = undefined;
   synth?.cancel();
   setCurrent(null);
 }
@@ -65,11 +70,34 @@ function playSystem(text: string, voiceURI: string | undefined, slow: boolean, m
 }
 
 let lastAccent: AccentId | undefined;
+/** 文字換了才換口音，同一個字再聽一次還是原本的，不必重做。 */
+const chosen = new Map<string, AccentId | undefined>();
 /** 每次換口音：有金鑰時八種都能用，沒有就換裝置上有的。 */
-function mixed(): AccentId | undefined {
+function mixed(text: string): AccentId | undefined {
+  const before = chosen.get(text);
+  if (before) return before;
   const here = new Set(englishVoices(synth?.getVoices() ?? []).map(regionOf));
   const choices = ACCENTS.map(({ id }) => id).filter((id) => geminiKey.get() || here.has(id));
-  return (lastAccent = another(choices, lastAccent));
+  lastAccent = another(choices, lastAccent);
+  chosen.set(text, lastAccent);
+  if (chosen.size > 12) chosen.delete(chosen.keys().next().value!);
+  return lastAccent;
+}
+
+function whoSpeaks(text: string, voice: string): { accent: AccentId | undefined; who: string | undefined } {
+  const accent = voice === 'mix' ? mixed(text) : voice.startsWith('gemini:') && isAccent(voice.slice(7)) ? (voice.slice(7) as AccentId) : undefined;
+  return { accent, who: voice.startsWith('my:') ? voice.slice(3) : accent };
+}
+
+/** 先把等一下會聽的準備好，按下去就能播。失敗不吵人，真的要播時會再試。 */
+export function prepare(texts: readonly string[]): void {
+  const key = geminiKey.get();
+  const { voice, readyVoice } = getPrefs();
+  if (!key || !readyVoice || !navigator.onLine) return;
+  for (const text of texts) {
+    const { who } = whoSpeaks(text, voice);
+    if (who) void import('./gemini-voice').then(({ geminiClip }) => geminiClip(key, text, who)).catch((error: unknown) => console.warn('發音沒有先準備好', error));
+  }
 }
 
 /** voice 只在試聽時指定，平常用設定裡選的聲音。 */
@@ -78,19 +106,27 @@ export async function speak(text: string, voice = getPrefs().voice): Promise<voi
   const mine = turn;
   setCurrent(text);
   const { slow } = getPrefs();
-  const accent = voice === 'mix' ? mixed() : voice.startsWith('gemini:') && isAccent(voice.slice(7)) ? (voice.slice(7) as AccentId) : undefined;
-  const who = voice.startsWith('my:') ? voice.slice(3) : accent;
+  const { accent, who } = whoSpeaks(text, voice);
   if (who) {
     const key = geminiKey.get();
     if (key) {
+      const audio = wake();
+      let live: ReturnType<typeof streamPlayer> | undefined;
       try {
         const { geminiClip } = await import('./gemini-voice');
-        const blob = await geminiClip(key, text, who);
-        await playBlob(blob, slow, mine);
+        const blob = await geminiClip(key, text, who, (chunk) => {
+          // 放慢時要等整段，放慢才不會變音調
+          if (mine !== turn || slow || (!live && audio.state !== 'running')) return;
+          live ??= streaming = streamPlayer(audio);
+          live.push(chunk);
+        });
+        if (live) setTimeout(() => mine === turn && setCurrent(null), live.left());
+        else await playBlob(blob, slow, mine);
         voiceProblem.set('');
         return;
       } catch (error) {
         if (mine !== turn) return;
+        live?.stop();
         console.warn('Gemini 語音唸不出來，改用系統語音', error);
         const gone = voice.startsWith('my:') && error instanceof GeminiError && ['failed', 'model'].includes(error.reason);
         voiceProblem.set(gone ? '這個聲音可能過期了，刪掉再做一次就好。' : error instanceof GeminiError ? GEMINI_MESSAGE[error.reason] : '聲音播不出來，請再試一次。');

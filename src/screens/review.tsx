@@ -6,6 +6,7 @@ import { stopSpeaking } from '../speech/speak';
 import { finishedTitle, formatInterval, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
 import type { Progress, Rating } from '../study/schedule';
+import { useStudyTime } from '../study/use-study-time';
 import { Face } from './face';
 
 const RATINGS: { rating: Rating; label: string }[] = [
@@ -31,7 +32,8 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
     return stopSpeaking;
   }, []);
 
-  const { cards, progress, scheduler } = library;
+  const { db, cards, progress, scheduler } = library;
+  useStudyTime(db, 'review');
   const queue = buildQueue({ cards, progress, newLimit, now });
   const card = queue.cards[0];
   const before = card && progress.get(card.id);

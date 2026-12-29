@@ -3,10 +3,10 @@ import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { TABS, tabFromHash, type TabId } from './lib/tabs';
 import { CardViewer } from './screens/card-viewer';
 import { Cards } from './screens/cards';
-import { Coming } from './screens/coming';
 import { QuickSearch } from './screens/quick-search';
 import { Read } from './screens/read';
 import { Settings } from './screens/settings';
+import { Stats } from './screens/stats';
 import { Today } from './screens/today';
 
 const ICONS: Record<TabId, string> = {
@@ -38,10 +38,10 @@ function Screen({ tab }: { tab: TabId }) {
       return <Read />;
     case 'cards':
       return <Cards />;
+    case 'stats':
+      return <Stats />;
     case 'settings':
       return <Settings />;
-    default:
-      return <Coming tab={tab} />;
   }
 }
 

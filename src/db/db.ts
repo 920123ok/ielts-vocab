@@ -6,6 +6,7 @@ import type { Progress, ReviewLog } from '../study/schedule';
 import { dayKey } from '../study/day';
 import type { StudyDay } from '../study/stats';
 import type { Card } from '../types';
+import type { Attempt, Paper, PaperFile } from '../exam/papers';
 
 interface Schema extends DBSchema {
   cards: { key: string; value: Card };
@@ -16,12 +17,16 @@ interface Schema extends DBSchema {
   chapters: { key: [id: string, chapter: number]; value: Chapter };
   notes: { key: [id: string, chapter: number, block: number]; value: Annotation };
   days: { key: string; value: StudyDay };
+  papers: { key: string; value: Paper };
+  /** 題本的 PDF 和音檔，和清單分開存，列清單時不必讀出來。 */
+  files: { key: string; value: PaperFile; indexes: { paper: string } };
+  attempts: { key: string; value: Attempt; indexes: { paper: string } };
 }
 
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 4;
+const VERSION = 5;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -40,6 +45,11 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
         db.createObjectStore('notes');
       }
       if (oldVersion < 4) db.createObjectStore('days', { keyPath: 'day' });
+      if (oldVersion < 5) {
+        db.createObjectStore('papers', { keyPath: 'id' });
+        db.createObjectStore('files', { keyPath: 'id' }).createIndex('paper', 'paperId');
+        db.createObjectStore('attempts', { keyPath: 'id' }).createIndex('paper', 'paperId');
+      }
     },
     // 另一個視窗要升級資料結構時讓路，否則它會一直等
     blocking(_current, _next, event) {

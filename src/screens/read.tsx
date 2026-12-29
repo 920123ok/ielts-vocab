@@ -5,6 +5,7 @@ import { ImportError, parseEpub, type Book, type ImportFailure } from '../read/e
 import { addText, isArticle, listTexts, removeText, type TextInfo } from '../read/shelf';
 import { parsePasted } from '../read/text';
 import { ArticleLibrary } from './library';
+import { Papers } from './papers';
 import { Reader } from './reader';
 
 const PROBLEM: Record<ImportFailure, string> = {
@@ -133,14 +134,14 @@ function Shelves({ library }: { library: ReadyLibrary }) {
   return (
     <>
       <fieldset class="segmented" aria-label="書架">
-        {([['library', '文章庫'], ['mine', '我的書']] as const).map(([id, name]) => (
+        {([['library', '文章庫'], ['mine', '我的書'], ['papers', '題本']] as const).map(([id, name]) => (
           <label key={id}>
             <input type="radio" name="shelf" class="hidden" checked={shelf === id} onChange={() => setPrefs({ shelf: id })} />
             {name}
           </label>
         ))}
       </fieldset>
-      {shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
+      {shelf === 'papers' ? <Papers library={library} /> : shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
       {open && (
         <Reader
           key={open.id}

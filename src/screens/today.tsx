@@ -7,6 +7,7 @@ import { planExam } from '../study/exam';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { finishedTitle, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
+import { CalendarButton } from './calendar-button';
 import { Review } from './review';
 
 const PREVIEW = 24;
@@ -67,6 +68,7 @@ export function Today() {
               <button type="button" class="quiet" onClick={() => setPrefs({ newLimit: plan.perDay })}>改成每天 {plan.perDay} 個</button>
             </>
           )}
+          <CalendarButton />
         </div>
       )}
       {cards.length > 0 && <button type="button" class="start" onClick={() => setReviewing(true)}>開始複習<kbd aria-hidden="true">Enter</kbd></button>}

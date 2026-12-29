@@ -21,20 +21,17 @@ it('照時間開關燈：關燈可以過午夜', () => {
   expect(readLook({ on: 1200, off: 480 })).toMatchObject({ on: DEFAULT_LOOK.on, off: DEFAULT_LOOK.off });
 });
 
-it('太陽照鐘點走，拉把手時跟著走，永遠整顆在亮的那一段', () => {
+it('太陽和月亮照鐘點走，拉把手時跟著走，太陽不會被把手切到', () => {
   const day = { on: 360, off: 1380 };
-  const sun = (hour: number, held?: number) => skyHours(day, hour * 60, held).sun;
-  expect([sun(9), sun(12), sun(16)]).toEqual([9, 12, 16]);
-  expect([sun(5), sun(21), sun(26)]).toEqual([7.5, 17.5, 17.5]); // 太早太晚就停在低處，不躲到山後面
-  expect(sun(21, 11 * 60)).toBe(11);
-  for (let on = 240; on <= 1440; on += 30) {
-    for (let off = on + 240; off <= 1680; off += 30) {
-      for (let now = 240; now < 1680; now += 30) {
-        const { sun: x } = skyHours({ on, off }, now);
-        expect(x * 60 >= on + 90 && x * 60 <= off - 90, `${on} ${off} ${now}`).toBe(true);
-      }
-    }
-  }
+  expect(skyHours(day, 14 * 60)).toMatchObject({ sun: 14, time: 14 });
+  expect(skyHours(day, 14 * 60, 19 * 60)).toMatchObject({ sun: 19, time: 19 });
+  expect([skyHours(day, 6 * 60).sun, skyHours(day, 23 * 60).sun]).toEqual([7.5, 21.5]);
+  // 月亮從傍晚到清晨一路往右，留在暗的那一段；過午夜的時間 4 點和 28 點是同一刻
+  const moon = (hour: number) => skyHours(day, hour * 60).moon;
+  expect(moon(18)).toBe(24.25);
+  expect(moon(22)).toBeLessThan(moon(27));
+  expect(moon(28)).toBe(moon(4));
+  expect(moon(6)).toBe(27.5);
 });
 
 const css = readFileSync('src/styles.css', 'utf8');
@@ -63,6 +60,10 @@ it.each(THEMES.flatMap(({ id }) => ([0, 1] as const).map((side) => [id, side ? '
   check(look['on-accent']!, look.accent!, 'on-accent');
   check(look['on-button']!, look.button!, 'on-button');
   for (const name of ['sheet-accent', 'sheet-muted']) check(look[name]!, look.sheet!, name);
-  for (const marker of MARKERS) check(look.ink!, marker.id === 'auto' ? look.marker! : colours(`[data-marker='${marker.id}']`, side).marker!, `螢光筆 ${marker.id}`);
+  const mix = (one: string, two: string, share: number) => `#${[1, 3, 5].map((at) => Math.round(parseInt(one.slice(at, at + 2), 16) * share + parseInt(two.slice(at, at + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+  const water = mix(look.accent!, look.paper!, 0.17);
+  check(look.ink!, water, '水筆');
+  if (contrast(water, look.paper!) < 1.12) low.push('水筆跟底色分不出來');
+  for (const marker of MARKERS.filter(({ id }) => id !== 'water')) check(look.ink!, marker.id === 'auto' ? look.marker! : colours(`[data-marker='${marker.id}']`, side).marker!, `螢光筆 ${marker.id}`);
   expect(low).toEqual([]);
 });

@@ -7,6 +7,7 @@ import { planExam } from '../study/exam';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { finishedTitle, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
+import { NextUp } from './next-up';
 import { CalendarButton } from './calendar-button';
 import { Review } from './review';
 
@@ -56,6 +57,7 @@ export function Today() {
           <>
             <h1><span class="marked">{finishedTitle(nextDueAt, now)}</span></h1>
             <p class="lead">{nextDueAt ? `下一次：${formatNext(nextDueAt, now)}` : '目前沒有排定的複習。可以到「設定」調高每日新字。'}</p>
+            {!reviewing && <NextUp library={library} />}
           </>
         )}
       </div>

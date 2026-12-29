@@ -28,7 +28,7 @@ function Scene({ kind, theme }: { kind: 'day' | 'night'; theme: Look['theme'] })
           {SPARKS.map(([x, y, size, turn]) => <path key={x} class="spark" transform={`translate(${x} ${y! * 2}) rotate(${turn}) scale(${size})`} d={size! > 6 ? FOUR : SIX} fill="url(#spark)" />)}
         </svg>
       )}
-      {kind === 'day' ? <i class="sun" /> : <i class="moon">
+      {kind === 'day' ? <><i class="dusk" /><i class="sun" /></> : <i class="moon">
           <svg viewBox="0 0 24 24">
             <linearGradient id="moon" x1="0.15" y1="0.2" x2="0.75" y2="1"><stop stop-color="#fffaf0" /><stop offset="0.55" stop-color="#fbe6c2" /><stop offset="1" stop-color="#e3b98a" /></linearGradient>
             <path d="M12 2a7.4 7.4 0 0 0 10 10A10 10 0 1 1 12 2z" fill="url(#moon)" />
@@ -53,7 +53,7 @@ export function Sky() {
   const now = useNow();
   /** 正在拉的那個鐘點；放手後太陽回到現在。 */
   const [held, setHeld] = useState<number>();
-  const { sun, moon } = skyHours(look, dayMinutes(now), held);
+  const { sun, time, moon } = skyHours(look, dayMinutes(now), held);
   const move = (which: 'on' | 'off') => (event: TargetedInputEvent<HTMLInputElement>) => {
     const wanted = Number(event.currentTarget.value);
     const value = which === 'on' ? Math.min(wanted, look.off - GAP) : Math.max(wanted, look.on + GAP);
@@ -76,7 +76,7 @@ export function Sky() {
     />
   );
   return (
-    <div class="sky" data-feel="own" style={{ '--on': share(look.on), '--off': share(look.off), '--sun': sun, '--moon': moon }} data-held={held !== undefined}>
+    <div class="sky" data-feel="own" style={{ '--on': share(look.on), '--off': share(look.off), '--sun': sun, '--time': time, '--moon': moon }} data-held={held !== undefined}>
       <div class="view">
         <Scene kind="night" theme={look.theme} />
         <Scene kind="day" theme={look.theme} />

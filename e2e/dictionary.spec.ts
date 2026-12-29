@@ -52,6 +52,10 @@ test('畫筆：點一下畫一句，換波浪線畫整段，點畫過的地方�
   await reader.locator('[data-block="1"] [data-start]').first().click({ position: { x: 20, y: 10 } });
   await expect(reader.locator('[data-block="1"] [data-shape="mark"]')).not.toHaveCount(0);
   await expect(reader.getByRole('region', { name: '單字解釋' })).toHaveCount(0);
+  const colour = () => reader.locator('[data-block="1"] [data-shape="mark"]').first().evaluate((line) => getComputedStyle(line).backgroundImage);
+  const strong = await colour();
+  await reader.getByRole('group', { name: '濃淡' }).getByRole('button', { name: '淡', exact: true }).click();
+  expect(await colour()).not.toBe(strong);
   await reader.getByRole('button', { name: '波浪線' }).click();
   await reader.getByRole('button', { name: '整段' }).click();
   const block = reader.locator('[data-block="2"]');

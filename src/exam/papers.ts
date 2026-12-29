@@ -69,7 +69,13 @@ export function startAttempt(paperId: string, section: Section, page: number, no
     answers: blank, key: blank, changed: {},
   };
 }
-export const saveAttempt = async (db: Db, attempt: Attempt): Promise<void> => void (await db.put('attempts', attempt));
+/** 馬上 commit，存到一半關掉 app 也寫得進去。 */
+export async function saveAttempt(db: Db, attempt: Attempt): Promise<void> {
+  const tx = db.transaction('attempts', 'readwrite');
+  void tx.store.put(attempt);
+  tx.commit();
+  await tx.done;
+}
 
 export async function removePaper(db: Db, id: string): Promise<void> {
   const tx = db.transaction(['papers', 'files', 'attempts'], 'readwrite');

@@ -67,6 +67,12 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
   const [message, setMessage] = useState('');
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
+  // 打字很快時畫面還沒重畫，修改一律接在最新的那份後面，才不會蓋掉前一格
+  const latest = useRef<Attempt | null>(null);
+  const show = (next: Attempt | null) => {
+    latest.current = next;
+    setAttempt(next);
+  };
   const [audio, setAudio] = useState<PaperFile[]>([]);
   const [sheet, setSheet] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -90,7 +96,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
       setAudio(sounds);
       const running = all.find(({ finishedAt }) => !finishedAt);
       if (running) {
-        setAttempt(running);
+        show(running);
         setSheet(true);
       }
       opened = await openPdf(file!);
@@ -125,7 +131,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
 
   /** 每改一格就存，關掉 app 也不會遺失。 */
   const change = (next: Attempt) => {
-    setAttempt(next);
+    show(next);
     setAttempts((all) => [next, ...all.filter(({ id }) => id !== next.id)].sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime()));
     saveAttempt(db, next).catch((error) => {
       console.error(error);
@@ -133,8 +139,8 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
     });
   };
   const finish = (at: Date) => {
-    if (!attempt) return;
-    change({ ...attempt, finishedAt: at });
+    if (!latest.current) return;
+    change({ ...latest.current, finishedAt: at });
     setSheet(true);
     setMessage('');
   };
@@ -149,8 +155,10 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
     setSheet(true);
   };
   const readKey = async () => {
-    if (!pdf || !attempt) return;
+    if (!pdf) return;
     const found = parseKey(await readWords(pdf, page));
+    const attempt = latest.current;
+    if (!attempt) return;
     // 解答常跨兩頁：已經有的不覆蓋，翻頁再按一次會補上其他題
     const key = attempt.key.map((own, index) => own || (found.get(index + 1) ?? ''));
     const added = key.filter((value, index) => value !== attempt.key[index]).length;
@@ -160,7 +168,10 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
 
   const marks = attempt?.finishedAt ? mark(attempt.answers, attempt.key, attempt.changed) : null;
   const filled = attempt?.answers.filter((answer) => answer.trim()).length ?? 0;
-  const edit = (list: 'answers' | 'key', index: number, value: string) => attempt && change({ ...attempt, [list]: attempt[list].map((own, at) => (at === index ? value : own)) });
+  const edit = (list: 'answers' | 'key', index: number, value: string) => {
+    const now = latest.current;
+    if (now) change({ ...now, [list]: now[list].map((own, at) => (at === index ? value : own)) });
+  };
 
   return (
     <dialog ref={dialog} tabindex={-1} class="exam-room" aria-label="題本" data-sheet={sheet} onClose={onClose}>
@@ -219,7 +230,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
                   <ul class="past">
                     {attempts.map((past) => (
                       <li key={past.id}>
-                        <button type="button" class="quiet" onClick={() => setAttempt(past)}>{past.startedAt.getMonth() + 1}/{past.startedAt.getDate()}　{summary(past)}</button>
+                        <button type="button" class="quiet" onClick={() => show(past)}>{past.startedAt.getMonth() + 1}/{past.startedAt.getDate()}　{summary(past)}</button>
                       </li>
                     ))}
                   </ul>
@@ -234,7 +245,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
                   <p role="status">{message || summary(attempt)}</p>
                   {message && marks.some((one) => one !== null) && <p>{summary(attempt)}</p>}
                   {!attempt.key.every(Boolean) && <button type="button" onClick={readKey}>讀第 {page} 頁的解答</button>}
-                  <button type="button" class="quiet" onClick={() => { setAttempt(null); setMessage(''); }}>回題本</button>
+                  <button type="button" class="quiet" onClick={() => { show(null); setMessage(''); }}>回題本</button>
                 </div>
               )}
               <ol>
@@ -271,7 +282,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
         <button type="button" aria-label="縮小" disabled={zoom === 0} onClick={() => setZoom(zoom - 1)}>−</button>
         <button type="button" aria-label="放大" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)}>+</button>
         <label>
-          <input type="number" inputmode="numeric" aria-label="頁碼" min={1} max={pdf?.numPages ?? 1} value={page} onChange={(event) => goTo(Math.min(pdf?.numPages ?? 1, Math.max(1, event.currentTarget.valueAsNumber || 1)))} />
+          <input type="number" inputmode="numeric" aria-label="頁碼" disabled={!pdf} min={1} max={pdf?.numPages ?? 1} value={page} onChange={(event) => goTo(Math.min(pdf?.numPages ?? 1, Math.max(1, event.currentTarget.valueAsNumber || 1)))} />
           / {pdf?.numPages ?? '–'}
         </label>
         <button type="button" class="main" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>{sheet ? '收起' : attempt ? `答案卡 ${filled}/${QUESTIONS}` : '開始作答'}</button>

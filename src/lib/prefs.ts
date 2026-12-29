@@ -23,7 +23,7 @@ export interface Prefs {
   /** 註解用的 Gemini 模型。 */
   model: string;
   /** 閱讀分頁上次停在哪個書架。 */
-  shelf: 'library' | 'mine' | 'papers' | 'essays';
+  shelf: 'library' | 'mine' | 'papers' | 'essays' | 'videos';
   /** 寫作時邊寫邊標出錯誤。 */
   liveCheck: boolean;
   browse: Browse;

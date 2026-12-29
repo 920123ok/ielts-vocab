@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
+import { applyLook, LAYOUTS, MARKERS, MODES, THEMES, type Look } from '../lib/look';
 import { SHORTCUTS } from '../lib/keys';
 import { useOfflineReady } from '../lib/offline';
 import { SOURCE_INFO } from '../library/sources';
@@ -122,6 +123,39 @@ function Device() {
   );
 }
 
+function Choice<K extends keyof Look>({ name, legend, options }: { name: K; legend: string; options: readonly { id: Look[K]; label: string; note?: string }[] }) {
+  const { look } = usePrefs();
+  const choose = (id: Look[K]) => {
+    const next = { ...look, [name]: id };
+    setPrefs({ look: next });
+    applyLook(next);
+  };
+  return (
+    <fieldset class="choices">
+      <legend>{legend}</legend>
+      {options.map(({ id, label, note }) => (
+        <label key={id} data-sample={`${name}-${id}`}>
+          <input type="radio" name={`look-${name}`} class="hidden" checked={look[name] === id} onChange={() => choose(id)} />
+          {label}{note && <small>{note}</small>}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function Appearance() {
+  const { look } = usePrefs();
+  return (
+    <>
+      <h2>外觀</h2>
+      <Choice name="theme" legend="配色" options={THEMES} />
+      {look.theme !== 'night' && <Choice name="mode" legend="明暗" options={MODES} />}
+      <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
+      <Choice name="marker" legend="螢光筆" options={MARKERS} />
+    </>
+  );
+}
+
 export function Settings() {
   const { slow, voice } = usePrefs();
   const system = useSystemVoices();
@@ -134,6 +168,7 @@ export function Settings() {
   return (
     <>
       <h1>設定</h1>
+      <Appearance />
       <h2>每日複習</h2>
       <NewLimit />
       <h2>發音</h2>

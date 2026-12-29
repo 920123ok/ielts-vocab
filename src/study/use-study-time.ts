@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useRef } from 'preact/hooks';
 import { addStudy, type Db } from '../db/db';
 import { StudyClock } from './clock';
 import type { StudyDay } from './stats';
@@ -13,7 +13,8 @@ type Change = Partial<Omit<StudyDay, 'day'>>;
 export function useStudyTime(db: Db, kind: keyof typeof IDLE): (change: Change) => void {
   const add = useRef<(change: Change) => void>(() => {});
 
-  useEffect(() => {
+  // 用 useLayoutEffect：畫面一出現就開始計時
+  useLayoutEffect(() => {
     const clock = new StudyClock(IDLE[kind], Date.now());
     let pending: Change = {};
     let savedAt = Date.now();

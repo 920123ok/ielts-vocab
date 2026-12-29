@@ -1,3 +1,4 @@
+import { DEFAULT_LOOK, readLook, type Look } from './look';
 import type { Browse } from '../library/browse';
 import { DEFAULT_MODEL, MODELS } from '../read/models';
 import { createStore } from './store';
@@ -19,6 +20,7 @@ export interface Prefs {
   colourWords: boolean;
   /** 有譯文的段落一律顯示中文。 */
   showZh: boolean;
+  look: Look;
 }
 
 const KEY_GEMINI = 'gemini-key';
@@ -41,12 +43,13 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, showZh: false, look: DEFAULT_LOOK };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {
   try {
     const saved = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) };
+    saved.look = readLook(saved.look);
     // 選過的模型之後可能從清單拿掉
     return MODELS.some((model) => model.id === saved.model) ? saved : { ...saved, model: DEFAULT_MODEL };
   } catch {

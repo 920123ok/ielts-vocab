@@ -22,7 +22,7 @@ function WordFace({ card, open, from }: Props) {
       <p class="headword" lang="en"><span>{card.word}</span></p>
       <p class="meta" lang="en">{card.ipa} {card.pos}</p>
       <SpeakButton text={card.word} label={`播放 ${card.word}`} />
-      <p class="meta">{[card.band && `Band ${card.band}`, card.topics.join('、')].filter(Boolean).join('　')}</p>
+      <p class="meta tags">{[card.band && `Band ${card.band}`, card.topics.join('、')].filter(Boolean).join('　')}</p>
       <div class="answer" inert={!open}>
         <div>
           <p class="zh">{card.zh}</p>

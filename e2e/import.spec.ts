@@ -35,3 +35,19 @@ test('不能讀的檔案會說怎麼辦', async ({ page }) => {
   await pick(page, 'a.csv', '沒有單字');
   await expect(page.getByRole('alert')).toContainText('找不到單字');
 });
+
+test('還在存就選下一個檔案，新檔案的預覽不會被關掉', async ({ page }) => {
+  await page.goto('./#/settings');
+  await pick(page, 'big.csv', `word,zh\n${Array.from({ length: 4000 }, (_, i) => `zz${i.toString(36)}x,第${i}個`).join('\n')}`);
+  await expect(page.getByRole('button', { name: '加入 4000 張卡' })).toBeVisible();
+  await page.evaluate(() => {
+    [...document.querySelectorAll('button')].find((button) => button.textContent === '加入 4000 張卡')!.click();
+    const files = new DataTransfer();
+    files.items.add(new File(['word,zh\nabate,減弱'], 'next.csv'));
+    const input = document.querySelector<HTMLInputElement>('input[accept^=".csv"]')!;
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(page.getByText('加入了 4000 張卡。')).toBeVisible();
+  await expect(page.getByRole('button', { name: '加入 1 張卡' })).toBeVisible();
+});

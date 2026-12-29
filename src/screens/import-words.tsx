@@ -32,12 +32,14 @@ export function ImportWords() {
   const fresh = found?.cards.filter((card) => !findCard(library.cards, card.word)) ?? [];
   const known = (found?.cards.length ?? 0) - fresh.length;
   const add = async () => {
+    // 先收起來再存：存的時候可能已經選了下一個檔案，不能把新的預覽關掉
+    setFound(null);
     try {
       const count = await addCards(fresh);
       setMessage(`加入了 ${count} 張卡。`);
-      setFound(null);
     } catch (error) {
       console.error(error);
+      setFound((next) => next ?? found);
       setProblem('沒有存下來，請再試一次。');
     }
   };

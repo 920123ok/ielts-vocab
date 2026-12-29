@@ -111,7 +111,7 @@ input[role='switch']:checked { background: var(--accent); }
 input[role='switch']:checked::before { transform: translateX(1.25rem); }
 input[role='switch']:active::before { width: 1.875rem; }
 input[role='switch']:checked:active::before { transform: translateX(1rem); }
-.specimen { position: sticky; top: 0; z-index: 1; margin: 0.75rem 0 1.25rem; background: var(--paper); padding: 1rem 0; border-block: 1px solid var(--rule); font: var(--w400) 1.625rem/1.4 var(--serif); }
+.specimen { position: sticky; bottom: calc(4.75rem + env(safe-area-inset-bottom)); z-index: 1; margin: 1.25rem 0 0; padding: 0.875rem 1.125rem; border: 1px solid var(--rule); border-radius: 1rem; background: var(--paper); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.16); font: var(--w400) 1.5rem/1.4 var(--serif); }
 .confetti { position: fixed; inset: 0; z-index: 9; width: 100%; max-width: none !important; height: 100%; pointer-events: none; }
 button:disabled { opacity: 0.35; cursor: default; }
 button.quiet { background: transparent; color: inherit; }
@@ -860,6 +860,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   .today { width: 100%; max-width: 40rem; margin-inline: auto; }
   .today h1 { font-size: 3.5rem; }
   .start { position: static; }
+  .specimen { bottom: 1.5rem; }
   .shell .entries { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
   .shell main > :is(.gloss, .lead), .shell main > section.appearance { max-width: 46rem; }
   .decks { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }

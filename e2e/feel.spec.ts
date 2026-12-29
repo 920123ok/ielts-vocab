@@ -65,3 +65,17 @@ test('字型、粗細、螢光筆筆畫換了就看得到，重開還在；音�
   await expect.poll(() => page.evaluate(() => [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family))).toContain('Nunito');
   expect(errors).toEqual([]);
 });
+
+test('調外觀時，預覽一直貼在畫面底部，不會被選單蓋住', async ({ page }) => {
+  await page.goto('./#/settings');
+  const specimen = page.locator('.specimen');
+  const height = page.viewportSize()!.height;
+  for (const name of ['英文字型', '螢光筆', '筆畫濃淡']) {
+    await page.getByRole('group', { name }).evaluate((group) => group.scrollIntoView({ block: 'center' }));
+    await expect(specimen).toBeInViewport({ ratio: 1 });
+    const box = (await specimen.boundingBox())!;
+    expect(box.y).toBeGreaterThan(height / 2);
+    const top = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.specimen'), { x: box.x + box.width / 2, y: box.y + box.height - 4 });
+    expect(top).toBe(true);
+  }
+});

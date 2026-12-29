@@ -7,6 +7,7 @@ import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
 import type { NoteState } from '../read/use-notes';
 import type { CefrLevel } from '../library/words';
 import type { Term } from '../library/types';
+import { ChainButton } from './chain-lazy';
 import { SpeakButton } from './speak-button';
 
 export type Selection =
@@ -165,6 +166,7 @@ export function WordSheet({ library, selection, unit, term, level, note, state, 
       )}
       {note && state && state !== 'loading' && <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>}
       {selection.kind === 'word' && <AddCard key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={consent && key ? { key, model: getPrefs().model } : null} />}
+      {word && <ChainButton word={word} />}
     </section>
   );
 }

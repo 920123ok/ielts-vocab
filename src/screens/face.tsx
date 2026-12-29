@@ -1,5 +1,6 @@
 import { pictureOf } from '../lib/pics';
 import type { Card } from '../types';
+import { ChainPreview } from './chain-lazy';
 import { Picture } from './picture';
 import { SpeakButton } from './speak-button';
 
@@ -16,16 +17,17 @@ export function Face({ card, open, from }: { card: Card; open: boolean; from: 'n
       <div class="answer" inert={!open}>
         <div>
           <p class="zh">{card.zh}</p>
-          <p lang="en">{card.en}</p>
-          <div class="example">
+          {card.en && <p lang="en">{card.en}</p>}
+          {card.example && <div class="example">
             <p lang="en">{card.example}</p>
             <p class="gloss">{card.exampleZh}</p>
             <SpeakButton text={card.example} label="播放例句" />
-          </div>
-          <dl>
+          </div>}
+          {card.collocations.length + card.synonyms.length > 0 && <dl>
             {card.collocations.length > 0 && <><dt>搭配詞</dt><dd lang="en">{card.collocations.join(', ')}</dd></>}
             {card.synonyms.length > 0 && <><dt>同義詞</dt><dd lang="en">{card.synonyms.join(', ')}</dd></>}
-          </dl>
+          </dl>}
+          <ChainPreview card={card} />
         </div>
       </div>
     </div>

@@ -67,3 +67,10 @@ it('一路存檔再繼續，和 FSRS 套件連續計算的結果相同', async (
     now = new Date(expected.dueAt.getTime() + 3_600_000);
   }
 });
+
+it('時間比上次複習還早時（裝置調過時鐘），當作剛複習完，不會出錯', () => {
+  const { progress } = first(1);
+  const earlier = new Date(T0.getTime() - 60_000);
+  expect(scheduler.preview(progress, earlier)).toEqual(scheduler.preview(progress, T0));
+  expect(scheduler.rate({ cardId: 'a', progress, rating: 3, mode: 'meaning', now: earlier }).progress.srs.lastReviewAt).toEqual(T0);
+});

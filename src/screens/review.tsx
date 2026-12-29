@@ -5,7 +5,7 @@ import { usePrefs } from '../lib/prefs';
 import { stopSpeaking } from '../speech/speak';
 import { finishedTitle, formatInterval, formatNext } from '../study/interval';
 import { buildQueue } from '../study/queue';
-import type { Rating } from '../study/schedule';
+import type { Progress, Rating } from '../study/schedule';
 import { Face } from './face';
 
 const RATINGS: { rating: Rating; label: string }[] = [
@@ -19,8 +19,7 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
   const dialog = useRef<HTMLDialogElement>(null);
   const { newLimit } = usePrefs();
   const [now, setNow] = useState(() => new Date());
-  /** 翻開答案的時間，按鈕上的間隔從這時起算；null 表示還沒翻開。 */
-  const [revealedAt, setRevealedAt] = useState<Date | null>(null);
+  const [revealed, setRevealed] = useState<{ cardId: string; before: Progress | undefined; at: Date } | null>(null);
   const [history, setHistory] = useState<Answered[]>([]);
   const [direction, setDirection] = useState<'next' | 'previous' | null>(null);
   const [failed, setFailed] = useState(false);
@@ -35,8 +34,11 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
   const { cards, progress, scheduler } = library;
   const queue = buildQueue({ cards, progress, newLimit, now });
   const card = queue.cards[0];
-  const due = card && revealedAt ? scheduler.preview(progress.get(card.id), revealedAt) : null;
-  const reveal = () => setRevealedAt((at) => at ?? new Date());
+  const before = card && progress.get(card.id);
+  /** 翻開答案的時間，按鈕上的間隔從這時起算。評分一存檔進度就換了，不必等下面的狀態更新才蓋回答案。 */
+  const revealedAt = revealed && revealed.cardId === card?.id && revealed.before === before ? revealed.at : null;
+  const due = revealedAt && scheduler.preview(before, revealedAt);
+  const reveal = () => card && !revealedAt && setRevealed({ cardId: card.id, before, at: new Date() });
 
   /** 存檔成功才換張；連點兩下只算一次。 */
   const save = async (work: () => Promise<Answered[]>, to: 'next' | 'previous') => {
@@ -46,7 +48,7 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
       setHistory(await work());
       stopSpeaking();
       setFailed(false);
-      setRevealedAt(null);
+      setRevealed(null);
       setDirection(to);
       setNow(new Date());
     } catch (error) {

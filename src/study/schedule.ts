@@ -46,6 +46,9 @@ export interface Scheduler {
   rate(answer: Answer): { progress: Progress; log: ReviewLog };
 }
 
+/** 裝置時鐘往回調時，把時間當作剛複習完；套件不接受負的天數。 */
+const notBefore = (now: Date, progress: Progress | undefined) => (progress && now < progress.srs.lastReviewAt ? progress.srs.lastReviewAt : now);
+
 const STATES = ['new', 'learning', 'review', 'relearning'] as const;
 
 export async function loadScheduler(): Promise<Scheduler> {
@@ -65,12 +68,14 @@ export async function loadScheduler(): Promise<Scheduler> {
   };
 
   return {
-    preview(progress, now) {
+    preview(progress, at) {
+      const now = notBefore(at, progress);
       const due = {} as Record<Rating, Date>;
       for (const { grade, card } of fsrs.preview({ card: toFsrs(progress, now), now })) due[grade as Rating] = card.dueAt;
       return due;
     },
-    rate({ cardId, progress, rating, mode, now }) {
+    rate({ cardId, progress, rating, mode, now: at }) {
+      const now = notBefore(at, progress);
       const { card } = fsrs.review({ card: toFsrs(progress, now), grade: rating as Grade, now });
       return {
         progress: {

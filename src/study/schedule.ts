@@ -46,6 +46,8 @@ export interface Scheduler {
   rate(answer: Answer): { progress: Progress; log: ReviewLog };
   /** 從上次複習起，撐幾天記得的機率才會降到九成。 */
   memoryDays(progress: Progress): number;
+  /** 現在還記得的機率，0 到 1。 */
+  recall(progress: Progress, now: Date): number;
 }
 
 /** 裝置時鐘往回調時，把時間當作剛複習完；套件不接受負的天數。 */
@@ -71,6 +73,8 @@ export async function loadScheduler(): Promise<Scheduler> {
 
   return {
     memoryDays: ({ srs: { stability, stabilityFast, difficulty } }) => fsrs.model.nextInterval({ stability, stabilityFast, difficulty }, 0.9),
+    recall: ({ srs: { stability, stabilityFast, difficulty, lastReviewAt } }, now) =>
+      fsrs.model.forgettingCurve({ stability, stabilityFast, difficulty }, Math.max(0, now.getTime() - lastReviewAt.getTime()) / 86_400_000),
     preview(progress, at) {
       const now = notBefore(at, progress);
       const due = {} as Record<Rating, Date>;

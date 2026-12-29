@@ -321,6 +321,7 @@ dd { margin: 0 0 0.625rem; font: 400 1.125rem/1.4 var(--serif); }
 .stepper div { display: flex; gap: 0.375rem; }
 .stepper button:not(.wide) { width: 3rem; padding: 0; background: var(--raised); color: var(--ink); font-size: 1.375rem; }
 .stepper input { width: 4.5rem; min-height: 3rem; border: 1.5px solid var(--ink); border-radius: 0.5rem; background: var(--paper); color: inherit; font: inherit; text-align: center; appearance: textfield; }
+.stepper input[type='date'] { width: auto; padding: 0 0.75rem; }
 .stepper input::-webkit-inner-spin-button { display: none; }
 fieldset { margin: 0 0 1.25rem; padding: 0; border: 0; }
 legend { padding: 0 0 0.25rem; font-weight: 600; }
@@ -394,6 +395,24 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   .shortcuts { display: block; }
 }
 
+/* 拼字、聽力 */
+.question { width: 100%; gap: 0.75rem; }
+.question input { width: 100%; max-width: 22rem; min-height: 3.75rem; padding: 0 1rem; border: 2px solid var(--ink); border-radius: 0.75rem; background: var(--paper); color: inherit; font: 1.75rem/1.2 var(--serif); text-align: center; user-select: text; }
+.question input::placeholder { color: var(--muted); font: 1.125rem system-ui, sans-serif; }
+.options { display: grid; gap: 0.625rem; width: 100%; max-width: 22rem; }
+.options button { min-height: 3.5rem; border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink); font: 1.375rem/1.2 var(--serif); }
+.result { margin: 0 auto; padding: 0.5rem 1.25rem; border-top: 1px solid var(--rule); background: var(--paper); font-weight: 700; text-align: center; }
+.result[data-right='true'] { color: light-dark(#1f7a4d, #6fd3a0); }
+.result[data-right='false'] { color: var(--hard); }
+.result [lang='en'] { font: 1.25rem var(--serif); }
+.viewer footer.pair { grid-template-columns: 1fr 1.6fr; }
+
+/* 考試倒數 */
+.exam { padding: 0.75rem 0 1rem; border-top: 1px solid var(--rule); }
+.exam p { margin: 0; }
+.exam strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.exam .quiet { padding-inline: 0; }
+
 /* 外觀選項。配色只換變數；排版只動單字卡和句型卡 */
 :root[data-mode='light'] { color-scheme: light; }
 :root[data-mode='dark'], :root[data-theme='night'] { color-scheme: dark; }
@@ -451,12 +470,12 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 [data-marker='orange'] { --marker: light-dark(#ffcf9e, #784322); }
 
 [data-layout='press'] .face { align-self: start; justify-items: start; width: 100%; padding-top: 1.75rem; text-align: left; }
-[data-layout='press'] .face:not(.pattern) { grid-template: 'tags art' minmax(0, auto) 'word word' 'ipa ipa' 'speak speak' 'answer answer' / 1fr auto; align-items: center; }
-[data-layout='press'] .face .art { grid-area: art; margin: 0; }
+[data-layout='press'] .face:not(.pattern, .question) { grid-template: 'tags art' minmax(0, auto) 'word word' 'ipa ipa' 'speak speak' 'answer answer' / 1fr auto; align-items: center; }
+[data-layout='press'] .face:not(.question) .art { grid-area: art; margin: 0; }
 [data-layout='press'] .face .tags { grid-area: tags; }
 [data-layout='press'] .face .headword { grid-area: word; }
-[data-layout='press'] .face:not(.pattern) > .meta:not(.tags) { grid-area: ipa; }
-[data-layout='press'] .face > .speak { grid-area: speak; }
+[data-layout='press'] .face:not(.pattern, .question) > .meta:not(.tags) { grid-area: ipa; }
+[data-layout='press'] .face:not(.question) > .speak { grid-area: speak; }
 [data-layout='press'] .face > .answer { grid-area: answer; }
 [data-layout='press'] .face.pattern > .answer { grid-area: auto; }
 [data-layout='press'] .face .zh { padding-top: 0.75rem; border-top: 2px solid var(--ink); }

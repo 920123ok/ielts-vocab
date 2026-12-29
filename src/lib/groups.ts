@@ -1,8 +1,7 @@
 import { WORD_TOPICS } from '../data/word-topics';
 import { bases, levelOf } from '../library/words';
 import type { Progress } from '../study/schedule';
-import { LONG_TERM_DAYS } from '../study/stats';
-import { MASTERY, type Mastery, type Pick } from './pick';
+import { MASTERY, masteryOf, type Pick } from './pick';
 import { BANDS, TOPICS, type Band, type Card } from '../types';
 
 /** 分類都是當場算的，不存在卡片上：以前加的卡也分得到，規則改了也不必更新資料。 */
@@ -34,14 +33,6 @@ export function bandOf(card: Card): Band | null {
   if (card.band || card.pattern) return card.band;
   const level = levelOf(card.word);
   return level && (BAND[level] ?? null);
-}
-
-const HARD_LAPSES = 2;
-
-export function masteryOf(progress: Progress | undefined, memoryDays: (progress: Progress) => number): Mastery {
-  if (!progress) return 'new';
-  if (memoryDays(progress) >= LONG_TERM_DAYS) return 'known';
-  return progress.srs.lapses >= HARD_LAPSES ? 'hard' : 'learning';
 }
 
 const UNSORTED = '未分類';

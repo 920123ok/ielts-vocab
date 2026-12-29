@@ -81,6 +81,24 @@ test('沒有金鑰時，點字說明怎麼開啟註解，也能自己填意思',
   await expect(sheet.getByRole('status')).toContainText('已加入');
 });
 
+test('面板一出現就打字，字不會被清掉', async ({ page }) => {
+  const reader = await importBook(page);
+  await expect(reader.locator('article')).toContainText('centuries');
+  // 在畫面更新的當下填字，模擬慢的裝置
+  await page.evaluate(() => {
+    new MutationObserver((_, observer) => {
+      const input = document.querySelector<HTMLInputElement>('.sheet .own');
+      if (!input) return;
+      observer.disconnect();
+      input.value = '好幾世紀';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }).observe(document.querySelector('.reader')!, { childList: true, subtree: true });
+  });
+  await tapWord(reader, 'centuries');
+  await page.waitForTimeout(300);
+  await expect(reader.getByRole('textbox', { name: '自己填中文意思' })).toHaveValue('好幾世紀');
+});
+
 test.describe('Gemini（模擬回應）', () => {
   const note = {
     units: SENTENCE.replace('.', '').split(' ').map((t) => `${t === 'centuries' ? '*' : ''}${t}|${t} 的意思|`),

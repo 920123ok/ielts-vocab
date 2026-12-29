@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { addCard, findCard, type ReadyLibrary } from '../db/library';
 import { pictureOf } from '../lib/pics';
 import { geminiKey, getPrefs } from '../lib/prefs';
@@ -68,11 +68,6 @@ function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
   const [done, setDone] = useState('');
   const [problem, setProblem] = useState('');
   const [zh, setZh] = useState('');
-  useEffect(() => {
-    setDone('');
-    setProblem('');
-    setZh('');
-  }, [word, sentence]);
   const existing = findCard(library.cards, word);
   if (done) return <p class="gloss" role="status">{done}</p>;
   if (existing) return <p class="gloss">單字卡裡已經有 {existing.word}：{existing.zh}</p>;
@@ -169,7 +164,7 @@ export function WordSheet({ library, selection, unit, term, level, note, state, 
         </p>
       )}
       {note && state && state !== 'loading' && <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>}
-      {selection.kind === 'word' && <AddCard library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={consent && key ? { key, model: getPrefs().model } : null} />}
+      {selection.kind === 'word' && <AddCard key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={consent && key ? { key, model: getPrefs().model } : null} />}
     </section>
   );
 }

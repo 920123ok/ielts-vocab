@@ -1,0 +1,73 @@
+import type { Card } from '../types';
+import { dayEnd, dayStart } from './day';
+import type { Progress } from './schedule';
+
+/** 其他卡都做完時，提前出現 20 分鐘內會到期的卡，不必乾等。 */
+const LEARN_AHEAD_MS = 20 * 60_000;
+
+export interface Queue {
+  /** 今天剩下的卡，第一張就是下一張。 */
+  cards: Card[];
+  reviews: number;
+  fresh: number;
+  /** 今天做完後，最早什麼時候又有卡可做。 */
+  nextDueAt: Date | null;
+}
+
+interface Input {
+  cards: readonly Card[];
+  progress: ReadonlyMap<string, Progress>;
+  newLimit: number;
+  now: Date;
+}
+
+const related = (a: Card, b: Card) => a.synonyms.includes(b.word) || b.synonyms.includes(a.word);
+
+/** 程度低的先學；意思相近的字同一天學容易混淆，有別的字可學時先跳過。 */
+function pickFresh(candidates: Card[], today: Card[], count: number): Card[] {
+  const picked: Card[] = [];
+  const skipped: Card[] = [];
+  for (const card of candidates.sort((a, b) => a.band - b.band || a.word.localeCompare(b.word, 'en'))) {
+    if (picked.length >= count) break;
+    (([...today, ...picked].some((other) => related(card, other))) ? skipped : picked).push(card);
+  }
+  return [...picked, ...skipped].slice(0, Math.max(0, count));
+}
+
+export function buildQueue({ cards, progress, newLimit, now }: Input): Queue {
+  const start = dayStart(now);
+  const end = dayEnd(now);
+  const learning: [Card, Date][] = [];
+  const soon: [Card, Date][] = [];
+  const reviews: [Card, Date][] = [];
+  const unseen: Card[] = [];
+  const introducedToday: Card[] = [];
+  let nextDueAt: Date | null = null;
+
+  for (const card of cards) {
+    const item = progress.get(card.id);
+    if (!item) {
+      unseen.push(card);
+      continue;
+    }
+    if (item.introducedAt >= start) introducedToday.push(card);
+    const { state, dueAt } = item.srs;
+    if (state === 'review' && dueAt < end) reviews.push([card, dueAt]);
+    else if (state !== 'review' && dueAt <= now) learning.push([card, dueAt]);
+    else if (state !== 'review' && dueAt.getTime() <= now.getTime() + LEARN_AHEAD_MS) soon.push([card, dueAt]);
+    else if (!nextDueAt || dueAt < nextDueAt) nextDueAt = dueAt;
+  }
+
+  // 還沒學的新卡明天會補上
+  const leftover = unseen.length > Math.max(0, newLimit - introducedToday.length);
+  if (leftover && newLimit > 0 && (!nextDueAt || end < nextDueAt)) nextDueAt = end;
+
+  const byDue = (list: [Card, Date][]) => list.sort((a, b) => a[1].getTime() - b[1].getTime()).map(([card]) => card);
+  const fresh = pickFresh(unseen, introducedToday, newLimit - introducedToday.length);
+  return {
+    cards: [...byDue(learning), ...byDue(reviews), ...fresh, ...byDue(soon)],
+    reviews: learning.length + reviews.length + soon.length,
+    fresh: fresh.length,
+    nextDueAt,
+  };
+}

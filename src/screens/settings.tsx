@@ -1,4 +1,6 @@
-import { setPrefs, usePrefs } from '../lib/prefs';
+import { useInstall } from '../lib/install';
+import { useOfflineReady } from '../lib/offline';
+import { getPrefs, setPrefs, usePrefs } from '../lib/prefs';
 import { SEED_CARDS } from '../data/seed';
 import { CLIP_VOICES } from '../speech/clips';
 import { speak, useSpeaking, useSystemVoices } from '../speech/speak';
@@ -17,7 +19,7 @@ function VoiceOption({ id, name, note }: { id: string; name: string; note: strin
         checked={voice === id}
         // 點已選的聲音會再試聽一次，所以用 click
         onClick={() => {
-          void setPrefs({ voice: id });
+          setPrefs({ voice: id });
           void speak(SAMPLE, id);
         }}
       />
@@ -25,6 +27,51 @@ function VoiceOption({ id, name, note }: { id: string; name: string; note: strin
       <span class="gloss">{note}</span>
       <span class="bars" aria-hidden="true"><i /><i /><i /></span>
     </label>
+  );
+}
+
+const MAX_NEW = 200;
+const setLimit = (value: number) => setPrefs({ newLimit: Math.min(MAX_NEW, Math.max(0, Math.round(value) || 0)) });
+
+function NewLimit() {
+  const { newLimit } = usePrefs();
+  return (
+    <div class="stepper">
+      <label for="new-limit">每天最多學幾個新字</label>
+      <div>
+        <button type="button" aria-label="減少 5 個" disabled={newLimit === 0} onClick={() => setLimit(newLimit - 5)}>−</button>
+        <input
+          id="new-limit"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max={MAX_NEW}
+          value={newLimit}
+          onChange={(event) => {
+            setLimit(event.currentTarget.valueAsNumber);
+            event.currentTarget.value = String(getPrefs().newLimit);
+          }}
+        />
+        <button type="button" aria-label="增加 5 個" disabled={newLimit === MAX_NEW} onClick={() => setLimit(newLimit + 5)}>+</button>
+      </div>
+    </div>
+  );
+}
+
+function Device() {
+  const { standalone, canInstall, install } = useInstall();
+  const ready = useOfflineReady();
+  return (
+    <>
+      <h2>這台裝置</h2>
+      <p class="lead">{ready ? '離線檔案已存進這台裝置，沒有網路也能用。' : '正在下載離線檔案，請保持連線。'}</p>
+      {!standalone &&
+        (canInstall ? (
+          <button type="button" onClick={install}>安裝到這台裝置</button>
+        ) : (
+          <p class="gloss">想放到主畫面：用 Chrome 開啟，從右上角選單選「加到主畫面」或「安裝」。</p>
+        ))}
+    </>
   );
 }
 
@@ -40,6 +87,8 @@ export function Settings() {
   return (
     <>
       <h1>設定</h1>
+      <h2>每日複習</h2>
+      <NewLimit />
       <h2>發音</h2>
       <p class="lead">點一個聲音就會試聽，並設為預設。</p>
       <fieldset>
@@ -55,9 +104,10 @@ export function Settings() {
         </details>
       )}
       <label class="switch">
-        <input type="checkbox" role="switch" checked={slow} onChange={(event) => void setPrefs({ slow: event.currentTarget.checked })} />
+        <input type="checkbox" role="switch" checked={slow} onChange={(event) => setPrefs({ slow: event.currentTarget.checked })} />
         放慢語速
       </label>
+      <Device />
       <h2>素材來源</h2>
       <p class="gloss">
         內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。主題動圖改自{' '}
@@ -65,7 +115,6 @@ export function Settings() {
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），已縮小尺寸並減少影格。英文字型是{' '}
         <a href="https://github.com/productiontype/Newsreader">Newsreader</a>（SIL OFL 1.1）。
       </p>
-      <p class="lead later">新卡上限會在第 3 階段加入，匯入和備份在第 7 階段。</p>
     </>
   );
 }

@@ -74,9 +74,20 @@ test('預設播內建英式錄音，選了別的聲音會記住', async ({ page 
   await expect(page.getByRole('radio', { name: /George/ })).toBeChecked();
 });
 
+test('改設定後立刻重開，設定不會遺失', async ({ page }) => {
+  await page.goto('./#/settings');
+  const reloaded = page.waitForEvent('load');
+  await page.getByRole('radio', { name: /George/ }).evaluate((radio: HTMLInputElement) => {
+    radio.click();
+    location.reload();
+  });
+  await reloaded;
+  await expect(page.getByRole('radio', { name: /George/ })).toBeChecked({ timeout: 2000 });
+});
+
 test('斷網重開後，卡片和錄音都還在', async ({ page, context }) => {
-  await page.goto('./');
-  await expect(page.getByText('已存進這台裝置')).toBeVisible();
+  await page.goto('./#/settings');
+  await expect(page.getByText('離線檔案已存進這台裝置')).toBeVisible();
   await context.setOffline(true);
   await page.close();
   const reopened = await context.newPage();

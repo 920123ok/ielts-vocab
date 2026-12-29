@@ -1,42 +1,35 @@
-import { useEffect, useState } from 'preact/hooks';
-import { openDb } from '../db/db';
+import { createStore } from './store';
 
 export interface Prefs {
   /** bf_emma、bm_george，或 system:<voiceURI>。 */
   voice: string;
   slow: boolean;
+  /** 每天最多學幾張新卡。 */
+  newLimit: number;
 }
 
-let prefs: Prefs = { voice: 'bf_emma', slow: false };
-const listeners = new Set<() => void>();
+const KEY = 'prefs';
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20 };
 
-export const getPrefs = () => prefs;
-
-function apply(next: Partial<Prefs>) {
-  prefs = { ...prefs, ...next };
-  listeners.forEach((fn) => fn());
+/** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
+function read(): Prefs {
+  try {
+    return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>) };
+  } catch {
+    return DEFAULTS;
+  }
 }
 
-export async function loadPrefs(): Promise<void> {
-  const db = await openDb();
-  apply(((await db.get('meta', 'prefs')) ?? {}) as Partial<Prefs>);
-  db.close();
-}
+const prefs = createStore(read());
 
-export async function setPrefs(next: Partial<Prefs>): Promise<void> {
-  apply(next);
-  const db = await openDb();
-  await db.put('meta', prefs, 'prefs');
-  db.close();
-}
+export const getPrefs = prefs.get;
+export const usePrefs = prefs.use;
 
-export function usePrefs(): Prefs {
-  const [value, setValue] = useState(prefs);
-  useEffect(() => {
-    const update = () => setValue(prefs);
-    listeners.add(update);
-    update();
-    return () => void listeners.delete(update);
-  }, []);
-  return value;
+export function setPrefs(next: Partial<Prefs>): void {
+  prefs.set({ ...prefs.get(), ...next });
+  try {
+    localStorage.setItem(KEY, JSON.stringify(prefs.get()));
+  } catch (error) {
+    console.error('設定沒有存下來，這次開啟期間仍有效', error);
+  }
 }

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'preact/hooks';
-import { useCards } from '../db/use-cards';
+import { useLibrary } from '../db/library';
 import { searchCards } from '../lib/search';
 import { viewCard } from '../lib/viewer';
 import { Highlight } from './highlight';
 import { SpeakButton } from './speak-button';
 
 export function Cards() {
-  const state = useCards();
+  const state = useLibrary();
   const [query, setQuery] = useState('');
   const hits = useMemo(() => (state.status === 'ready' ? searchCards(state.cards, query) : []), [state, query]);
 

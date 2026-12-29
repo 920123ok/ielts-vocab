@@ -1,57 +1,56 @@
+import { useState } from 'preact/hooks';
+import { useLibrary } from '../db/library';
 import { useInstall } from '../lib/install';
-import { useOfflineReady, useOnline } from '../lib/offline';
+import { useNow } from '../lib/now';
+import { usePrefs } from '../lib/prefs';
+import { finishedTitle, formatNext } from '../study/interval';
+import { buildQueue } from '../study/queue';
+import { Review } from './review';
 
-const OFFLINE_HINT = window.matchMedia('(pointer: coarse)').matches
-  ? '開飛航模式，關掉 app 再重開一次'
-  : '關掉 Wi-Fi，結束 app 再重開一次';
-
-function Check({ ok, title, hint }: { ok: boolean; title: string; hint: string }) {
-  return (
-    <li data-ok={ok}>
-      <span class="mark" aria-label={ok ? '完成' : '尚未完成'}>{ok ? '✓' : '–'}</span>
-      <div>
-        <strong>{title}</strong>
-        <p>{hint}</p>
-      </div>
-    </li>
-  );
-}
+const PREVIEW = 24;
 
 export function Today() {
-  const { standalone, canInstall, install } = useInstall();
-  const ready = useOfflineReady();
-  const online = useOnline();
+  const library = useLibrary();
+  const { newLimit } = usePrefs();
+  const { canInstall, install } = useInstall();
+  const now = useNow();
+  const [reviewing, setReviewing] = useState(false);
+
+  if (library.status === 'loading') return <h1 class="hidden">今日</h1>;
+  if (library.status !== 'ready') {
+    return (
+      <>
+        <h1>今日</h1>
+        <p class="lead" role="alert">讀不到這台裝置上的資料。請關掉其他開著單字簿的視窗，再重新開啟；無痕模式可能無法儲存。</p>
+      </>
+    );
+  }
+
+  const { cards, reviews, fresh, nextDueAt } = buildQueue({ cards: library.cards, progress: library.progress, newLimit, now });
+  const parts = [reviews > 0 && `${reviews} 張複習`, fresh > 0 && `${fresh} 個新字`].filter(Boolean);
 
   return (
-    <>
-      <h1>雅思單字簿</h1>
-      <p class="lead">目前有 50 張示範卡。到「卡片」點一個字，可以看解釋、左右滑和聽發音。每日複習會在第 3 階段加入。</p>
-      <ul class="checks">
-        <Check
-          ok={ready}
-          title="離線檔案"
-          hint={ready ? '已存進這台裝置' : '下載中，請保持連線'}
-        />
-        <Check
-          ok={standalone}
-          title="安裝成 app"
-          hint={standalone ? '正以 app 開啟' : '安裝後，從 app 圖示開啟'}
-        />
-        <Check
-          ok={ready && !online}
-          title="離線開啟"
-          hint={online ? OFFLINE_HINT : '目前沒有網路'}
-        />
-      </ul>
-      {!standalone && (
-        <div class="action">
-          {canInstall ? (
-            <button onClick={install}>安裝到這台裝置</button>
-          ) : (
-            <p>沒看到安裝按鈕時，請用 Chrome 開啟，從右上角選單選「加到主畫面」或「安裝」。</p>
-          )}
-        </div>
-      )}
-    </>
+    <div class="today">
+      <div class="issue">
+        {cards.length > 0 ? (
+          <>
+            <h1>今天有 <span class="marked">{cards.length} 張卡</span></h1>
+            <p class="lead">{parts.join('，')}</p>
+            <p class="contents" lang="en">
+              {cards.slice(0, PREVIEW).map((card) => <span key={card.id}>{card.word}</span>)}
+            </p>
+            {cards.length > PREVIEW && <p class="gloss">還有 {cards.length - PREVIEW} 張</p>}
+          </>
+        ) : (
+          <>
+            <h1><span class="marked">{finishedTitle(nextDueAt, now)}</span></h1>
+            <p class="lead">{nextDueAt ? `下一次：${formatNext(nextDueAt, now)}` : '目前沒有排定的複習。可以到「設定」調高每日新字。'}</p>
+          </>
+        )}
+      </div>
+      {cards.length > 0 && <button type="button" class="start" onClick={() => setReviewing(true)}>開始複習</button>}
+      {canInstall && <button type="button" class="quiet" onClick={install}>把單字簿安裝到這台裝置</button>}
+      {reviewing && <Review library={library} onClose={() => setReviewing(false)} />}
+    </div>
   );
 }

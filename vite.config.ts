@@ -8,12 +8,13 @@ import { WORD_PICS } from './src/data/word-pics.ts';
 // GitHub Pages 的專案網址是 https://<帳號>.github.io/<repo 名稱>/
 const base = '/ielts-vocab/';
 
-/** 只准連到自己和 Gemini，匯入的書就算夾帶程式也送不出資料。開發伺服器要用行內程式，所以只在建置時加上。 */
+/** 只准連到自己和 Gemini，影片用 YouTube 的嵌入播放器；匯入的書就算夾帶程式也送不出資料。開發伺服器要用行內程式，所以只在建置時加上。 */
 const CSP = [
   "default-src 'self'",
   "connect-src 'self' https://generativelanguage.googleapis.com",
   // PDF 裡壓縮過的掃描圖要用 WebAssembly 解開
   "script-src 'self' 'wasm-unsafe-eval'",
+  "frame-src https://www.youtube-nocookie.com",
   "img-src 'self' data:",
   "media-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",

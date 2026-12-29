@@ -70,7 +70,7 @@ it('不是備份檔或內容壞掉時，什麼都不改', async () => {
 
 it('備份檔裡沒有 Gemini 金鑰', async () => {
   const text = await exportBackup(await fresh(), NOW);
-  expect(Object.keys(JSON.parse(text)).sort()).toEqual(['app', 'at', 'cards', 'chapters', 'days', 'essays', 'logs', 'notes', 'progress', 'texts', 'version']);
+  expect(Object.keys(JSON.parse(text)).sort()).toEqual(['app', 'at', 'cards', 'chapters', 'days', 'essays', 'logs', 'notes', 'progress', 'texts', 'version', 'videos']);
 });
 
 it('作文一起備份，兩邊都改過的留比較晚的；沒有作文的舊備份照樣能還原', async () => {
@@ -84,4 +84,14 @@ it('作文一起備份，兩邊都改過的留比較晚的；沒有作文的舊�
   expect((await mac.get('essays', 'e'))?.updatedAt).toEqual(new Date(2027, 0, 9));
   const { essays: _, ...old } = JSON.parse(await exportBackup(mac, NOW)) as Record<string, unknown>;
   await importBackup(await fresh(), JSON.stringify(old));
+});
+
+it('影片字幕一起備份；代號或字幕不對的檔案擋下來', async () => {
+  const [from, to] = [await fresh(), await fresh()];
+  const video = { id: 'abcdefghijk', title: 't', lines: [{ at: 0, end: null, text: 'Hi.' }], addedAt: NOW, line: 0 };
+  await from.put('videos', video);
+  const backup = await exportBackup(from, NOW);
+  await importBackup(to, backup);
+  expect(await to.getAll('videos')).toEqual([video]);
+  await expect(importBackup(to, backup.replace('abcdefghijk', '../../evil-'))).rejects.toThrow(BackupError);
 });

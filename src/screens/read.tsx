@@ -8,6 +8,7 @@ import { Essays } from './essays';
 import { ArticleLibrary } from './library';
 import { Papers } from './papers';
 import { Reader } from './reader';
+import { Videos } from './videos';
 
 const PROBLEM: Record<ImportFailure, string> = {
   invalid: '這個檔案不是 EPUB，或檔案壞了。',
@@ -135,14 +136,14 @@ function Shelves({ library }: { library: ReadyLibrary }) {
   return (
     <>
       <fieldset class="segmented" aria-label="書架">
-        {([['library', '文章庫'], ['mine', '我的書'], ['papers', '題本'], ['essays', '寫作']] as const).map(([id, name]) => (
+        {([['library', '文章庫'], ['mine', '我的書'], ['papers', '題本'], ['essays', '寫作'], ['videos', '聽力']] as const).map(([id, name]) => (
           <label key={id}>
             <input type="radio" name="shelf" class="hidden" checked={shelf === id} onChange={() => setPrefs({ shelf: id })} />
             {name}
           </label>
         ))}
       </fieldset>
-      {shelf === 'essays' ? <Essays library={library} /> : shelf === 'papers' ? <Papers library={library} /> : shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
+      {shelf === 'videos' ? <Videos library={library} /> : shelf === 'essays' ? <Essays library={library} /> : shelf === 'papers' ? <Papers library={library} /> : shelf === 'library' ? <ArticleLibrary library={library} closed={closed} onOpen={setOpen} /> : <Shelf library={library} closed={closed} onOpen={setOpen} />}
       {open && (
         <Reader
           key={open.id}

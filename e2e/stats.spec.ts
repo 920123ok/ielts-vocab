@@ -74,6 +74,8 @@ test('第一次使用時說明之後會看到什麼', async ({ page }) => {
 });
 
 test('讀文章會記時間、字數和查字次數，放著不動不會一直算', async ({ page }) => {
+  // 視窗矮一點，示範文章才捲得動
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 340 });
   await page.clock.install({ time: EVENING });
   await page.goto('./#/read');
   await page.getByText('我的書', { exact: true }).click();

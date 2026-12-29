@@ -21,6 +21,10 @@ export interface Prefs {
   examPlace: Place;
   /** 閱讀時自動註解看得到的段落。 */
   autoNotes: boolean;
+  /** 註解每個字，或只註解值得學的字：後者快很多，其他字查字典。 */
+  noteWords: 'all' | 'key';
+  /** 讓 Gemini 多想一下再回答，比較慢。 */
+  thinking: boolean;
   /** 註解用的 Gemini 模型。 */
   model: string;
   /** 閱讀分頁上次停在哪個書架。 */
@@ -63,7 +67,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK, haptics: true, sounds: false };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, noteWords: 'all', thinking: false, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK, haptics: true, sounds: false };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

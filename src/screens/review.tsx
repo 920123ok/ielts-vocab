@@ -124,7 +124,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
         </span>
       </header>
       <progress aria-label="今天的進度" value={history.length} max={Math.max(1, total)} />
-      <div class="stage" onClick={(event) => !(event.target as Element).closest('button, textarea, input') && !asking && reveal()}>
+      <div class="stage" onClick={(event) => !(event.target as Element).closest('button, textarea, input, details') && !asking && reveal()}>
         <div ref={slider} class="slider">
           {card && asking ? (
             mode === 'spelling'

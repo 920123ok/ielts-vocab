@@ -75,6 +75,7 @@ export default defineConfig({
         // 文章目錄每天會變：先問網路，離線或三秒沒回應就用上次的。打開過的文章另外存在 IndexedDB
         runtimeCaching: [
           { urlPattern: ({ url }) => url.pathname.endsWith('/library/index.json'), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
+          { urlPattern: ({ url }) => url.pathname.includes('/dictionary/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'dictionary' } },
           { urlPattern: ({ url }) => url.pathname.includes('/pics/'), handler: 'CacheFirst', options: { cacheName: 'pics' } },
           { urlPattern: ({ url }) => url.pathname.includes('/pdf/') || /\.(mjs|wasm)$|\/checker/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'tools' } },
         ],

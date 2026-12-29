@@ -25,14 +25,14 @@ test('疊卡：評分後翻完的卡甩出去，下一張接上', async ({ page 
   await page.goto('./');
   await page.getByRole('button', { name: '開始複習' }).click();
   const review = page.getByRole('dialog', { name: '每日複習' });
-  const first = await review.locator('.stage .headword').textContent();
+  const first = await review.locator('.slider:not(.copy) .headword').textContent();
   await review.getByRole('button', { name: '看答案' }).click();
   await page.evaluate(() => {
     const seen = new MutationObserver(() => document.querySelector('.tossed') && Object.assign(window, { tossed: document.querySelector('.tossed .headword')!.textContent }));
     seen.observe(document.body, { childList: true, subtree: true });
   });
   await review.getByRole('button', { name: /^記得/ }).click();
-  await expect(review.locator('.stage .headword')).not.toHaveText(first!);
+  await expect(review.locator('.slider:not(.copy) .headword')).not.toHaveText(first!);
   await expect(review.locator('.tossed')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { tossed: string }).tossed)).toBe(first);
 });

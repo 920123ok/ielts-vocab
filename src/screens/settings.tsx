@@ -95,7 +95,7 @@ function Daily() {
 
 function Gemini() {
   const saved = geminiKey.use();
-  const { model } = usePrefs();
+  const { model, noteWords, thinking } = usePrefs();
   const [draft, setDraft] = useState('');
   return (
     <>
@@ -130,6 +130,21 @@ function Gemini() {
           <span class="gloss">{hint}</span>
         </label>
       ))}
+      <h3>速度和用量</h3>
+      <fieldset class="choices">
+        <legend>註解哪些字</legend>
+        {([['all', '每個字', '最完整'], ['key', '只有難字', '快，用量少']] as const).map(([id, label, note]) => (
+          <label key={id}>
+            <input type="radio" name="note-words" class="hidden" checked={noteWords === id} onChange={() => setPrefs({ noteWords: id })} />
+            {label}<small>{note}</small>
+          </label>
+        ))}
+      </fieldset>
+      <label class="switch">
+        <input type="checkbox" role="switch" checked={thinking} onChange={(event) => setPrefs({ thinking: event.currentTarget.checked })} />
+        <span>讓 Gemini 先想一下<span class="gloss">（比較慢，用量較多）</span></span>
+      </label>
+      <p class="gloss">關掉時用最少的推理；模型不支援就用低度推理。改作文一律會想。</p>
       <p class="gloss">換模型只影響之後的註解。想重做舊的，點那一段的字，按「重新註解這段」。</p>
       <p class="gloss">金鑰只存在這台裝置，不會放進備份檔。別人用得到這台裝置時，請記得移除。</p>
     </>
@@ -259,7 +274,8 @@ export function Settings() {
         內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。單字和文章旁的小圖是{' '}
         <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。文法檢查用 <a href="https://github.com/automattic/harper">Harper</a>，看題本用{' '}
         <a href="https://github.com/mozilla/pdf.js">PDF.js</a>（都是 <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>）。詞形變化取自{' '}
-        <a href="https://github.com/bonaysoft/engra">engra</a>（MIT）。英文字型是{' '}
+        <a href="https://github.com/bonaysoft/engra">engra</a>（MIT）。英英字典是{' '}
+        <a href="https://en-word.net/">Open English WordNet 2025</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，取自 Princeton WordNet，這裡只收部分字義和例句）。英文字型是{' '}
         <a href="https://github.com/productiontype/Newsreader">Newsreader</a>、<a href="https://github.com/googlefonts/literata">Literata</a>、<a href="https://github.com/cyrealtype/Lora-Cyrillic">Lora</a>、<a href="https://github.com/googlefonts/nunito">Nunito</a> 和{' '}
         <a href="https://github.com/googlefonts/atkinson-hyperlegible-next">Atkinson Hyperlegible Next</a>（都是 SIL OFL 1.1）。音效用 <a href="https://github.com/danielwh2/cuelume">Cuelume</a>（MIT），紙花用{' '}
         <a href="https://github.com/catdad/canvas-confetti">canvas-confetti</a>（ISC）。

@@ -209,6 +209,7 @@ function Report({ library, days, logs }: { library: ReadyLibrary; days: StudyDay
           {before > 0 && change !== 0 && `，比前 7 天${change > 0 ? '多' : '少'} ${formatMinutes(Math.abs(change))}`}
         </p>
       )}
+      <section class="wide">
       <h2>每天學多久</h2>
       <Heatmap activity={activity} now={now} />
       {fortnight.some((day) => minutesOf(day) > 0) && (
@@ -217,10 +218,15 @@ function Report({ library, days, logs }: { library: ReadyLibrary; days: StudyDay
           <Columns days={fortnight} />
         </>
       )}
+      </section>
+      <section>
       <h2>記得多少</h2>
       <Remembered logs={logs} library={library} now={now} />
+      </section>
+      <section>
       <h2>近 30 天的閱讀</h2>
       <Reading activity={activity} now={now} />
+      </section>
       <Forgotten library={library} />
       {rows.length > 0 && (
         <details>

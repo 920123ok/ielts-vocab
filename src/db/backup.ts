@@ -75,7 +75,7 @@ const BACKUP = shape({
     })),
   })),
   // 舊的備份檔沒有畫線、影片和作文
-  lines: optional(list(shape({ id: text, text, chapter: number, block: number, start: number, end: number, quote: text, colour: oneOf(1, 2, 3), note: text, at: date }))),
+  lines: optional(list(shape({ id: text, text, chapter: number, block: number, start: number, end: number, quote: text, colour: oneOf(1, 2, 3), shape: optional(oneOf('mark', 'under', 'wave')), note: text, at: date }))),
   videos: optional(list(shape({
     id: (value) => text(value) && videoId(value as string) === value, title: text, addedAt: date, line: number,
     lines: (value) => list(shape({ at: number, end: (end) => end === null || number(end), text }))(value) && (value as unknown[]).length > 0,

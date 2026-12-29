@@ -45,3 +45,18 @@ describe('錯誤分類', () => {
     await expect(ask()).rejects.not.toThrow(/k-123/);
   });
 });
+
+it('預設用最少的推理；模型不支援就改用低度，之後直接用低度', async () => {
+  const levels: string[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+    const level = JSON.parse(init.body as string).generationConfig.thinkingConfig.thinkingLevel;
+    levels.push(level);
+    return level === 'MINIMAL'
+      ? new Response(JSON.stringify({ error: { status: 'INVALID_ARGUMENT', message: 'Thinking level MINIMAL is not supported for this model.' } }), { status: 400 })
+      : new Response(JSON.stringify(answer('{"ok":true}')));
+  }));
+  const askThinker = () => askGemini({ access: { key: 'k', model: 'always-thinks' }, system: 's', prompt: 'p', schema: {} });
+  await askThinker();
+  await askThinker();
+  expect(levels).toEqual(['MINIMAL', 'LOW', 'LOW']);
+});

@@ -85,7 +85,7 @@ function Viewer({ cards, index }: Viewing) {
           }
           moveTo(0, true);
           if (start.moved) return;
-          if (!(event.target as Element).closest('button')) {
+          if (!(event.target as Element).closest('button, details')) {
             toggle();
           }
         }}

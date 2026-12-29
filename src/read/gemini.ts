@@ -1,3 +1,5 @@
+import { getPrefs } from '../lib/prefs';
+
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /** 使用者的金鑰和選的模型。 */
@@ -31,6 +33,8 @@ interface Request {
   system: string;
   prompt: string;
   schema: object;
+  /** 需要想清楚的工作，例如改作文，不跟著設定關掉推理。 */
+  deep?: boolean;
   signal?: AbortSignal;
 }
 
@@ -47,8 +51,13 @@ function failureOf(status: number, error: Reply['error']): GeminiFailure {
   return status >= 500 ? 'busy' : 'failed';
 }
 
+/** 有些模型不能把推理關到最低，試過一次就記住。 */
+const mustThink = new Set<string>();
+
 /** 問 Gemini，並要求照 schema 回傳 JSON。 */
-export async function askGemini<T>({ access, system, prompt, schema, signal }: Request): Promise<T> {
+export async function askGemini<T>(request: Request): Promise<T> {
+  const { access, system, prompt, schema, signal, deep = getPrefs().thinking } = request;
+  const quick = !deep && !mustThink.has(access.model);
   let response: Response;
   try {
     response = await fetch(`${ENDPOINT}/${access.model}:generateContent`, {
@@ -59,7 +68,7 @@ export async function askGemini<T>({ access, system, prompt, schema, signal }: R
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
-          thinkingConfig: { thinkingLevel: 'LOW' },
+          thinkingConfig: { thinkingLevel: quick ? 'MINIMAL' : 'LOW' },
           responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema } },
         },
       }),
@@ -69,6 +78,10 @@ export async function askGemini<T>({ access, system, prompt, schema, signal }: R
     throw new GeminiError('offline');
   }
   const reply = (await response.json().catch(() => ({}))) as Reply;
+  if (quick && response.status === 400 && /thinking/i.test(reply.error?.message ?? '')) {
+    mustThink.add(access.model);
+    return askGemini(request);
+  }
   if (!response.ok) throw new GeminiError(failureOf(response.status, reply.error), reply.error?.message);
   const candidate = reply.candidates?.[0];
   const finish = candidate?.finishReason;

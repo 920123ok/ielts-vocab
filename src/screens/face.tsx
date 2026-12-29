@@ -1,5 +1,6 @@
 import { pictureOf } from '../lib/pics';
 import type { Card } from '../types';
+import { Dictionary } from './dictionary';
 import { ChainPreview } from './chain-lazy';
 import { PatternFace } from './pattern-face';
 import { Picture } from './picture';
@@ -36,6 +37,7 @@ function WordFace({ card, open, from }: Props) {
             {card.collocations.length > 0 && <><dt>搭配詞</dt><dd lang="en">{card.collocations.join(', ')}</dd></>}
             {card.synonyms.length > 0 && <><dt>同義詞</dt><dd lang="en">{card.synonyms.join(', ')}</dd></>}
           </dl>}
+          <Dictionary word={card.word} />
           <ChainPreview card={card} />
         </div>
       </div>

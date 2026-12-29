@@ -40,6 +40,18 @@ describe('parseEpub', () => {
   it('div、引文和清單裡的文字不遺漏、不重複', () => {
     expect(parseEpub(book()).chapters[1]!.blocks.map((b) => b.text)).toEqual(['Ships', LONG, 'A quoted letter.', 'First item']);
   });
+  it('表格一列算一段，格子裡的多段文字不黏在一起', () => {
+    const table = '<table><tr><th>Region</th><th>Result</th></tr><tr><td><p>Assyria</p></td><td><p>Recovered.</p><p>Later grew.</p></td></tr><tr><td>Empty</td><td> </td></tr></table>';
+    expect(parseEpub(book({ 'OEBPS/text/one a.xhtml': page(table) })).chapters[0]!.blocks.map((b) => b.text)).toEqual([
+      'Region / Result',
+      'Assyria / Recovered. Later grew.',
+      'Empty',
+    ]);
+  });
+  it('拿表格排版的書，格子裡的標題和段落照常分開', () => {
+    const layout = '<table><tr><td>1</td><td><h2>One</h2><p>First.</p><p>Second.</p></td></tr></table><table><tr><td><p>Third.</p><p>Fourth.</p></td></tr></table>';
+    expect(parseEpub(book({ 'OEBPS/text/one a.xhtml': page(layout) })).chapters[0]!.blocks.map((b) => b.text)).toEqual(['1', 'One', 'First.', 'Second.', 'Third.', 'Fourth.']);
+  });
   it('沒有正文的頁面（例如封面圖）不算一章', () => {
     const cover = book({ 'OEBPS/text/one a.xhtml': page('<img src="cover.jpg" alt=""/>') });
     expect(parseEpub(cover).chapters.map((c) => c.title)).toEqual(['Chapter 1: Ships']);

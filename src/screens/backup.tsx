@@ -55,7 +55,7 @@ export function Backup() {
     });
 
   return (
-    <>
+    <section aria-label="備份">
       <h2>備份</h2>
       <p class="lead">{savedAt ? `上次備份：${savedAt.replaceAll('-', '/')}` : '還沒備份過。清掉瀏覽器資料，卡片和進度就會不見。'}</p>
       <div class="import">
@@ -82,6 +82,6 @@ export function Backup() {
       <p role="status">{message}</p>
       {problem && <p class="problem" role="alert">{problem}</p>}
       <p class="gloss">備份有卡片、複習進度、統計、文章和註解，沒有 Gemini 金鑰和設定。還原時會和這台的資料合併，兩台都背過的卡留比較新的進度。</p>
-    </>
+    </section>
   );
 }

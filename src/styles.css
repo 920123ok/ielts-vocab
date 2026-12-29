@@ -702,3 +702,9 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 [data-sample='marker-pink'] { background: light-dark(#ffc2d6, #8f3a5c); }
 [data-sample='marker-blue'] { background: light-dark(#b5d8ff, #294f82); }
 [data-sample='marker-orange'] { background: light-dark(#ffcf9e, #784322); }
+
+.found { margin: 1rem 0; padding: 0.25rem 0 0.25rem 1rem; border-left: 4px solid var(--marker); }
+.found ul { margin: 0 0 1rem; padding: 0; list-style: none; }
+.found li { display: grid; padding: 0.5rem 0; }
+.found .word { font-size: 1.25rem; }
+.fields summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--accent); font-weight: 600; cursor: pointer; }

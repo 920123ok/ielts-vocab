@@ -4,6 +4,7 @@ import { createStore } from '../lib/store';
 import { loadScheduler, type Mode, type Progress, type Rating, type ReviewLog, type Scheduler } from '../study/schedule';
 import type { Card } from '../types';
 import { seedSample } from '../read/seed-sample';
+import { importBackup } from './backup';
 import { allCards, openDb, saveReview, seedOnce, undoReview, type Db } from './db';
 
 export interface ReadyLibrary {
@@ -84,6 +85,15 @@ export async function addPatterns(cards: readonly Card[]): Promise<void> {
   for (const card of cards) if (!known.has(card.id)) void tx.store.put(card);
   await tx.done;
   library.set({ ...ready(), cards: await allCards(state.db) });
+}
+
+/** 把備份併進這台裝置，再重新讀出卡片和進度。 */
+export async function restoreBackup(input: string): Promise<{ cards: number; progress: number }> {
+  const { db } = ready();
+  const added = await importBackup(db, input);
+  const [cards, progress] = await Promise.all([allCards(db), db.getAll('progress')]);
+  library.set({ ...ready(), cards, progress: new Map(progress.map((item) => [item.cardId, item])) });
+  return added;
 }
 
 export const findCard = (cards: readonly Card[], word: string) => cards.find((card) => card.word.toLowerCase() === word.toLowerCase());

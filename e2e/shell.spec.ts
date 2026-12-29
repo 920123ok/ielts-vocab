@@ -38,3 +38,13 @@ test('畫面不會左右捲動', async ({ page }) => {
   await page.goto('./');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('每一頁都不會比螢幕寬', async ({ page }) => {
+  for (const tab of ['', 'read', 'cards', 'stats', 'settings']) {
+    await page.goto(`./#/${tab}`);
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    if (tab === 'read') await page.getByText('我的書', { exact: true }).click();
+    if (tab === 'settings') await page.getByRole('heading', { name: '備份' }).waitFor();
+    expect(await page.evaluate(() => [...document.querySelectorAll('body *')].filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length), tab).toBe(0);
+  }
+});

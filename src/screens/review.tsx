@@ -16,7 +16,7 @@ const RATINGS: { rating: Rating; label: string }[] = [
   { rating: 4, label: '簡單' },
 ];
 
-export function Review({ library, onClose }: { library: ReadyLibrary; onClose: () => void }) {
+export function Review({ library, only, onClose }: { library: ReadyLibrary; only?: ReadonlySet<string>; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { newLimit } = usePrefs();
   const [now, setNow] = useState(() => new Date());
@@ -34,7 +34,7 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
 
   const { db, cards, progress, scheduler } = library;
   useStudyTime(db, 'review');
-  const queue = buildQueue({ cards, progress, newLimit, now });
+  const queue = buildQueue({ cards, progress, newLimit, now, ...(only && { only }) });
   const card = queue.cards[0];
   const before = card && progress.get(card.id);
   /** 翻開答案的時間，按鈕上的間隔從這時起算。評分一存檔進度就換了，不必等下面的狀態更新才蓋回答案。 */
@@ -83,7 +83,7 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
 
   const total = history.length + queue.cards.length;
   return (
-    <dialog ref={dialog} tabindex={-1} class="viewer" aria-label="每日複習" onClose={onClose}>
+    <dialog ref={dialog} tabindex={-1} class="viewer" aria-label={only ? '複習這一組' : '每日複習'} onClose={onClose}>
       <header>
         <span role="status">{card ? `還剩 ${queue.cards.length} 張` : '完成'}</span>
         <span>
@@ -98,7 +98,7 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
             <Face key={`${card.id}-${history.length}`} card={card} open={revealedAt !== null} from={direction} />
           ) : (
             <div class="face" data-open="true">
-              <p class="headword finished"><span>{finishedTitle(queue.nextDueAt, now)}</span></p>
+              <p class="headword finished"><span>{only ? '這一組做完了' : finishedTitle(queue.nextDueAt, now)}</span></p>
               <p class="meta">剛才評了 {history.length} 次</p>
               {queue.nextDueAt && <p class="meta">下一次：{formatNext(queue.nextDueAt, now)}</p>}
             </div>
@@ -107,7 +107,7 @@ export function Review({ library, onClose }: { library: ReadyLibrary; onClose: (
       </div>
       {failed && <p class="failed" role="alert">這次評分沒有存下來。請再按一次；還是不行的話，檢查裝置的儲存空間。</p>}
       {!card ? (
-        <footer class="single"><button type="button" class="main" onClick={() => dialog.current?.close()}>回到今日</button></footer>
+        <footer class="single"><button type="button" class="main" onClick={() => dialog.current?.close()}>{only ? '回到卡片' : '回到今日'}</button></footer>
       ) : due ? (
         <footer class="rate">
           {RATINGS.map(({ rating, label }) => (

@@ -19,6 +19,8 @@ interface Input {
   progress: ReadonlyMap<string, Progress>;
   newLimit: number;
   now: Date;
+  /** 只複習這幾張；每日新字上限仍然算全部的卡。 */
+  only?: ReadonlySet<string>;
 }
 
 const related = (a: Card, b: Card) => a.synonyms.includes(b.word) || b.synonyms.includes(a.word);
@@ -34,7 +36,7 @@ function pickFresh(candidates: Card[], today: Card[], count: number): Card[] {
   return [...picked, ...skipped].slice(0, Math.max(0, count));
 }
 
-export function buildQueue({ cards, progress, newLimit, now }: Input): Queue {
+export function buildQueue({ cards, progress, newLimit, now, only }: Input): Queue {
   const start = dayStart(now);
   const end = dayEnd(now);
   const learning: [Card, Date][] = [];
@@ -46,11 +48,12 @@ export function buildQueue({ cards, progress, newLimit, now }: Input): Queue {
 
   for (const card of cards) {
     const item = progress.get(card.id);
+    if (item && item.introducedAt >= start) introducedToday.push(card);
+    if (only && !only.has(card.id)) continue;
     if (!item) {
       unseen.push(card);
       continue;
     }
-    if (item.introducedAt >= start) introducedToday.push(card);
     const { state, dueAt } = item.srs;
     if (state === 'review' && dueAt < end) reviews.push([card, dueAt]);
     else if (state !== 'review' && dueAt <= now) learning.push([card, dueAt]);

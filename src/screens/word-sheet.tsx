@@ -7,6 +7,7 @@ import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
 import type { NoteState } from '../read/use-notes';
 import type { CefrLevel } from '../library/words';
 import type { Term } from '../library/types';
+import type { Card } from '../types';
 import { ChainButton } from './chain-lazy';
 import { SpeakButton } from './speak-button';
 
@@ -16,6 +17,7 @@ export type Selection =
 
 interface Props {
   library: ReadyLibrary;
+  from: NonNullable<Card['from']>;
   selection: Selection;
   unit: Unit | undefined;
   /** 作者替這個詞寫的解釋。 */
@@ -54,7 +56,7 @@ function Hard({ hard }: { hard: HardSentence }) {
   );
 }
 
-function AddPattern({ library, hard, sentence, access }: { library: ReadyLibrary; hard: HardSentence; sentence: string; access: Access }) {
+function AddPattern({ library, from, hard, sentence, access }: { library: ReadyLibrary; from: NonNullable<Card['from']>; hard: HardSentence; sentence: string; access: Access }) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
   const existing = library.cards.find((card) => card.pattern && card.example === sentence);
@@ -63,7 +65,7 @@ function AddPattern({ library, hard, sentence, access }: { library: ReadyLibrary
     setSaving(true);
     setProblem('');
     try {
-      const { card, isNew } = await addCard(await makePattern(access, sentence, hard));
+      const { card, isNew } = await addCard({ ...(await makePattern(access, sentence, hard)), from });
       if (!isNew) setProblem(`句型卡裡已經有 ${card.word}`);
     } catch (error) {
       if (!(error instanceof GeminiError)) console.error(error);
@@ -82,6 +84,7 @@ function AddPattern({ library, hard, sentence, access }: { library: ReadyLibrary
 
 interface AddProps {
   library: ReadyLibrary;
+  from: NonNullable<Card['from']>;
   word: string;
   sentence: string;
   unit: Unit | undefined;
@@ -90,7 +93,7 @@ interface AddProps {
   access: Access | null;
 }
 
-function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
+function AddCard({ library, from, word, sentence, unit, note, access }: AddProps) {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState('');
   const [problem, setProblem] = useState('');
@@ -104,11 +107,12 @@ function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
     setProblem('');
     try {
       const translated = note?.hard.find((hard) => sentence.length === hard.end - hard.start)?.zh ?? '';
-      const { card, isNew } = await addCard(
-        access
+      const { card, isNew } = await addCard({
+        ...(access
           ? await makeCard(access, word, sentence, new Set(library.cards.flatMap((card) => pictureOf(card) ?? [])))
-          : { word, ipa: '', pos: unit?.pos ?? '', en: '', zh: unit?.zh ?? zh.trim(), example: sentence, exampleZh: translated, collocations: [], synonyms: [], topics: [], band: null },
-      );
+          : { word, ipa: '', pos: unit?.pos ?? '', en: '', zh: unit?.zh ?? zh.trim(), example: sentence, exampleZh: translated, collocations: [], synonyms: [], topics: [], band: null }),
+        from,
+      });
       setDone(`${isNew ? '已加入單字卡' : `單字卡裡已經有 ${card.word}`}：${isNew ? `${card.word} ` : ''}${card.zh}`);
     } catch (error) {
       if (!(error instanceof GeminiError)) console.error(error);
@@ -131,7 +135,7 @@ function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
   );
 }
 
-export function WordSheet({ library, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
+export function WordSheet({ library, from, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
   const key = geminiKey.use();
   const word = selection.kind === 'word' ? selection.word : '';
   const access = consent && key ? { key, model: getPrefs().model } : null;
@@ -192,8 +196,8 @@ export function WordSheet({ library, selection, unit, term, level, note, state, 
         </p>
       )}
       {note && state && state !== 'loading' && <p class="problem" role="alert">{GEMINI_MESSAGE[state]}</p>}
-      {selection.kind === 'word' && <AddCard key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={access} />}
-      {selection.kind === 'hard' && access && <AddPattern key={selection.sentence} library={library} hard={selection.hard} sentence={selection.sentence} access={access} />}
+      {selection.kind === 'word' && <AddCard from={from} key={`${word} ${selection.sentence}`} library={library} word={word} sentence={selection.sentence} unit={unit} note={note} access={access} />}
+      {selection.kind === 'hard' && access && <AddPattern from={from} key={selection.sentence} library={library} hard={selection.hard} sentence={selection.sentence} access={access} />}
       {word && <ChainButton word={word} />}
     </section>
   );

@@ -37,4 +37,6 @@ export interface Card {
   /** 幫助聯想的小圖，名稱見 src/data/pics.ts。沒有就用單字去找。 */
   pic?: string;
   pattern?: Pattern;
+  /** 從哪篇文章或哪本書加的，用來自動分類。 */
+  from?: { title: string; topic?: string };
 }

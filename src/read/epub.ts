@@ -81,6 +81,14 @@ function readBlocks(page: Document, toc: readonly TocEntry[]): { blocks: Block[]
   for (const br of body.querySelectorAll('br')) br.replaceWith(' ');
 
   const visit = (element: Element) => {
+    // 表格一列當一段；格子裡有標題或另一個表格時，表格是拿來排版的，照一般區塊讀
+    if (element.localName === 'tr' && element.children.length > 1 && !element.querySelector('h1,h2,h3,h4,h5,h6,table')) {
+      markInside(element);
+      for (const inner of element.querySelectorAll(BLOCK)) inner.append(' ');
+      const cells = [...element.children].map((cell) => clean(cell.textContent)).filter(Boolean);
+      if (cells.length > 0) blocks.push({ kind: 'text', text: cells.join(' / ') });
+      return;
+    }
     if (element.querySelector(BLOCK)) {
       mark(element);
       // 區塊裡混著零散文字和子區塊時，兩者都要保留

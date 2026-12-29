@@ -29,6 +29,10 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
   const [direction, setDirection] = useState<'next' | 'previous' | null>(null);
   const [failed, setFailed] = useState(false);
   const busy = useRef(false);
+  /** 評分還在存時按了復原，存完馬上做。 */
+  const undoNext = useRef(false);
+  /** 剛復原的卡，評分之前一直排第一。 */
+  const [returned, setReturned] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     dialog.current?.showModal();
@@ -39,6 +43,8 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
   const { db, cards, progress, scheduler } = library;
   useStudyTime(db, 'review');
   const queue = buildQueue({ cards, progress, newLimit, reviewLimit, now, ...(only && { only }) });
+  const back = returned === null ? undefined : cards.find(({ id }) => id === returned);
+  if (back) queue.cards = [back, ...queue.cards.filter(({ id }) => id !== back.id)];
   const card = queue.cards[0];
   const before = card && progress.get(card.id);
   /** 翻開答案的時間，按鈕上的間隔從這時起算。評分一存檔進度就換了，不必等下面的狀態更新才蓋回答案。 */
@@ -71,11 +77,14 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
   const save = async (work: () => Promise<Answered[]>, to: 'next' | 'previous') => {
     if (busy.current) return;
     busy.current = true;
+    let latest = history;
     try {
       const fly = to === 'next' && toss(slider.current, to); // 存檔時畫面就會換成下一張，先複製
       const next = await work();
       if (fly) fly();
+      latest = next;
       setHistory(next);
+      if (to === 'next') setReturned(null);
       stopSpeaking();
       setFailed(false);
       setRevealed(null);
@@ -86,6 +95,9 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
       setFailed(true);
     } finally {
       busy.current = false;
+      const again = undoNext.current;
+      undoNext.current = false;
+      if (again && latest !== history) undo(latest); // 沒存成功就沒有東西要復原
     }
   };
   const rate = (rating: Rating) => {
@@ -100,11 +112,17 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
       return next;
     }, 'next');
   };
-  const undo = () =>
-    save(async () => {
-      await undoAnswer(history.at(-1)!);
-      return history.slice(0, -1);
-    }, 'previous');
+  function undo(from = history) {
+    const last = from.at(-1);
+    if (busy.current) undoNext.current = true;
+    else if (last) {
+      void save(async () => {
+        await undoAnswer(last);
+        setReturned(last.log.cardId);
+        return from.slice(0, -1);
+      }, 'previous');
+    }
+  }
 
   useKeys((event) => {
     if (isGo(event)) {
@@ -117,7 +135,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
     } else if (asking && choices[Number(event.key) - 1]) {
       reveal(choices[Number(event.key) - 1]);
     } else if (event.key.toLowerCase() === 'z') {
-      if (history.length > 0) void undo();
+      undo();
     } else if (card && !(asking && mode === 'spelling')) cardKey(event, card, revealedAt !== null);
   });
 
@@ -127,7 +145,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
       <header>
         <span role="status">{card ? `還剩 ${queue.cards.length} 張` : '完成'}</span>
         <span>
-          <button type="button" class="quiet" disabled={history.length === 0} onClick={undo}>復原<kbd aria-hidden="true">Z</kbd></button>
+          <button type="button" class="quiet" disabled={history.length === 0} onClick={() => undo()}>復原<kbd aria-hidden="true">Z</kbd></button>
           <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
         </span>
       </header>

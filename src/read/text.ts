@@ -1,4 +1,4 @@
-import type { Block } from './epub';
+import type { Block } from './epub.ts';
 
 export interface Span {
   text: string;

@@ -13,7 +13,7 @@ export const MODES = [{ id: 'system', label: '自動' }, { id: 'light', label: '
 export const AUTOS = [{ id: 'phone' }, { id: 'clock' }] as const;
 export const LAYOUTS = [{ id: 'centre', label: '置中' }, { id: 'press', label: '報章：靠左，圖在右上' }, { id: 'deck', label: '疊卡：一疊卡片' }] as const;
 export const MARKERS = [
-  { id: 'auto', label: '跟配色' }, { id: 'yellow', label: '黃' }, { id: 'green', label: '綠' },
+  { id: 'auto', label: '跟配色' }, { id: 'water', label: '水筆' }, { id: 'yellow', label: '黃' }, { id: 'green', label: '綠' },
   { id: 'pink', label: '粉紅' }, { id: 'blue', label: '藍' }, { id: 'orange', label: '橘' },
 ] as const;
 export const STROKES = [{ id: 'thin', label: '細線' }, { id: 'half', label: '半高' }, { id: 'full', label: '整行' }] as const;

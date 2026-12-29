@@ -11,6 +11,7 @@ import type { Progress, Rating } from '../study/schedule';
 import { useStudyTime } from '../study/use-study-time';
 import { checkSpelling, choicesFor, modeFor } from '../study/mode';
 import { Face } from './face';
+import { NextUp } from './next-up';
 import { Listening, Spelling, SPELLING_FORM } from './question';
 
 const RATINGS: { rating: Rating; label: string }[] = [
@@ -165,6 +166,7 @@ export function Review({ library, only, onClose }: { library: ReadyLibrary; only
               <p class="headword finished"><span>{only ? '這一組做完了' : finishedTitle(queue.nextDueAt, now)}</span></p>
               <p class="meta">剛才評了 {history.length} 次</p>
               {queue.nextDueAt && <p class="meta">下一次：{formatNext(queue.nextDueAt, now)}</p>}
+              <NextUp library={library} />
             </div>
           )}
         </div>

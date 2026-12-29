@@ -60,6 +60,10 @@ it.each(THEMES.flatMap(({ id }) => ([0, 1] as const).map((side) => [id, side ? '
   check(look['on-accent']!, look.accent!, 'on-accent');
   check(look['on-button']!, look.button!, 'on-button');
   for (const name of ['sheet-accent', 'sheet-muted']) check(look[name]!, look.sheet!, name);
-  for (const marker of MARKERS) check(look.ink!, marker.id === 'auto' ? look.marker! : colours(`[data-marker='${marker.id}']`, side).marker!, `螢光筆 ${marker.id}`);
+  const mix = (one: string, two: string, share: number) => `#${[1, 3, 5].map((at) => Math.round(parseInt(one.slice(at, at + 2), 16) * share + parseInt(two.slice(at, at + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+  const water = mix(look.accent!, look.paper!, 0.17);
+  check(look.ink!, water, '水筆');
+  if (contrast(water, look.paper!) < 1.12) low.push('水筆跟底色分不出來');
+  for (const marker of MARKERS.filter(({ id }) => id !== 'water')) check(look.ink!, marker.id === 'auto' ? look.marker! : colours(`[data-marker='${marker.id}']`, side).marker!, `螢光筆 ${marker.id}`);
   expect(low).toEqual([]);
 });

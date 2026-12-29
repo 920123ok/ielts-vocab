@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { TABS, tabFromHash, type TabId } from './lib/tabs';
+import { CardViewer } from './screens/card-viewer';
 import { Cards } from './screens/cards';
 import { Coming } from './screens/coming';
+import { QuickSearch } from './screens/quick-search';
 import { Settings } from './screens/settings';
 import { Today } from './screens/today';
 
@@ -49,7 +51,9 @@ export function App() {
 
   return (
     <div class="shell">
-      <main><Screen tab={tab} /></main>
+      <main key={tab}><Screen tab={tab} /></main>
+      <QuickSearch />
+      <CardViewer />
       {needRefresh && (
         <div class="toast" role="status">
           <span>有新版本</span>
@@ -60,7 +64,7 @@ export function App() {
       <nav aria-label="主選單">
         {TABS.map(({ id, label }) => (
           <a key={id} href={`#/${id}`} aria-current={tab === id ? 'page' : undefined}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[id]} /></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[id]} /></svg>
             {label}
           </a>
         ))}

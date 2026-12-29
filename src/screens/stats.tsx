@@ -58,15 +58,15 @@ function Columns({ days }: { days: Activity[] }) {
   const shown = days.find((day) => day.day === picked) ?? days.at(-1)!;
   return (
     <>
-      <p class="legend"><span class="reading">閱讀</span><span class="review">複習</span><span class="practice">練習</span></p>
+      <p class="time-key"><span class="is-reading">閱讀</span><span class="is-review">複習</span><span class="is-practice">練習</span></p>
       <div class="columns" role="img" aria-label="最近 14 天每天閱讀、複習和練習的時間" onPointerOver={pick} onClick={pick}>
         <span class="tick" style={{ bottom: '100%' }}>{max} 分鐘</span>
         <span class="tick" style={{ bottom: '50%' }}>{max / 2}</span>
         {days.map((day) => (
           <div key={day.day} data-day={day.day} class={day === shown ? 'picked' : undefined}>
-            <i class="practice" style={{ height: `${((day.practice ?? 0) / 60 / max) * 100}%` }} />
-            <i class="review" style={{ height: `${(day.review / 60 / max) * 100}%` }} />
-            <i class="reading" style={{ height: `${(day.reading / 60 / max) * 100}%` }} />
+            <i class="is-practice" style={{ height: `${((day.practice ?? 0) / 60 / max) * 100}%` }} />
+            <i class="is-review" style={{ height: `${(day.review / 60 / max) * 100}%` }} />
+            <i class="is-reading" style={{ height: `${(day.reading / 60 / max) * 100}%` }} />
           </div>
         ))}
       </div>

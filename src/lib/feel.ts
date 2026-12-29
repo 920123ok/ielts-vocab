@@ -1,20 +1,22 @@
-import { getPrefs } from './prefs';
+import { getPrefs, type Buzz } from './prefs';
 
 /** 按下去、答對、答錯、翻面、做完：震動和音效。 */
-const FEEL = {
-  tap: { buzz: [12], sound: 'tap' },
-  flip: { buzz: [8, 60, 14], sound: 'navigate' },
-  right: { buzz: [18, 50, 30], sound: 'ready' },
-  wrong: { buzz: [40, 50, 40], sound: 'error' },
-  done: { buzz: [20, 60, 20, 60, 50], sound: 'success' },
-} as const;
-export type Feel = keyof typeof FEEL;
+const SOUND = { tap: 'tap', flip: 'navigate', right: 'ready', wrong: 'error', done: 'success' } as const;
+export type Feel = keyof typeof SOUND;
+
+/** 震、停、震……的毫秒數。網頁調不了馬達的力道，靠長短和節奏做出不同手感。節奏參考 web-haptics（MIT）。 */
+const BUZZ: Record<Buzz, Record<Feel, number[]>> = {
+  crisp: { tap: [12], flip: [8, 60, 14], right: [18, 50, 30], wrong: [40, 50, 40], done: [20, 60, 20, 60, 50] },
+  soft: { tap: [6], flip: [6, 80, 6], right: [8, 60, 14], wrong: [16, 70, 16], done: [8, 70, 10, 70, 18] },
+  heavy: { tap: [30], flip: [25, 60, 35], right: [35, 60, 60], wrong: [80, 80, 50], done: [40, 60, 40, 60, 110] },
+  bouncy: { tap: [8, 30, 8], flip: [10, 30, 14, 30, 8], right: [12, 40, 18, 35, 30], wrong: [40, 40, 40, 40, 40], done: [30, 60, 20, 45, 14, 30, 10, 20, 8, 80, 40] },
+};
 
 export function feel(kind: Feel): void {
-  const { haptics, sounds } = getPrefs();
+  const { haptics, buzz, sounds, tone, volume } = getPrefs();
   // 只有安卓的瀏覽器能震動
-  if (haptics) navigator.vibrate?.([...FEEL[kind].buzz]);
-  if (sounds) void import('cuelume').then(({ play }) => play(FEEL[kind].sound, { volume: 0.5 }), () => {});
+  if (haptics) navigator.vibrate?.([...BUZZ[buzz][kind]]);
+  if (sounds) void import('cuelume').then(({ play }) => play(SOUND[kind], { volume: volume / 100, theme: tone }), () => {});
 }
 
 /** 每顆按鈕都有輕輕一下；答題的按鈕緊接著給自己的回饋，會蓋過這一下。 */

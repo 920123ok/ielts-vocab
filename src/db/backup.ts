@@ -56,7 +56,8 @@ const BACKUP = shape({
     id: text, word: text, ipa: text, pos: text, en: text, zh: text, example: text, exampleZh: text,
     collocations: list(text), synonyms: list(text), topics: list(text), band: oneOf(5, 6, 7, 8, null), pic: optional(text),
     from: optional(shape({ title: text, topic: optional(text) })),
-    pattern: optional(shape({ use: text, blanks: list(text), parts: list(part), prompt: text, answer: text, mine: optional(text) })),
+    pattern: optional(shape({ use: text, blanks: list(text), parts: list(part), prompt: text, answer: text, mine: optional(text), more: optional(list(shape({ en: text, zh: text }))) })),
+    root: (value) => value === null || optional(shape({ form: text, zh: text, parts: list(shape({ text, zh: text })), hint: text, links: list(shape({ word: text, zh: text })) }))(value),
   })),
   progress: list(shape({
     cardId: text, introducedAt: date,

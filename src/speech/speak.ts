@@ -101,11 +101,10 @@ export function prepare(texts: readonly string[]): void {
 }
 
 /** voice 只在試聽時指定，平常用設定裡選的聲音。 */
-export async function speak(text: string, voice = getPrefs().voice): Promise<void> {
+export async function speak(text: string, voice = getPrefs().voice, { slow } = getPrefs()): Promise<void> {
   stopSpeaking();
   const mine = turn;
   setCurrent(text);
-  const { slow } = getPrefs();
   const { accent, who } = whoSpeaks(text, voice);
   if (who) {
     const key = geminiKey.get();

@@ -1,3 +1,4 @@
+import { youglish } from '../lib/outside';
 import { pictureOf } from '../lib/pics';
 import type { Card } from '../types';
 import { Dictionary } from './dictionary';
@@ -37,6 +38,7 @@ function WordFace({ card, open, from }: Props) {
             {card.collocations.length > 0 && <><dt>搭配詞</dt><dd lang="en">{card.collocations.join(', ')}</dd></>}
             {card.synonyms.length > 0 && <><dt>同義詞</dt><dd lang="en">{card.synonyms.join(', ')}</dd></>}
           </dl>}
+          <p><a class="quiet-link" href={youglish(card.word)} target="_blank" rel="noreferrer">聽真人在影片裡說</a></p>
           <Dictionary word={card.word} />
           <ChainPreview card={card} />
         </div>

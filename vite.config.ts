@@ -4,6 +4,7 @@ import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { WORD_PICS } from './src/data/word-pics.ts';
+import { buildWordIndex } from './src/library/word-index.ts';
 
 // GitHub Pages 的專案網址是 https://<帳號>.github.io/<repo 名稱>/
 const base = '/ielts-vocab/';
@@ -41,12 +42,25 @@ const pdfFiles: Plugin = {
   },
 };
 
+/** 哪個字出現在哪幾篇文章，跟著文章庫每天重做。 */
+const wordIndex: Plugin = {
+  name: 'word-index',
+  apply: 'build',
+  generateBundle() {
+    const folder = new URL('public/library/', import.meta.url);
+    const read = (name: string) => JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+    const articles = (read('index.json').articles as { id: string }[]).map(({ id }) => read(`${id}.json`));
+    this.emitFile({ type: 'asset', fileName: 'library/words.json', source: JSON.stringify(buildWordIndex(articles)) });
+  },
+};
+
 export default defineConfig({
   base,
   plugins: [
     preact(),
     csp,
     pdfFiles,
+    wordIndex,
     VitePWA({
       // 有新版時先詢問，避免複習到一半被重新整理
       registerType: 'prompt',
@@ -74,7 +88,7 @@ export default defineConfig({
         globIgnores: ['pdf/**', 'assets/checker*'],
         // 文章目錄每天會變：先問網路，離線或三秒沒回應就用上次的。打開過的文章另外存在 IndexedDB
         runtimeCaching: [
-          { urlPattern: ({ url }) => url.pathname.endsWith('/library/index.json'), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
+          { urlPattern: ({ url }) => /\/library\/(index|words)\.json$/.test(url.pathname), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
           { urlPattern: ({ url }) => url.pathname.includes('/dictionary/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'dictionary' } },
           { urlPattern: ({ url }) => url.pathname.includes('/pics/'), handler: 'CacheFirst', options: { cacheName: 'pics' } },
           { urlPattern: ({ url }) => url.pathname.includes('/pdf/') || /\.(mjs|wasm)$|\/checker/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'tools' } },

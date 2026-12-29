@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { feel } from '../lib/feel';
-import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, MODES, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
+import { applyLook, AUTOS, FONTS, INKS, LAYOUTS, MARKERS, MODES, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
 import { Backup } from './backup';
 import { ImportWords } from './import-words';
+import { Sky } from './sky';
 import { CalendarButton } from './calendar-button';
 import { PRACTICE } from '../study/mode';
 import { SHORTCUTS } from '../lib/keys';
@@ -196,7 +197,9 @@ function Appearance() {
       <h2>外觀</h2>
       <p class="specimen" lang="en">Trees <span class="marked">mitigate</span> the heat.</p>
       <Choice name="theme" legend="配色" options={THEMES} />
-      {look.theme !== 'night' && <Choice name="mode" legend="明暗" options={MODES} />}
+      <Choice name="mode" legend="明暗" options={MODES} />
+      {look.mode === 'system' && <Choice name="auto" legend="自動切換" options={AUTOS} />}
+      {look.mode === 'system' && look.auto === 'clock' && <Sky />}
       <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
       <Choice name="font" legend="英文字型" options={FONTS} />
       <Choice name="weight" legend="英文字粗細" options={WEIGHTS} />
@@ -207,8 +210,23 @@ function Appearance() {
   );
 }
 
+const BUZZES = [['crisp', '清脆'], ['soft', '輕柔'], ['heavy', '厚實'], ['bouncy', '彈跳']] as const;
+const TONES = [['default', '木頭玻璃'], ['mech', '機械'], ['bubble', '泡泡'], ['press', '觸控板']] as const;
+
+/** 選了就馬上試一次；data-feel 讓整頁共用的點擊回饋不要疊上來。 */
+function Pick<T extends string>({ legend, name, options, value, onPick }: { legend: string; name: string; options: readonly (readonly [T, string])[]; value: T; onPick: (id: T) => void }) {
+  return (
+    <fieldset class="choices" data-feel="own">
+      <legend>{legend}</legend>
+      {options.map(([id, label]) => (
+        <label key={id}><input type="radio" name={name} class="hidden" checked={value === id} onClick={() => { onPick(id); feel('right'); }} />{label}</label>
+      ))}
+    </fieldset>
+  );
+}
+
 function Touch() {
-  const { haptics, sounds } = usePrefs();
+  const { haptics, sounds, buzz, tone, volume } = usePrefs();
   return (
     <>
       <h2>手感</h2>
@@ -218,10 +236,19 @@ function Touch() {
         <input type="checkbox" role="switch" checked={haptics} onChange={(event) => { setPrefs({ haptics: event.currentTarget.checked }); feel('right'); }} />
         <span>震動<span class="gloss">（安卓手機才有）</span></span>
       </label>
+      {haptics && <Pick legend="震動手感" name="buzz" options={BUZZES} value={buzz} onPick={(id) => setPrefs({ buzz: id })} />}
       <label class="switch">
         <input type="checkbox" role="switch" checked={sounds} onChange={(event) => { setPrefs({ sounds: event.currentTarget.checked }); feel('right'); }} />
         音效
       </label>
+      {sounds && (
+        <>
+          <Pick legend="音色" name="tone" options={TONES} value={tone} onPick={(id) => setPrefs({ tone: id })} />
+          <label class="volume">音量
+            <input type="range" min="10" max="100" step="10" value={volume} onChange={(event) => { setPrefs({ volume: Number(event.currentTarget.value) }); feel('right'); }} />
+          </label>
+        </>
+      )}
     </>
   );
 }

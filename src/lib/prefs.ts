@@ -6,10 +6,21 @@ import type { Level } from '../read/annotate';
 import type { Practice } from '../study/mode';
 import { createStore } from './store';
 
+export type Buzz = 'crisp' | 'soft' | 'heavy' | 'bouncy';
+export type Tone = 'default' | 'mech' | 'bubble' | 'press';
+
 export interface Prefs {
   /** bf_emma、bm_george，或 system:<voiceURI>。 */
   voice: string;
   slow: boolean;
+  /** 震動的節奏。 */
+  buzz: Buzz;
+  /** 音效的材質，cuelume 的主題名稱。 */
+  tone: Tone;
+  /** 音效音量，0 到 100。 */
+  volume: number;
+  /** 複習自己挑的一組時打亂順序。 */
+  shuffle: boolean;
   /** Gemini 語音用音質較好的模型，比較慢。 */
   bestVoice: boolean;
   /** 複習時先把下一張的發音準備好。 */
@@ -71,7 +82,7 @@ export function setGeminiKey(key: string): void {
 }
 
 const KEY = 'prefs';
-const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, bestVoice: false, readyVoice: true, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, noteWords: 'all', thinking: false, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK, haptics: true, sounds: false };
+const DEFAULTS: Prefs = { voice: 'bf_emma', slow: false, shuffle: true, buzz: 'crisp', tone: 'default', volume: 50, bestVoice: false, readyVoice: true, newLimit: 20, reviewLimit: 100, practice: 'auto', exam: '', examPlace: 'taipei', autoNotes: true, noteWords: 'all', thinking: false, model: DEFAULT_MODEL, shelf: 'library', liveCheck: true, browse: { tier: 1, topic: '', zhOnly: false, order: 'new' }, colourWords: true, colourFrom: 'B2', textSize: 1, textGap: 'normal', textFace: 'serif', showZh: false, look: DEFAULT_LOOK, haptics: true, sounds: false };
 
 /** 用 localStorage 同步存檔，改完設定馬上關掉 app 也不會遺失。 */
 function read(): Prefs {

@@ -1,7 +1,8 @@
 import type { ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { addCard, findCard, type ReadyLibrary } from '../db/library';
 import { pictureOf } from '../lib/pics';
+import { showCard } from '../lib/viewer';
 import { geminiKey, getPrefs } from '../lib/prefs';
 import { makeCard, makePattern, type Annotation, type HardSentence, type Level, type Unit } from '../read/annotate';
 import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
@@ -61,16 +62,30 @@ function Hard({ hard }: { hard: HardSentence }) {
   );
 }
 
+const See = ({ card }: { card: Card }) => <button type="button" class="add" onClick={() => showCard(card)}>看這張卡</button>;
+
+/** 還停在這個字上才跳出卡片；已經去看別的就不打斷。 */
+function useStillHere() {
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
+  return here;
+}
+
 function AddPattern({ library, from, hard, sentence, access }: { library: ReadyLibrary; from: NonNullable<Card['from']>; hard: HardSentence; sentence: string; access: Access }) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
   const existing = library.cards.find((card) => card.pattern && card.example === sentence);
-  if (existing) return <p class="gloss" role="status">已做成句型卡：<span lang="en">{existing.word}</span></p>;
+  const here = useStillHere();
+  if (existing) return <><p class="gloss" role="status">已做成句型卡：<span lang="en">{existing.word}</span></p><See card={existing} /></>;
   const add = async () => {
     setSaving(true);
     setProblem('');
     try {
       const { card, isNew } = await addCard({ ...(await makePattern(access, sentence, hard)), from });
+      if (here.current) showCard(card);
       if (!isNew) setProblem(`句型卡裡已經有 ${card.word}`);
     } catch (error) {
       if (!(error instanceof GeminiError)) console.error(error);
@@ -100,12 +115,20 @@ interface AddProps {
 
 function AddCard({ library, from, word, sentence, unit, note, access }: AddProps) {
   const [saving, setSaving] = useState(false);
-  const [done, setDone] = useState('');
+  const [done, setDone] = useState<{ card: Card; isNew: boolean } | null>(null);
+  const here = useStillHere();
   const [problem, setProblem] = useState('');
   const [zh, setZh] = useState('');
   const existing = findCard(library.cards, word);
-  if (done) return <p class="gloss" role="status">{done}</p>;
-  if (existing) return <p class="gloss">單字卡裡已經有 {existing.word}：{existing.zh}</p>;
+  if (done || existing) {
+    const card = done?.card ?? existing!;
+    return (
+      <>
+        <p class="gloss" role="status">{done?.isNew ? `已加入單字卡：${card.word} ${card.zh}` : `單字卡裡已經有 ${card.word}：${card.zh}`}</p>
+        <See card={card} />
+      </>
+    );
+  }
 
   const add = async () => {
     setSaving(true);
@@ -118,7 +141,8 @@ function AddCard({ library, from, word, sentence, unit, note, access }: AddProps
           : { word, ipa: '', pos: unit?.pos ?? '', en: '', zh: unit?.zh ?? zh.trim(), example: sentence, exampleZh: translated, collocations: [], synonyms: [], topics: [], band: null }),
         from,
       });
-      setDone(`${isNew ? '已加入單字卡' : `單字卡裡已經有 ${card.word}`}：${isNew ? `${card.word} ` : ''}${card.zh}`);
+      setDone({ card, isNew });
+      if (here.current) showCard(card);
     } catch (error) {
       if (!(error instanceof GeminiError)) console.error(error);
       setProblem(error instanceof GeminiError ? GEMINI_MESSAGE[error.reason] : '單字卡沒有存下來，請再試一次。');

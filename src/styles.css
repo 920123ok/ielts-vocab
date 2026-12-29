@@ -748,7 +748,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   --button: #ffd84d;
   --on-button: #12382a;
 }
-[data-theme='game'] button:not(.quiet, .row, .speak, .viewer footer button, .links button) { border-radius: 1rem; }
+[data-theme='game'] button:not(.quiet, .row, .speak, .viewer footer button, .links button, .next-up button) { border-radius: 1rem; }
 [data-theme='game'] .viewer .stage { background: light-dark(#23a06b, #0c2219); }
 [data-theme='game'] .viewer .slider { min-height: calc(100% - 1.5rem); margin: 0.75rem; border-radius: 1.5rem; background: var(--paper); }
 [data-theme='night'] {
@@ -939,11 +939,11 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 .hours [data-lit='true'] { color: var(--ink); font-weight: 700; }
 .sky p { margin: 0.75rem 0 0; }
 
-/* 做完單字卡以後接著練：三行字，不做成大按鈕 */
-.next-up { position: static; display: grid; grid-template-columns: 1fr; width: min(100%, 22rem); margin: 2.25rem auto 0; padding: 0; border: 0; background: none; text-align: left; }
-.next-up .row { display: flex; align-items: center; gap: 1rem; min-height: 4rem; border-top: 1px solid var(--rule); }
-.next-up b { color: var(--accent); font-size: 1.375rem; }
-.next-up .row > span { flex: 1; min-width: 0; }
-.next-up .row > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.next-up small { display: block; margin-top: 0.125rem; color: var(--muted); font-size: 0.875rem; }
-.next-up small span { display: inline; }
+/* 做完單字卡以後接著練：三個圓，一個一色 */
+.next-up { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; padding: 0 1.25rem 2.25rem; }
+.next-up p { flex-basis: 100%; margin: 0 0 1rem; color: var(--muted); font-size: 0.875rem; letter-spacing: 0.25em; text-indent: 0.25em; text-align: center; }
+.next-up button[data-way] { display: grid; place-items: center; width: 4.75rem; height: 4.75rem; min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: var(--tint); color: var(--deep); box-shadow: 0 0 0 0.25rem var(--paper), 0 0 0 0.375rem var(--tint); }
+.next-up svg { width: 2.75rem; fill: currentColor; }
+[data-way='read'] { --tint: light-dark(#cfe3ff, #294f82); --deep: light-dark(#1d4f91, #dcebff); }
+[data-way='listen'] { --tint: light-dark(#c4efd7, #245f45); --deep: light-dark(#17603d, #d6f7e5); }
+[data-way='write'] { --tint: light-dark(#ffd9c2, #784322); --deep: light-dark(#94421a, #ffe6d6); }

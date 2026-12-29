@@ -57,10 +57,10 @@ export function Today() {
           <>
             <h1><span class="marked">{finishedTitle(nextDueAt, now)}</span></h1>
             <p class="lead">{nextDueAt ? `下一次：${formatNext(nextDueAt, now)}` : '目前沒有排定的複習。可以到「設定」調高每日新字。'}</p>
-            {!reviewing && <NextUp library={library} />}
           </>
         )}
       </div>
+      {cards.length === 0 && !reviewing && <NextUp library={library} />}
       {plan && (
         <div class="exam">
           <p>{plan.days === 0 ? '今天考試，加油！' : <>距離考試 <strong>{plan.days}</strong> 天</>}</p>

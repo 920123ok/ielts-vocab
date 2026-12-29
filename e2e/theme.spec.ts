@@ -44,8 +44,11 @@ test('統計圖例排成一行，不蓋到刻度', async ({ page }) => {
     await new Promise((resolve) => (tx.oncomplete = resolve));
   });
   await page.reload();
-  const boxes = await Promise.all(['閱讀', '複習', '練習'].map((name) => page.locator('.time-key').getByText(name).boundingBox()));
-  expect(new Set(boxes.map((box) => Math.round(box!.y))).size).toBe(1);
+  await expect(page.locator('.time-key span')).toHaveText(['閱讀', '複習', '練習']);
+  // 進頁面時整塊會滑進來，等動畫停了，在同一瞬間一起量
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
+  const boxes = await page.locator('.time-key span').evaluateAll((spans) => spans.map((span) => span.getBoundingClientRect().toJSON() as DOMRect));
+  expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
   expect(boxes[0]!.height).toBeLessThan(30);
   // 沒有紀錄的日子不能冒出色塊
   expect((await page.locator('.columns .is-practice').first().boundingBox())!.height).toBe(0);

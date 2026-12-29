@@ -915,7 +915,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 .scene { transition: --hour 1100ms cubic-bezier(0.3, 0.1, 0.2, 1), --spot 1100ms cubic-bezier(0.3, 0.1, 0.2, 1); }
 [data-held='true'] .scene { transition-duration: 300ms; }
 /* --glow：離日出或日落多近，1 是正在地平線 */
-.day { --hour: var(--sun); --spot: var(--sun); --glow: max(0, 1 - max(var(--hour) - 17.7, 17.7 - var(--hour)) / 2.2, 0.8 - max(var(--hour) - 6.3, 6.3 - var(--hour)) / 2.2); }
+.day { --hour: var(--time); --spot: var(--sun); --glow: max(0, 1 - max(var(--hour) - 17.7, 17.7 - var(--hour)) / 2.2, 0.8 - max(var(--hour) - 6.3, 6.3 - var(--hour)) / 2.2); }
 .night { --hour: var(--time); --spot: var(--moon); }
 .sun, .moon { position: absolute; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * (var(--spot) - 4) / 24); width: var(--orb); height: var(--orb); translate: -50% -50%; border-radius: 50%; }
 .sun { top: calc(64% - 47% * sin((var(--hour) - 6) * 15deg)); --core: color-mix(in oklab, #ff5a36 calc(var(--glow) * 100%), #ffc861); background: linear-gradient(170deg, color-mix(in oklab, #ffb25c calc(var(--glow) * 100%), #fff3c9), var(--core) 70%); box-shadow: 0 0 1.25rem 0.25rem color-mix(in srgb, var(--core) 55%, transparent), 0 0 4rem 1.5rem color-mix(in srgb, var(--core) 35%, transparent); }

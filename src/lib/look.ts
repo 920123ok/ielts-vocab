@@ -97,7 +97,7 @@ const INSET = 90;
 
 /**
  * 天空現在的樣子，都是小時。高度由樣式照鐘點算：太陽 6 點從山後升起、18 點落到山後，月亮剛好相反。
- * sun 是太陽的鐘點，也決定橫向；time 決定月亮多高；moon 是月亮橫向停在哪個刻度，夜裡由左往右走。
+ * time 決定兩個各在多高，所以一個升起另一個一定落下；sun 和 moon 是橫向停在哪個刻度，不會被把手切到。
  */
 export function skyHours({ on, off }: Pick<Look, 'on' | 'off'>, now: number, held = now): { sun: number; time: number; moon: number } {
   const time = held / 60;

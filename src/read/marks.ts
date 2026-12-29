@@ -6,10 +6,10 @@ const WORD = /[\p{L}\p{N}]+(?:['’ʼ‑-][\p{L}\p{N}]+)*/gu;
 const HARD: ReadonlySet<string | null> = new Set<Level>(['B2', 'C1', 'C2']);
 
 /** 標出 B2 以上的字。等級表另外載入，所以查法由外面傳進來。 */
-export function levelMarks(text: string, levelOf: (word: string) => CefrLevel | null): (Mark & { level: Level })[] {
+export function levelMarks(text: string, levelOf: (word: string) => CefrLevel | null, from: Level = 'B2'): (Mark & { level: Level })[] {
   return [...text.matchAll(WORD)].flatMap((match) => {
     const level = levelOf(match[0]);
-    return HARD.has(level) ? [{ start: match.index, end: match.index + match[0].length, level: level as Level }] : [];
+    return HARD.has(level) && level! >= from ? [{ start: match.index, end: match.index + match[0].length, level: level as Level }] : [];
   });
 }
 

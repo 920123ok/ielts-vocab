@@ -191,13 +191,13 @@ function Choice<K extends keyof Look>({ name, legend, options }: { name: K; lege
 }
 
 const LIGHTS: { label: string; set: Pick<Look, 'mode'> & Partial<Pick<Look, 'auto'>> }[] = [
-  { label: '照時間', set: { mode: 'system', auto: 'clock' } },
-  { label: '跟手機', set: { mode: 'system', auto: 'phone' } },
-  { label: '一直亮', set: { mode: 'light' } },
-  { label: '一直暗', set: { mode: 'dark' } },
+  { label: '自訂', set: { mode: 'system', auto: 'clock' } },
+  { label: '跟隨系統', set: { mode: 'system', auto: 'phone' } },
+  { label: '常亮', set: { mode: 'light' } },
+  { label: '常暗', set: { mode: 'dark' } },
 ];
 
-/** 天空永遠看得到；拉了把手就等於選「照時間」。 */
+/** 天空永遠看得到；拉了把手就等於選「自訂」。 */
 function Light() {
   const { look } = usePrefs();
   return (
@@ -225,10 +225,14 @@ function Light() {
 }
 
 function Appearance() {
+  const { look } = usePrefs();
   return (
     <section class="appearance">
       <h2>外觀</h2>
-      <p class="specimen" lang="en">Trees <span class="marked">mitigate</span> the heat.</p>
+      <p class="specimen" lang="en">
+        {/* 換了選項就重畫這行，讓它彈一下 */}
+        <span key={[look.theme, look.layout, look.font, look.weight, look.marker, look.stroke, look.ink].join()} class="bounce">Trees <span class="marked">mitigate</span> the heat.</span>
+      </p>
       <Choice name="theme" legend="配色" options={THEMES} />
       <Choice name="layout" legend="卡片排版" options={LAYOUTS} />
       <Choice name="font" legend="英文字型" options={FONTS} />

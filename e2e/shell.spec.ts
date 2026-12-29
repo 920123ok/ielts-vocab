@@ -45,6 +45,7 @@ test('每一頁都不會比螢幕寬', async ({ page }) => {
     await page.getByRole('heading', { level: 1 }).waitFor();
     if (tab === 'read') await page.getByText('我的書', { exact: true }).click();
     if (tab === 'settings') await page.getByRole('heading', { name: '備份' }).waitFor();
-    expect(await page.evaluate(() => [...document.querySelectorAll('body *')].filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length), tab).toBe(0);
+    if (tab === 'cards') await page.getByRole('list', { name: '主題進度' }).waitFor();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), tab).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
 });

@@ -2,7 +2,18 @@
 
 用間隔重複（FSRS）背雅思單字的網頁 app。可以裝到手機主畫面，離線也能用。資料存在你的裝置上，沒有後端，也不用登入。
 
-目前可以用：50 張示範卡、單字卡瀏覽（點一下看解釋、左右滑換張）、快速搜尋（按 `/`，拼錯一兩個字母也找得到）、兩種內建英式發音、離線使用，以及每日複習（FSRS 排程、可調整每日新字上限、可復原評分），還有精讀：匯入 EPUB 或貼上文章，點字看它在句子裡的意思，看難句解析（標 B2、C1、C2 三級），把生字加入單字卡。「統計」頁有每天學習時間的熱力圖、記得率、長期記憶的張數、閱讀字數和查字次數。
+目前可以用：50 張示範卡、單字卡瀏覽（點一下看解釋、左右滑換張）、快速搜尋（按 `/`，拼錯一兩個字母也找得到）、兩種內建英式發音、離線使用，以及每日複習（FSRS 排程、可調整每日新字上限、可復原評分），還有精讀：從文章庫挑分級文章，或匯入 EPUB、貼上文章，點字看它在句子裡的意思，看難句解析（標 B2、C1、C2 三級），把生字加入單字卡。「統計」頁有每天學習時間的熱力圖、記得率、長期記憶的張數、閱讀字數和查字次數。
+
+## 文章庫
+
+七個來源的真人英文文章，分入門、進階、挑戰三級，每天自動更新。B2、C1、C2 的字用不同顏色標出來，部分文章有中文對照。來源、授權和挑選規則寫在 [docs/plan.md](docs/plan.md#文章庫)。
+
+```bash
+node scripts/library/build.ts            # 照每天的配額抓新文章
+node scripts/library/build.ts fym=10     # 只抓一個來源，指定篇數
+```
+
+GitHub 會停掉 60 天沒有活動的 repo 的排程。停了就到 **Actions → 更新文章庫** 按 **Enable workflow**。
 
 ## 精讀的註解
 
@@ -12,7 +23,7 @@
 2. 在 app 的「設定 → Gemini 註解」貼上。
 3. 同一頁可以選模型，預設 Gemini 4 Helium。Neon 和 Carbon 只接受有開通付費的金鑰。
 
-金鑰、書和註解只存在你的裝置。每本書第一次註解前，app 會先說明內容會傳給 Google，你按同意後才會送出。免費版金鑰送出的內容，Google 會用來改進產品。防拷的電子書不能匯入。
+金鑰、書和註解只存在你的裝置。每本書第一次註解前，app 會先說明內容會傳給 Google，你按同意後才會送出。文章庫的文章本來就公開，不會再問。免費版金鑰送出的內容，Google 會用來改進產品。防拷的電子書不能匯入。
 
 ## 開發
 
@@ -58,4 +69,6 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 - 發音：[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache 2.0
 - 主題動圖：改自 [Google Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/)，CC BY 4.0，已縮小尺寸並減少影格
 - 英文字型：[Newsreader](https://github.com/productiontype/Newsreader)，SIL OFL 1.1
+- 文章庫：VOA Learning English（公有領域）、Science Journal for Kids（CC BY）、Frontiers for Young Minds（CC BY 4.0）、Global Voices（CC BY 3.0）、Horizon Magazine（CC BY 4.0）、SciDev.Net（CC BY 3.0）、eLife（CC BY 4.0）。每篇附作者和原文連結，已略去圖片和參考文獻
+- 單字等級：[The CEFR-J Wordlist Version 1.5](https://www.cefr-j.org/)（Compiled by Yukio Tono, Tokyo University of Foreign Studies）和 [Octanove Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj)（CC BY-SA 4.0）
 - 示範卡的文字由本專案自行撰寫

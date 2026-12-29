@@ -4,6 +4,8 @@ import { geminiKey, getPrefs } from '../lib/prefs';
 import { makeCard, type Annotation, type HardSentence, type Level, type Unit } from '../read/annotate';
 import { GEMINI_MESSAGE, GeminiError, type Access } from '../read/gemini';
 import type { NoteState } from '../read/use-notes';
+import type { CefrLevel } from '../library/words';
+import type { Term } from '../library/types';
 import { SpeakButton } from './speak-button';
 
 export type Selection =
@@ -14,6 +16,9 @@ interface Props {
   library: ReadyLibrary;
   selection: Selection;
   unit: Unit | undefined;
+  /** 作者替這個詞寫的解釋。 */
+  term: Term | undefined;
+  level: CefrLevel | undefined;
   note: Annotation | undefined;
   state: NoteState | undefined;
   consent: boolean;
@@ -103,7 +108,7 @@ function AddCard({ library, word, sentence, unit, note, access }: AddProps) {
   );
 }
 
-export function WordSheet({ library, selection, unit, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
+export function WordSheet({ library, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose }: Props) {
   const key = geminiKey.use();
   const word = selection.kind === 'word' ? selection.word : '';
 
@@ -118,7 +123,15 @@ export function WordSheet({ library, selection, unit, note, state, consent, byGe
             <div class="sheet-word">
               <p class="word" lang="en">{word}</p>
               <SpeakButton text={word} label={`播放 ${word}`} />
+              {level && <span class="level">{level}</span>}
             </div>
+            {term && (
+              <div class="definition">
+                {term.zh && <p class="sheet-zh">{term.zh}</p>}
+                <p lang="en">{term.en}</p>
+                <p class="gloss">作者的解釋</p>
+              </div>
+            )}
             {unit ? (
               <>
                 <p class="gloss">在這句話裡{unit.pos && `（${unit.pos}）`}</p>

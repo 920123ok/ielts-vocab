@@ -1,5 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { strToU8, zipSync } from 'fflate';
+import { tapWord } from './tap';
+
+// 這裡測自己的書；文章庫在 library.spec.ts
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('prefs', JSON.stringify({ shelf: 'mine', ...JSON.parse(localStorage.getItem('prefs') ?? '{}') }))));
 
 const SENTENCE = 'The harbour wall had stood for centuries before the storm carried it away.';
 const page = (body: string) => `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body>${body}</body></html>`;
@@ -13,25 +17,6 @@ function epub(): Buffer {
     'b.xhtml': page(`<h1>Evening</h1>${filler}`),
   };
   return Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)]))));
-}
-
-/** 點畫面上某個字的正中央。 */
-async function tapWord(reader: Locator, word: string) {
-  await expect(reader.locator('article')).toContainText(word);
-  const at = await reader.locator('article').evaluate((article, target) => {
-    const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const start = walker.currentNode.textContent!.indexOf(target);
-      if (start < 0) continue;
-      const range = document.createRange();
-      range.setStart(walker.currentNode, start);
-      range.setEnd(walker.currentNode, start + target.length);
-      const box = range.getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    }
-    throw new Error(`找不到 ${target}`);
-  }, word);
-  await reader.page().mouse.click(at.x, at.y);
 }
 
 async function importBook(page: Page) {

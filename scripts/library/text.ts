@@ -7,6 +7,7 @@ export function tidy(text: string): string {
     .replace(/\s+/g, ' ')
     .replace(/\s*\((?:see\s+)?(?:Figures?|Figs?\.?|Table|Box)\s*\d+[^()]{0,24}\)/gi, '')
     .replace(/\s*\[\d+(?:\s*[,–-]\s*\d+)*\]/g, '')
+    .replace(/\s*\[[^[\]]*https?:[^[\]]*\]/g, '') // 夾在句子裡的出處
     .replace(/\s+([.,;:!?)\]”])/g, '$1')
     .replace(/([a-z]{2}[.!?])(?!Net|Com|Org)([A-Z][a-z])/g, '$1 $2')
     .replace(/([,.!?]”)([a-z])/gi, '$1 $2')

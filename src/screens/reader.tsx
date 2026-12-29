@@ -2,9 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { SAMPLE_ID } from '../data/sample';
 import type { ReadyLibrary } from '../db/library';
 import { geminiKey, setPrefs, usePrefs } from '../lib/prefs';
-import { segments, unitAt, type Annotation } from '../read/annotate';
+import { SOURCE_INFO } from '../library/sources';
+import type { CefrLevel } from '../library/words';
+import { LEVELS, segments, unitAt, type Annotation, type Mark } from '../read/annotate';
 import type { Block, Chapter } from '../read/epub';
-import { getChapter, giveConsent, savePlace, type TextInfo } from '../read/shelf';
+import { levelMarks, termMarks } from '../read/marks';
+import { finish, getChapter, giveConsent, savePlace, type TextInfo } from '../read/shelf';
 import { sentenceAt, wordAt } from '../read/text';
 import { useNotes, type NoteState } from '../read/use-notes';
 import { WordsRead } from '../read/words-read';
@@ -39,25 +42,54 @@ interface BlockProps {
   note: Annotation | undefined;
   state: NoteState | undefined;
   selection: Selection | null;
+  marks: readonly Mark[];
+  /** 有譯文的段落一律顯示中文。 */
+  showZh: boolean;
   onHard: (index: number) => void;
 }
 
-function Paragraph({ block, index, note, state, selection, onHard }: BlockProps) {
+function Paragraph({ block, index, note, state, selection, marks, showZh, onHard }: BlockProps) {
+  const [open, setOpen] = useState(false);
   const Tag = block.kind === 'heading' ? 'h3' : 'p';
   return (
+    <>
     <Tag data-block={index} data-state={state === 'loading' ? 'loading' : undefined}>
-      {segments(block.text, note, selection).map((segment) => (
+      {segments(block.text, note, selection, marks).map((segment) => (
         <>
-          <span data-start={segment.start} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''}`}>{segment.text}</span>
+          <span data-start={segment.start} data-word={segment.level} class={`${segment.key ? 'key' : ''} ${segment.selected ? 'selected' : ''} ${segment.term ? 'term' : ''}`}>{segment.text}</span>
           {segment.hard !== undefined && <button type="button" class="hard" data-level={note!.hard[segment.hard]!.level} onClick={() => onHard(segment.hard!)}>難句{note!.hard[segment.hard]!.level && ` ${note!.hard[segment.hard]!.level}`}</button>}
         </>
       ))}
+      {block.zh && !showZh && <button type="button" class="zh-toggle" aria-label="這段的中文" aria-expanded={open} onClick={() => setOpen(!open)}>中</button>}
     </Tag>
+    {block.zh && (open || showZh) && <p class="translation" lang="zh-Hant-TW">{block.zh}</p>}
+    </>
+  );
+}
+
+/** 作者很多時只列前三位，全名寫在文末。 */
+function byline(authors: string): string {
+  const names = authors.split(', ');
+  return names.length > 4 ? `${names.slice(0, 3).join(', ')} 等 ${names.length} 人` : authors;
+}
+
+function Credit({ text }: { text: TextInfo }) {
+  const { source, url } = text.article!;
+  const { name, licence, licenceUrl, notice } = SOURCE_INFO[source];
+  return (
+    <footer class="credit">
+      {notice && <p lang="en">{notice}</p>}
+      <p>
+        作者：{text.author}。原文刊在 <a href={url} target="_blank" rel="noreferrer">{name}</a>，授權：
+        {licenceUrl ? <a href={licenceUrl} target="_blank" rel="noreferrer">{licence}</a> : licence}。這裡略去圖片和參考文獻，中文譯文改成台灣用字，難字顏色由這個 app 加上。
+      </p>
+    </footer>
   );
 }
 
 export function Reader({ library, text, onClose }: { library: ReadyLibrary; text: TextInfo; onClose: () => void }) {
   const { db } = library;
+  const last = text.chapterTitles.length - 1;
   const dialog = useRef<HTMLDialogElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const [chapterIndex, setChapterIndex] = useState(text.place.chapter);
@@ -65,11 +97,22 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
   const [selection, setSelection] = useState<Selection | null>(null);
   const [consent, setConsent] = useState(text.consent);
   const key = geminiKey.use();
-  const { autoNotes } = usePrefs();
+  const { autoNotes, colourWords, showZh } = usePrefs();
+  const { article } = text;
   const { notes, states, ready, request, redo } = useNotes(db, text.id, text.title, chapterIndex, chapter);
   const active = Boolean(key) && consent;
   const record = useStudyTime(db, 'reading');
   const wordsRead = useMemo(() => new WordsRead(chapter?.blocks.map((block) => block.text) ?? []), [chapter]);
+
+  // 等級表 74 KB，打開文章才載入
+  const [levelOf, setLevelOf] = useState<(word: string) => CefrLevel | null>();
+  useEffect(() => void import('../library/words').then((words) => setLevelOf(() => words.easiestLevelOf)), []);
+  const marks = useMemo(() => {
+    const blocks = chapter?.blocks ?? [];
+    const terms = termMarks(blocks.map((block) => (block.kind === 'text' ? block.text : '')), article?.glossary ?? []);
+    return blocks.map((block, index) => [...terms[index]!, ...(levelOf && colourWords && block.kind === 'text' ? levelMarks(block.text, levelOf) : [])]);
+  }, [chapter, levelOf, colourWords]);
+  const hasZh = chapter?.blocks.some((block) => block.zh) ?? false;
 
   useLayoutEffect(() => {
     dialog.current?.showModal();
@@ -121,6 +164,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
         timer = setTimeout(() => {
           if (visible.size === 0) return;
           void savePlace(db, text.id, { chapter: chapterIndex, block: Math.min(...visible) });
+          if (chapterIndex === last && visible.has(chapter.blocks.length - 1)) void finish(db, text.id, new Date());
           if (!active || !autoNotes) return;
           for (const block of [...visible].sort((a, b) => a - b)) {
             if (chapter.blocks[block]?.kind === 'text') latest.current(block);
@@ -162,8 +206,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     const body = hit && chapter.blocks[hit.block]?.text;
     const word = hit && body && near(hit.node, hit.at, event.clientX, event.clientY) ? wordAt(body, hit.offset) : null;
     if (!hit || !body || !word) return setSelection(null);
-    const unit = unitAt(notes.get(hit.block), word.start);
-    const { start, end } = unit ?? word;
+    const { start, end } = unitAt(notes.get(hit.block), word.start) ?? marks[hit.block]?.find((mark) => mark.term && mark.start <= word.start && word.start < mark.end) ?? word;
     setSelection({ kind: 'word', block: hit.block, start, end, word: body.slice(start, end), sentence: sentenceAt(body, word.start).text });
     record({ lookups: 1 });
     if (active) request(hit.block, true);
@@ -183,7 +226,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
     setConsent(true);
     if (selection) request(selection.block, true);
   };
-  const last = text.chapterTitles.length - 1;
+  const term = shown?.kind === 'word' ? marks[shown.block]?.find((mark) => mark.term && mark.start < shown.end && shown.start < mark.end)?.term : undefined;
 
   return (
     <dialog ref={dialog} tabindex={-1} class="reader" aria-label="閱讀" onClose={onClose}>
@@ -193,12 +236,30 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
             {text.chapterTitles.map((title, index) => <option key={index} value={index}>{title}</option>)}
           </select>
         ) : <span />}
-        {active && (
-          <label class="auto">
-            <input type="checkbox" role="switch" checked={autoNotes} onChange={(event) => setPrefs({ autoNotes: event.currentTarget.checked })} />
-            邊讀邊註解
-          </label>
-        )}
+        <details class="adjust">
+          <summary>調整</summary>
+          <div>
+            <label class="switch">
+              <input type="checkbox" role="switch" checked={colourWords} onChange={(event) => setPrefs({ colourWords: event.currentTarget.checked })} />
+              <span>
+                難字上色
+                <span class="levels">{LEVELS.map((level) => <span key={level} data-word={level}>{level}</span>)}</span>
+              </span>
+            </label>
+            {hasZh && (
+              <label class="switch">
+                <input type="checkbox" role="switch" checked={showZh} onChange={(event) => setPrefs({ showZh: event.currentTarget.checked })} />
+                每段都顯示中文
+              </label>
+            )}
+            {active && (
+              <label class="switch">
+                <input type="checkbox" role="switch" checked={autoNotes} onChange={(event) => setPrefs({ autoNotes: event.currentTarget.checked })} />
+                邊讀邊用 Gemini 註解
+              </label>
+            )}
+          </div>
+        </details>
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
       </header>
       <div ref={page} class="page" onClick={onTap}>
@@ -206,7 +267,9 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           {chapterIndex === 0 && (
             <div class="masthead">
               <h2>{text.title}</h2>
-              {text.author && <p lang="zh-Hant-TW">{text.author}</p>}
+              {article?.titleZh && <p class="title-zh" lang="zh-Hant-TW">{article.titleZh}</p>}
+              {text.author && <p lang="zh-Hant-TW">{byline(text.author)}</p>}
+              {article && <p lang="zh-Hant-TW">{SOURCE_INFO[article.source].name}　{article.date.replaceAll('-', '/')}　<a href={article.url} target="_blank" rel="noreferrer">看原文</a></p>}
             </div>
           )}
           {chapter?.blocks.map((block, index) => (
@@ -217,6 +280,8 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
               note={notes.get(index)}
               state={states.get(index)}
               selection={shown?.block === index ? shown : null}
+              marks={marks[index] ?? []}
+              showZh={showZh}
               onHard={(which) => {
                 const hard = notes.get(index)!.hard[which]!;
                 setSelection({ kind: 'hard', block: index, start: hard.start, end: hard.end, hard, sentence: block.text.slice(hard.start, hard.end) });
@@ -224,6 +289,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
             />
           ))}
         </article>
+        {chapter && article && <Credit text={text} />}
         {chapter && chapterIndex < last && (
           <button type="button" class="next" onClick={() => setChapterIndex(chapterIndex + 1)}>下一章：{text.chapterTitles[chapterIndex + 1]}</button>
         )}
@@ -233,6 +299,8 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           library={library}
           selection={shown}
           unit={unit}
+          term={term}
+          level={shown.kind === 'word' && !/\s/.test(shown.word) ? (levelOf?.(shown.word) ?? undefined) : undefined}
           note={notes.get(shown.block)}
           state={states.get(shown.block)}
           consent={consent}

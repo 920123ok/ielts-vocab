@@ -14,7 +14,8 @@ const WORDS: Record<Topic, RegExp> = {
 const SECTIONS: [RegExp, Topic][] = [
   [/grammar|ask a teacher|education/i, '教育'],
   [/words and their stories|arts|american stories|u\.?s\.? history|presidents|national parks/i, '文化'],
-  [/health/i, '健康'],
+  [/ecology|plant biology|evolution/i, '環境'],
+  [/health|biology|neuroscience|medicine|immunology|disease|genetic/i, '健康'],
 ];
 
 export function topicOf(title: string, body: string, hint = ''): Topic {

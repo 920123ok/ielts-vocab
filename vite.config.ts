@@ -50,7 +50,13 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,mp3,woff2,webmanifest}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,mp3,woff2,webmanifest}'],
+        // 文章目錄每天會變：先問網路，離線或三秒沒回應就用上次的。打開過的文章另外存在 IndexedDB
+        runtimeCaching: [
+          { urlPattern: ({ url }) => url.pathname.endsWith('/library/index.json'), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
+        ],
+      },
     }),
   ],
   test: { include: ['tests/**/*.test.ts'] },

@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # 文章庫每天更新後，由 library.yml 呼叫
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # 被 library.yml 呼叫時，要拿它剛存進去的文章，而不是觸發當下的版本
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24

@@ -1,3 +1,4 @@
+import type { Term } from '../library/types';
 import type { Band, Card } from '../types';
 import { askGemini, type Access } from './gemini';
 import { chunks } from './text';
@@ -73,27 +74,40 @@ export function alignAnnotation(text: string, raw: RawAnnotation): Annotation {
 export const unitAt = (annotation: Annotation | undefined, offset: number) =>
   annotation?.units.find((unit) => offset >= unit.start && offset <= unit.end);
 
+/** 不靠 Gemini 的標記：單字等級，或作者替這個詞寫的解釋。 */
+export interface Mark {
+  start: number;
+  end: number;
+  level?: Level;
+  term?: Term;
+}
+
 export interface Segment {
   text: string;
   start: number;
   key: boolean;
   selected: boolean;
+  level?: Level;
+  term?: Term;
   /** 這一塊的結尾是第幾個難句的句尾。 */
   hard?: number;
 }
 
 /** 把段落切成要分別上色的小塊。 */
-export function segments(text: string, annotation: Annotation | undefined, selected: { start: number; end: number } | null): Segment[] {
+export function segments(text: string, annotation: Annotation | undefined, selected: { start: number; end: number } | null, marks: readonly Mark[] = []): Segment[] {
   const keys = annotation?.units.filter((unit) => unit.key) ?? [];
   const cuts = new Set([0, text.length]);
-  for (const span of [...keys, ...(selected ? [selected] : [])]) cuts.add(span.start).add(span.end);
+  for (const span of [...keys, ...marks, ...(selected ? [selected] : [])]) cuts.add(span.start).add(span.end);
   for (const sentence of annotation?.hard ?? []) cuts.add(sentence.end);
   const points = [...cuts].sort((a, b) => a - b);
   return points.slice(1).map((end, index) => {
     const start = points[index]!;
     const inside = (span: { start: number; end: number } | null) => span !== null && start >= span.start && end <= span.end;
     const hard = annotation?.hard.findIndex((sentence) => sentence.end === end) ?? -1;
-    return { text: text.slice(start, end), start, key: keys.some(inside), selected: inside(selected), ...(hard >= 0 && { hard }) };
+    const here = marks.filter(inside);
+    const level = here.find((mark) => mark.level)?.level;
+    const term = here.find((mark) => mark.term)?.term;
+    return { text: text.slice(start, end), start, key: keys.some(inside), selected: inside(selected), ...(level && { level }), ...(term && { term }), ...(hard >= 0 && { hard }) };
   });
 }
 

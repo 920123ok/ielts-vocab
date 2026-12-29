@@ -1,4 +1,5 @@
 import type { Db } from '../db/db';
+import type { LibraryArticle } from '../library/types';
 import type { Annotation } from './annotate';
 import type { Book, Chapter } from './epub';
 
@@ -17,11 +18,14 @@ export interface TextInfo {
   place: Place;
   /** 使用者同意把這本的內文傳給 Gemini。 */
   consent: boolean;
+  finished?: Date;
+  /** 文章庫的文章才有：出處和作者寫的難字解釋。 */
+  article?: Pick<LibraryArticle, 'source' | 'titleZh' | 'date' | 'url' | 'glossary'>;
 }
 
 const chapterRange = (id: string) => IDBKeyRange.bound([id], [id, []]);
 
-export async function addText(db: Db, book: Book, now: Date, id: string = crypto.randomUUID()): Promise<string> {
+export async function addText(db: Db, book: Book, now: Date, id: string = crypto.randomUUID(), more: Partial<TextInfo> = {}): Promise<string> {
   const tx = db.transaction(['texts', 'chapters'], 'readwrite');
   void tx.objectStore('texts').put({
     id,
@@ -31,10 +35,25 @@ export async function addText(db: Db, book: Book, now: Date, id: string = crypto
     chapterTitles: book.chapters.map((chapter) => chapter.title),
     place: { chapter: 0, block: 0 },
     consent: false,
+    ...more,
   });
   book.chapters.forEach((chapter, index) => void tx.objectStore('chapters').put(chapter, [id, index]));
   await tx.done;
   return id;
+}
+
+const articleId = (id: string) => `lib:${id}`;
+export const isArticle = ({ id }: Pick<TextInfo, 'id'>): boolean => id.startsWith('lib:');
+export const findArticle = (db: Db, id: string): Promise<TextInfo | undefined> => db.get('texts', articleId(id));
+
+/** 打開文章庫的文章時存一份，之後離線也能讀。內容本來就公開，所以不必再問能不能傳給 Gemini。 */
+export async function saveArticle(db: Db, article: LibraryArticle, now: Date): Promise<TextInfo> {
+  const saved = await findArticle(db, article.id);
+  if (saved) return saved;
+  const { source, titleZh, date, url, glossary, title, authors, blocks } = article;
+  const id = articleId(article.id);
+  await addText(db, { title, author: authors, chapters: [{ title, blocks }] }, now, id, { consent: true, article: { source, date, url, glossary, ...(titleZh && { titleZh }) } });
+  return (await db.get('texts', id))!;
 }
 
 export async function listTexts(db: Db): Promise<TextInfo[]> {
@@ -51,6 +70,7 @@ async function update(db: Db, id: string, change: Partial<TextInfo>): Promise<vo
 }
 
 export const savePlace = (db: Db, id: string, place: Place) => update(db, id, { place });
+export const finish = (db: Db, id: string, finished: Date) => update(db, id, { finished });
 export const giveConsent = (db: Db, id: string) => update(db, id, { consent: true });
 
 export const saveNote = async (db: Db, id: string, chapter: number, block: number, note: Annotation): Promise<void> =>

@@ -73,3 +73,12 @@ export function levelOf(input: string): CefrLevel | null {
   if (parts.includes(null)) return null;
   return CEFR_LEVELS[Math.max(...parts.map((level) => CEFR_LEVELS.indexOf(level!)))]!;
 }
+
+/** 上色用：means（方法）B2、mean A1，文章裡多半是動詞變化，取簡單的那個。 */
+export function easiestLevelOf(input: string): CefrLevel | null {
+  const own = levelOf(input);
+  const word = input.toLowerCase();
+  const base = BASE.get(word) ?? (/[^s]s$/.test(word) ? word.slice(0, -1) : undefined);
+  const other = base ? (LEVEL.get(base) ?? null) : null;
+  return own && other && CEFR_LEVELS.indexOf(other) < CEFR_LEVELS.indexOf(own) ? other : own;
+}

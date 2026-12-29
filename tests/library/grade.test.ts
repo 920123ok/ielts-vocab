@@ -43,6 +43,7 @@ describe('主題', () => {
 
   it('來源的分類優先於內文', () => {
     expect(topicOf('Tired of the same old thing?', 'My doctor says I need sleep.', 'Words and Their Stories')).toBe('文化');
+    expect(topicOf('Steering cell division', 'Companies of cells trade places in the market.', 'Cell Biology')).toBe('健康');
     expect(topicOf('In, on and at', 'We meet at the hospital on Monday.', 'Everyday Grammar')).toBe('教育');
   });
 });

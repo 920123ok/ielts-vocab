@@ -11,6 +11,7 @@ describe('整理英文', () => {
     ['They live in groups.There is a queen.', 'They live in groups. There is a queen.'],
     ['Read it on SciDev.Net or in the U.S. today.', 'Read it on SciDev.Net or in the U.S. today.'],
     ['“It works,”she said', '“It works,” she said'],
+    ['for our kids” [Fisheries and Oceans Canada; https://www.dfo-mpo.gc.ca/a.html]. Then', 'for our kids”. Then'],
   ])('%s', (input, output) => expect(tidy(input)).toBe(output));
 });
 

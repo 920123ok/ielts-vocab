@@ -3,7 +3,10 @@ import { blocksOf, parse, textOf } from './html.ts';
 import type { Raw, Source } from './source.ts';
 import { toTaiwan } from './text.ts';
 
-const SKIP = 'figure,.wp-caption,.factbox,.tagline,.originally-published,.gv-embed,.contributors,.post-sharing-icons';
+const SKIP = 'figure,.twitter-tweet,.wp-caption,.factbox,.tagline,.originally-published,.gv-embed,.contributors,.post-sharing-icons';
+
+/** 從合作媒體轉載的文章，授權條件要看原媒體。 */
+const REPUBLISHED = /republish|originally (?:published|appeared)|first published|content[- ](?:sharing|partnership)/i;
 
 /** 譯文頁列出的英文原文；沒有就是原創的中文文章。 */
 export function originalOf(html: string | Uint8Array): string | null {
@@ -12,9 +15,10 @@ export function originalOf(html: string | Uint8Array): string | null {
 }
 
 function people(page: Document, label: RegExp): string[] {
-  return [...page.querySelectorAll('.contributor-name')]
+  const names = [...page.querySelectorAll('.contributor-name')]
     .filter((entry) => label.test(textOf(entry.querySelector('.credit-label'))))
     .map((entry) => textOf(entry.querySelector('a') ?? entry));
+  return [...new Set(names)];
 }
 
 const titleOf = (page: Document) => textOf(page.querySelector('.post-title'));
@@ -31,10 +35,12 @@ export function readGlobalVoices(url: string, html: string | Uint8Array, zhHtml?
     blocks: blocksOf(entry, SKIP),
     glossary: [],
   };
+  if (raw.blocks.some((block) => REPUBLISHED.test(block.text))) return null;
   const zhPage = zhHtml && parse(zhHtml);
   const zhEntry = zhPage && zhPage.querySelector('.entry');
   if (!zhPage || !zhEntry) return raw;
-  const blocks = align(raw.blocks, blocksOf(zhEntry, SKIP).map((block) => ({ ...block, text: toTaiwan(block.text) })));
+  const isChinese = (text: string) => (text.match(/\p{Script=Han}/gu)?.length ?? 0) > text.length * 0.3;
+  const blocks = align(raw.blocks, blocksOf(zhEntry, SKIP).filter((block) => isChinese(block.text)).map((block) => ({ ...block, text: toTaiwan(block.text) })));
   if (!blocks) return raw;
   const translators = people(zhPage, /譯者/);
   return { ...raw, titleZh: titleOf(zhPage), authors: translators.length > 0 ? `${raw.authors}，中譯：${translators.join('、')}` : raw.authors, blocks };

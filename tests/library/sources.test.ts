@@ -94,6 +94,15 @@ describe('VOA Learning English', () => {
     }
   });
 
+  it('引用歌詞的不收，歌詞的版權在唱片公司', () => {
+    expect(readVoa(url, VOA(VOA_BODY.replace('George Grow was the editor.', 'The song at the end is Madonna singing “Spotlight.”')))).toBeNull();
+  });
+
+  it('請讀者留言、下週再見這類話不要', () => {
+    const html = VOA(VOA_BODY.replace("<p>I'm Jill Robbins.</p>", "<p>Do you know why? Let us know in the Comments Section.</p><p>And that’s Ask a Teacher.</p><p>I’m Mario Ritter, Jr.</p><p>Until next time, I’m Jill Robbins.</p>"));
+    expect(readVoa(url, html)!.blocks.at(-1)!.text).toBe('Blue light moves in all directions.');
+  });
+
   it('沒有署名的不收', () => {
     expect(readVoa(url, VOA('<p>Only text here.</p>'))).toBeNull();
   });
@@ -164,6 +173,20 @@ describe('Global Voices', () => {
     expect(article.titleZh).toBe('洪災之後');
     expect(article.authors).toBe('Susmita Aryal，中譯：楊 翔宇');
     expect(article.blocks.map((block) => block.zh)).toEqual(['河水上漲。', '人們回來了。']);
+  });
+
+  it('同一位作者列兩次只留一次', () => {
+    const twice = en.replace('<span class="post-date">', '<div class="contributor-name"><span class="credit-label">Written by</span><a>Susmita Aryal</a></div><span class="post-date">');
+    expect(readGlobalVoices(url, twice)!.authors).toBe('Susmita Aryal');
+  });
+
+  it('從別家媒體轉載來的不收，授權只給了 Global Voices', () => {
+    expect(readGlobalVoices(url, page('After the floods', '<p>This article was originally published by OC Media. An edited version is republished here.</p><p>The river rose.</p>'))).toBeNull();
+  });
+
+  it('譯文頁裡附的英文原句不算譯文', () => {
+    const zh = page('洪災之後', '<blockquote><p>The river rose.</p></blockquote><blockquote><p>河水上漲。</p></blockquote><p>人們回來了。</p>');
+    expect(readGlobalVoices(url, en, zh)!.blocks.map((block) => block.zh)).toEqual(['河水上漲。', '人們回來了。']);
   });
 
   it('從譯文頁找到英文原文', () => {

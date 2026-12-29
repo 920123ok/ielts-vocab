@@ -1,15 +1,18 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { Progress, ReviewLog } from '../study/schedule';
 import type { Card } from '../types';
 
 interface Schema extends DBSchema {
   cards: { key: string; value: Card };
   meta: { key: string; value: unknown };
+  progress: { key: string; value: Progress };
+  logs: { key: string; value: ReviewLog };
 }
 
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 1;
+const VERSION = 2;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -18,6 +21,14 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
         db.createObjectStore('cards', { keyPath: 'id' });
         db.createObjectStore('meta');
       }
+      if (oldVersion < 2) {
+        db.createObjectStore('progress', { keyPath: 'cardId' });
+        db.createObjectStore('logs', { keyPath: 'id' });
+      }
+    },
+    // 另一個視窗要升級資料結構時讓路，否則它會一直等
+    blocking(_current, _next, event) {
+      (event.target as IDBDatabase).close();
     },
   });
 }
@@ -35,4 +46,23 @@ export async function seedOnce(db: Db, cards: readonly Card[]): Promise<void> {
 export async function allCards(db: Db): Promise<Card[]> {
   const cards = await db.getAll('cards');
   return cards.sort((a, b) => a.word.localeCompare(b.word, 'en'));
+}
+
+/** 進度和紀錄一起成功或一起失敗。立刻 commit，評完分馬上關掉 app 也不會遺失。 */
+export async function saveReview(db: Db, progress: Progress, log: ReviewLog): Promise<void> {
+  const tx = db.transaction(['progress', 'logs'], 'readwrite');
+  void tx.objectStore('progress').put(progress);
+  void tx.objectStore('logs').put(log);
+  tx.commit();
+  await tx.done;
+}
+
+/** previous 是評分前的進度；新卡沒有，直接刪掉。 */
+export async function undoReview(db: Db, log: ReviewLog, previous: Progress | undefined): Promise<void> {
+  const tx = db.transaction(['progress', 'logs'], 'readwrite');
+  if (previous) void tx.objectStore('progress').put(previous);
+  else void tx.objectStore('progress').delete(log.cardId);
+  void tx.objectStore('logs').delete(log.id);
+  tx.commit();
+  await tx.done;
 }

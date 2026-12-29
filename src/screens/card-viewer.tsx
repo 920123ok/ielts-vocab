@@ -1,45 +1,9 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
-import { topicArt } from '../lib/topic-art';
 import { closeViewer, useViewing, viewCard, type Viewing } from '../lib/viewer';
 import { stopSpeaking } from '../speech/speak';
-import type { Card } from '../types';
-import { SpeakButton } from './speak-button';
-
-function Face({ card, open, from }: { card: Card; open: boolean; from: 'next' | 'previous' | null }) {
-  const art = topicArt(card.topics);
-  return (
-    <div class="face" data-open={open} data-from={from}>
-      {art && (
-        <picture>
-          <source srcset={art.still} media="(prefers-reduced-motion: reduce)" />
-          <img class="art" src={art.moving} alt="" width="72" height="72" draggable={false} />
-        </picture>
-      )}
-      <p class="headword" lang="en"><span>{card.word}</span></p>
-      <p class="meta" lang="en">{card.ipa} {card.pos}</p>
-      <SpeakButton text={card.word} label={`播放 ${card.word}`} />
-      <p class="meta">Band {card.band}　{card.topics.join('、')}</p>
-      <div class="answer" inert={!open}>
-        <div>
-          <p class="zh">{card.zh}</p>
-          <p lang="en">{card.en}</p>
-          <div class="example">
-            <p lang="en">{card.example}</p>
-            <p class="gloss">{card.exampleZh}</p>
-            <SpeakButton text={card.example} label="播放例句" />
-          </div>
-          <dl>
-            <dt>搭配詞</dt>
-            <dd lang="en">{card.collocations.join(', ')}</dd>
-            <dt>同義詞</dt>
-            <dd lang="en">{card.synonyms.join(', ')}</dd>
-          </dl>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { Face } from './face';
 
 function Viewer({ cards, index }: Viewing) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,8 +13,9 @@ function Viewer({ cards, index }: Viewing) {
   const [direction, setDirection] = useState<'next' | 'previous' | null>(null);
   const card = cards[index]!;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     dialog.current?.showModal();
+    dialog.current?.focus();
     return stopSpeaking;
   }, []);
 
@@ -71,17 +36,17 @@ function Viewer({ cards, index }: Viewing) {
     element.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 40}deg)` : '';
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  useKeys((event) => {
     if (event.key === 'ArrowRight') go('next');
     else if (event.key === 'ArrowLeft') go('previous');
     else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       toggle();
     }
-  };
+  });
 
   return (
-    <dialog ref={dialog} class="viewer" aria-label="單字卡" onClose={closeViewer} onKeyDown={onKeyDown}>
+    <dialog ref={dialog} tabindex={-1} class="viewer" aria-label="單字卡" onClose={closeViewer}>
       <header>
         <span>{index + 1} / {cards.length}</span>
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useCards } from '../db/use-cards';
+import { useLibrary } from '../db/library';
 import { searchCards } from '../lib/search';
 import { viewCard } from '../lib/viewer';
 import { Highlight } from './highlight';
@@ -11,7 +11,7 @@ const isTyping = (target: EventTarget | null) =>
 
 export function QuickSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const state = useCards();
+  const state = useLibrary();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const hits = useMemo(

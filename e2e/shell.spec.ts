@@ -8,15 +8,18 @@ test('五個分頁都能切換', async ({ page }) => {
   }
 });
 
-test('斷網後重新開啟仍可使用', async ({ page, context }) => {
-  await page.goto('./');
-  await expect(page.getByText('已存進這台裝置')).toBeVisible();
+test('斷網後重新開啟，仍然可以複習', async ({ page, context }) => {
+  await page.goto('./#/settings');
+  await expect(page.getByText('離線檔案已存進這台裝置')).toBeVisible();
   await context.setOffline(true);
   await page.close();
   const reopened = await context.newPage();
   await reopened.goto('./');
-  await expect(reopened.getByRole('heading', { level: 1 })).toHaveText('雅思單字簿');
-  await expect(reopened.getByText('目前沒有網路')).toBeVisible();
+  await expect(reopened.getByRole('heading', { level: 1 })).toHaveText('今天有 20 張卡');
+  await reopened.getByRole('button', { name: '開始複習' }).click();
+  await reopened.getByRole('button', { name: '看答案' }).click();
+  await reopened.getByRole('button', { name: /^記得/ }).click();
+  await expect(reopened.getByText('還剩 19 張')).toBeVisible();
 });
 
 test('manifest 的圖示和啟動網址都存在', async ({ page, request }) => {

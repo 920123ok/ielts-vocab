@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { TABS, tabFromHash, type TabId } from './lib/tabs';
 import { CardViewer } from './screens/card-viewer';
+import { ChainViewer } from './screens/chain-lazy';
 import { Cards } from './screens/cards';
 import { QuickSearch } from './screens/quick-search';
 import { Read } from './screens/read';
@@ -57,6 +58,7 @@ export function App() {
       <main key={tab}><Screen tab={tab} /></main>
       <QuickSearch />
       <CardViewer />
+      <ChainViewer />
       {needRefresh && (
         <div class="toast" role="status">
           <span>有新版本</span>

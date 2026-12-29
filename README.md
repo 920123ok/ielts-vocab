@@ -77,6 +77,7 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 ## 素材來源
 
 - 發音：[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache 2.0
+- 詞形變化：[engra](https://github.com/bonaysoft/engra)，MIT。字根的意思、拆解和聯想為這個 app 自行撰寫
 - 單字和文章旁的小圖：[Google Noto Emoji](https://github.com/googlefonts/noto-emoji)，Apache 2.0。關鍵字取自 [Emojibase](https://emojibase.dev/)，MIT
 - 英文字型：[Newsreader](https://github.com/productiontype/Newsreader)，SIL OFL 1.1
 - 文章庫：VOA Learning English（公有領域）、Science Journal for Kids（CC BY）、Frontiers for Young Minds（CC BY 4.0）、Global Voices（CC BY 3.0）、Horizon Magazine（CC BY 4.0）、SciDev.Net（CC BY 3.0）、eLife（CC BY 4.0）。每篇附作者和原文連結，已略去圖片和參考文獻

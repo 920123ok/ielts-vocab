@@ -31,8 +31,13 @@ const BASE = new Map(IRREGULAR.trim().split(/\s+/).flatMap((entry) => {
   return forms.split(',').map((form) => [form, base] as const);
 }));
 
+const FORMS = new Map(IRREGULAR.trim().split(/\s+/).map((entry) => [entry.split(':')[0]!, entry.split(/[:,]/)] as const));
+
+/** 不規則變化的所有形式，原形在最前面；規則變化的字是空的。 */
+export const formsOf = (word: string): string[] => FORMS.get(word) ?? FORMS.get(BASE.get(word) ?? '') ?? [];
+
 /** 可能的原形，最像的排前面。 */
-function* bases(word: string): Generator<string> {
+export function* bases(word: string): Generator<string> {
   const irregular = BASE.get(word);
   if (irregular) yield irregular;
   const cut = (suffix: string, ...endings: string[]) =>

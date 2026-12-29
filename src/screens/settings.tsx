@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { applyLook, LAYOUTS, MARKERS, MODES, THEMES, type Look } from '../lib/look';
+import { Backup } from './backup';
 import { SHORTCUTS } from '../lib/keys';
 import { useOfflineReady } from '../lib/offline';
 import { SOURCE_INFO } from '../library/sources';
@@ -190,6 +191,7 @@ export function Settings() {
         放慢語速
       </label>
       <Gemini />
+      <Backup />
       <Device />
       <div class="shortcuts">
         <h2>鍵盤快捷鍵</h2>

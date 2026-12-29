@@ -3,13 +3,14 @@ export const THEMES = [
   { id: 'magazine', label: '雜誌', note: '白紙、深藍字' },
   { id: 'game', label: '遊戲', note: '黃底、綠色' },
   { id: 'night', label: '夜讀', note: '深紫、橘色，固定暗底' },
+  { id: 'indigo', label: '靛藍', note: '藍紫漸層' },
   { id: 'rose', label: '玫瑰', note: 'Rosé Pine' },
   { id: 'cat', label: '牛奶糖', note: 'Catppuccin' },
   { id: 'nord', label: '北歐', note: 'Nord' },
   { id: 'gruvbox', label: '舊書', note: 'Gruvbox' },
 ] as const;
 export const MODES = [{ id: 'system', label: '跟系統' }, { id: 'light', label: '亮' }, { id: 'dark', label: '暗' }] as const;
-export const LAYOUTS = [{ id: 'centre', label: '置中' }, { id: 'press', label: '報章：靠左，圖在右上' }] as const;
+export const LAYOUTS = [{ id: 'centre', label: '置中' }, { id: 'press', label: '報章：靠左，圖在右上' }, { id: 'deck', label: '疊卡：翻完甩出去' }] as const;
 export const MARKERS = [
   { id: 'auto', label: '跟配色' }, { id: 'yellow', label: '黃' }, { id: 'green', label: '綠' },
   { id: 'pink', label: '粉紅' }, { id: 'blue', label: '藍' }, { id: 'orange', label: '橘' },

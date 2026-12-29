@@ -64,3 +64,10 @@ describe('複習', () => {
     expect(queue(cards, [seen('a', 'learning', at(10, 23))], 0)).toMatchObject({ cards: [], nextDueAt: at(10, 23) });
   });
 });
+
+it('只複習一組時，每日新字上限仍然算全部的卡', () => {
+  const cards = ['a', 'b', 'c', 'd'].map((word) => card(word));
+  const progress = new Map([['a', seen('a', 'review', at(9), at(10, 5))], ['d', seen('d', 'review', at(9))]]);
+  const only = new Set(['b', 'c', 'd']);
+  expect(buildQueue({ cards, progress, newLimit: 2, now: NOW, only }).cards.map(({ word }) => word)).toEqual(['d', 'b']);
+});

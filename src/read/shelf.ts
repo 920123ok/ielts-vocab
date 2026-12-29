@@ -20,7 +20,7 @@ export interface TextInfo {
   consent: boolean;
   finished?: Date;
   /** 文章庫的文章才有：出處和作者寫的難字解釋。 */
-  article?: Pick<LibraryArticle, 'source' | 'titleZh' | 'date' | 'url' | 'glossary'>;
+  article?: Pick<LibraryArticle, 'source' | 'titleZh' | 'date' | 'url' | 'glossary'> & { topic?: string };
 }
 
 const chapterRange = (id: string) => IDBKeyRange.bound([id], [id, []]);
@@ -50,9 +50,9 @@ export const findArticle = (db: Db, id: string): Promise<TextInfo | undefined> =
 export async function saveArticle(db: Db, article: LibraryArticle, now: Date): Promise<TextInfo> {
   const saved = await findArticle(db, article.id);
   if (saved) return saved;
-  const { source, titleZh, date, url, glossary, title, authors, blocks } = article;
+  const { source, topic, titleZh, date, url, glossary, title, authors, blocks } = article;
   const id = articleId(article.id);
-  await addText(db, { title, author: authors, chapters: [{ title, blocks }] }, now, id, { consent: true, article: { source, date, url, glossary, ...(titleZh && { titleZh }) } });
+  await addText(db, { title, author: authors, chapters: [{ title, blocks }] }, now, id, { consent: true, article: { source, topic, date, url, glossary, ...(titleZh && { titleZh }) } });
   return (await db.get('texts', id))!;
 }
 

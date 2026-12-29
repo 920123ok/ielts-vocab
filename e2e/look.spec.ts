@@ -98,3 +98,20 @@ test('照時間開關燈：拉把手改時間，到點自己換', async ({ page 
   await page.reload();
   await expect(sky).toContainText('晚上 9 點 開燈，凌晨 1 點 關燈');
 });
+
+test('太陽和月亮看同一個時間：半夜把關燈拉到早上，月亮就落下，放手也不會跑回來', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 5, 22, 26) });
+  await page.addInitScript(() => localStorage.setItem('prefs', JSON.stringify({ look: { mode: 'system', auto: 'clock', on: 240, off: 1380 } })));
+  await page.goto('./#/settings');
+  /** 中心離頂端多高，0 是頂端；山頂大約在 0.6。 */
+  const depth = (name: string) => page.locator(`.sky .${name}`).evaluate((body) => {
+    const [own, view] = [body.getBoundingClientRect(), body.closest('.view')!.getBoundingClientRect()];
+    return (own.y + own.height / 2 - view.y) / view.height;
+  });
+  await expect.poll(() => depth('moon')).toBeLessThan(0.4);
+  expect(await depth('sun')).toBeGreaterThan(0.8);
+  await page.getByRole('slider', { name: '關燈時間' }).fill('480');
+  await page.clock.runFor(3000);
+  await expect.poll(() => depth('moon')).toBeGreaterThan(0.9);
+  expect(await depth('sun')).toBeLessThan(0.5);
+});

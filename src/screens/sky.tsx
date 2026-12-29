@@ -51,13 +51,15 @@ export function Sky() {
   const { look } = usePrefs();
   const last = useRef(0);
   const now = useNow();
-  /** 正在拉的那個鐘點；放手後太陽回到現在。 */
+  /** 拉到的鐘點；放手後停在那裡，下次進來才回到現在。 */
   const [held, setHeld] = useState<number>();
+  const [pulling, setPulling] = useState(false);
   const { sun, time, moon } = skyHours(look, dayMinutes(now), held);
   const move = (which: 'on' | 'off') => (event: TargetedInputEvent<HTMLInputElement>) => {
     const wanted = Number(event.currentTarget.value);
     const value = which === 'on' ? Math.min(wanted, look.off - GAP) : Math.max(wanted, look.on + GAP);
     setHeld(value);
+    setPulling(true);
     event.currentTarget.value = String(value); // 推到另一根把手旁邊就停住
     if (value === look[which]) return;
     const next: Look = { ...look, [which]: value, mode: 'system', auto: 'clock' };
@@ -72,11 +74,11 @@ export function Sky() {
   const handle = (which: 'on' | 'off', label: string) => (
     <input
       type="range" min={DAY_START} max={DAY_END} step={STEP} value={look[which]} aria-label={label} aria-valuetext={clockLabel(look[which])}
-      onInput={move(which)} onChange={() => setHeld(undefined)}
+      onInput={move(which)} onChange={() => setPulling(false)}
     />
   );
   return (
-    <div class="sky" data-feel="own" style={{ '--on': share(look.on), '--off': share(look.off), '--sun': sun, '--time': time, '--moon': moon }} data-held={held !== undefined}>
+    <div class="sky" data-feel="own" style={{ '--on': share(look.on), '--off': share(look.off), '--sun': sun, '--time': time, '--moon': moon }} data-held={pulling}>
       <div class="view">
         <Scene kind="night" theme={look.theme} />
         <Scene kind="day" theme={look.theme} />

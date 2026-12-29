@@ -350,6 +350,15 @@ dd { margin: 0 0 0.625rem; font: var(--w400) 1.125rem/1.4 var(--serif); }
 .pen .add { margin: 0 0 0 auto; }
 .pen .gloss { flex-basis: 100%; margin: 0; }
 .reader > header [aria-pressed='true'] { background: linear-gradient(var(--marker), var(--marker)) 50% 80% / 70% 0.625rem no-repeat; }
+.local-ask { min-height: 2.5rem; margin: 0 0.5rem 0.5rem 0; padding: 0 0.875rem; border-radius: 2rem; background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); color: var(--muted); font: 600 0.9375rem/1 system-ui, 'Noto Sans TC', sans-serif; }
+.page .local-ask { display: block; margin: -0.5rem 0 1.25rem; }
+.my-voice { display: flex; align-items: center; gap: 0.5rem; }
+.my-voice .voice { flex: 1; min-width: 0; }
+.my-voice .local-ask { margin: 0; }
+.make-voice form { display: grid; gap: 0.5rem; }
+.make-voice :is(input, textarea) { width: 100%; box-sizing: border-box; min-height: 3rem; padding: 0.625rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 0.5rem; background: var(--paper); color: inherit; font: inherit; resize: vertical; }
+.local-zh { font: 400 1.0625rem/1.75 system-ui, 'Noto Sans TC', 'PingFang TC', sans-serif !important; }
+.page .local-zh { margin-top: -0.5em; padding-left: 0.875rem; border-left: 3px solid var(--marker); }
 .dictionary { margin: 0.5rem 0; border-block: 1px solid var(--rule); text-align: left; cursor: auto; }
 .dictionary summary { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; font-weight: 600; cursor: pointer; }
 .dictionary summary::-webkit-details-marker { display: none; }

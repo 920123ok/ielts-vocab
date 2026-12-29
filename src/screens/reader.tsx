@@ -16,6 +16,7 @@ import { WordsRead } from '../read/words-read';
 import { stopSpeaking } from '../speech/speak';
 import { useWide } from '../lib/wide';
 import { useStudyTime } from '../study/use-study-time';
+import { LocalZh } from './local-zh';
 import { Colours, LineEditor, LineList, PenBar, type Pen } from './line-tools';
 import { WordSheet, type Selection } from './word-sheet';
 
@@ -84,6 +85,7 @@ function Paragraph({ block, index, note, state, selection, marks, showZh, onHard
       ))}
       {block.zh && !showZh && <button type="button" class="zh-toggle" aria-label="這段的中文" aria-expanded={open} onClick={() => setOpen(!open)}>中</button>}
     </Tag>
+    {!block.zh && block.kind === 'text' && <LocalZh text={block.text} label="翻譯這段" />}
     {block.zh && (open || showZh) && <p class="translation" lang="zh-Hant-TW">{block.zh}</p>}
     </>
   );

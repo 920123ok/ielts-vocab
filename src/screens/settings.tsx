@@ -13,8 +13,9 @@ import { MODELS } from '../read/models';
 import { geminiKey, getPrefs, setGeminiKey, setPrefs, usePrefs } from '../lib/prefs';
 import { SEED_CARDS } from '../data/seed';
 import { CLIP_VOICES } from '../speech/clips';
-import { speak, useSpeaking, useSystemVoices } from '../speech/speak';
-import { isBritish } from '../speech/voice';
+import { speak, useSpeaking, useSystemVoices, voiceProblem } from '../speech/speak';
+import { ACCENTS, byAccent } from '../speech/accents';
+import { MyVoices } from './my-voices';
 
 const SAMPLE = SEED_CARDS.find((card) => card.word === 'mitigate')!.example;
 
@@ -228,8 +229,11 @@ function Touch() {
 export function Settings() {
   const { slow, voice } = usePrefs();
   const system = useSystemVoices();
-  const british = system.filter(isBritish);
-  const others = system.filter((v) => !isBritish(v));
+  const key = geminiKey.use();
+  const problem = voiceProblem.use();
+  const [british, ...others] = [...byAccent(system)].sort((a, b) => Number(b.label === '英國') - Number(a.label === '英國'));
+  const hasBritish = british?.label === '英國';
+  const rest = hasBritish || !british ? others : [british, ...others];
   const row = (v: SpeechSynthesisVoice) => (
     <VoiceOption key={v.voiceURI} id={`system:${v.voiceURI}`} name={v.name} note={v.localService ? v.lang : `${v.lang}，需要網路`} />
   );
@@ -243,15 +247,28 @@ export function Settings() {
       <h2>發音</h2>
       <p class="lead">點一個聲音就會試聽，並設為預設。</p>
       <fieldset>
+        <legend>聽力練習</legend>
+        <VoiceOption id="mix" name="每次換一種口音" note={key ? '八種口音輪流' : '用這台裝置有的口音'} />
+      </fieldset>
+      {key ? (
+        <fieldset>
+          <legend>Gemini 真人感語音</legend>
+          {ACCENTS.map(({ id, label }) => <VoiceOption key={id} id={`gemini:${id}`} name={label} note={['GB', 'AU', 'NZ', 'US'].includes(id) ? '雅思會考' : ''} />)}
+          {problem && <p class="problem" role="alert">{problem}這次先用裝置語音唸。</p>}
+          <p class="gloss">唸的文字會傳給 Google。唸過的存在這台裝置，再聽不用網路，也不再花用量。第一次唸要等一下。</p>
+          <MyVoices option={(id, name) => <VoiceOption key={id} id={`my:${id}`} name={name} note="自訂" />} />
+        </fieldset>
+      ) : <p class="gloss">在下面貼上 Gemini 金鑰，就有更像真人的語音，口音有英國、澳洲、紐西蘭、美國、加拿大、愛爾蘭、南非和印度。</p>}
+      <fieldset>
         <legend>內建</legend>
         {CLIP_VOICES.map((v) => <VoiceOption key={v.id} id={v.id} name={v.label} note={v.note} />)}
         <p class="gloss">50 張示範卡使用。其他文字會改用這台裝置的英式語音。</p>
       </fieldset>
-      {british.length > 0 && <fieldset><legend>這台裝置的英式語音</legend>{british.map(row)}</fieldset>}
-      {others.length > 0 && (
-        <details open={others.some((v) => voice === `system:${v.voiceURI}`)}>
-          <summary>其他英文口音（{others.length}）</summary>
-          <fieldset><legend class="hidden">其他英文口音</legend>{others.map(row)}</fieldset>
+      {hasBritish && <fieldset><legend>這台裝置的英式語音</legend>{british.voices.map(row)}</fieldset>}
+      {rest.length > 0 && (
+        <details open={rest.some((group) => group.voices.some((v) => voice === `system:${v.voiceURI}`))}>
+          <summary>其他英文口音（{rest.reduce((sum, group) => sum + group.voices.length, 0)}）</summary>
+          {rest.map((group) => <fieldset key={group.label}><legend>{group.label}</legend>{group.voices.map(row)}</fieldset>)}
         </details>
       )}
       <label class="switch">

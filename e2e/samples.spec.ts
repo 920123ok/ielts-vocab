@@ -73,9 +73,11 @@ test('聽力一打開就有示範，點了就能播，回來看得到練到哪',
   await expect(list.getByRole('button').first()).toBeVisible();
   expect(await list.getByRole('listitem').count()).toBeGreaterThan(20);
   await page.getByText('雅思題型', { exact: true }).click();
-  await expect(list.getByRole('listitem')).toHaveCount(8);
+  await expect(list.getByRole('listitem')).toHaveCount(16);
   await list.getByRole('button', { name: /Renting a Flat/ }).click();
   const room = page.getByRole('dialog', { name: '聽力' });
+  await expect(room.getByRole('button', { name: '對答案' })).toBeVisible();
+  await room.getByText('聽', { exact: true }).click();
   await expect(room).toContainText('Good morning, Harbour Lettings');
   await expect.poll(() => room.locator('video').evaluate((audio: HTMLVideoElement) => audio.duration)).toBeGreaterThan(90);
   await room.getByRole('button', { name: '關閉' }).click();
@@ -92,4 +94,35 @@ test('填空可以按數字鍵作答', async ({ page }) => {
   const names = await room.locator('.word-bank button').evaluateAll((buttons) => buttons.map((button) => button.firstChild!.textContent));
   await page.keyboard.press(String(names.indexOf('It is often claimed that') + 1));
   await expect(room.locator('.word-bank')).toHaveAccessibleName(/第 2 格/);
+});
+
+test('聽力可以作答、對答案、重聽有答案的那一句，關掉再開還在', async ({ page }) => {
+  await shelf(page, '聽力');
+  await page.getByText('雅思題型', { exact: true }).click();
+  const item = page.getByRole('list', { name: '聽力示範' }).getByRole('button', { name: /Welcome to the Transport Museum/ });
+  await expect(item).toContainText('10 題');
+  await item.click();
+  const room = page.getByRole('dialog', { name: '聽力' });
+  // 作答時看不到逐字稿
+  await expect(room).not.toContainText('Good morning, everyone');
+  await room.getByText('a tram depot').click();
+  await room.getByText('the green tram').click();
+  await room.getByLabel('第 4 題').selectOption('café');
+  await room.getByLabel('第 8 題').fill('City travel.');
+  // Enter 跳下一格，不會交卷
+  await page.keyboard.press('Enter');
+  await expect(room.getByLabel('第 9 題')).toBeFocused();
+  await page.keyboard.type('front gate');
+  await room.getByRole('button', { name: '關閉' }).click();
+  await page.reload();
+  await page.getByText('聽力', { exact: true }).click();
+  await item.click();
+  await expect(room.getByLabel('第 9 題')).toHaveValue('front gate');
+  await room.getByRole('button', { name: '對答案' }).click();
+  await expect(room.getByRole('status')).toHaveText('3 / 10 答對');
+  await expect(room).toContainText('back gate');
+  await room.getByRole('button', { name: '重聽第 9 題的答案' }).click();
+  await expect.poll(() => room.locator('video').evaluate((audio: HTMLVideoElement) => audio.currentTime)).toBeGreaterThan(60);
+  await room.getByRole('button', { name: '關閉' }).click();
+  await expect(item).toContainText('答對 3 / 10');
 });

@@ -66,7 +66,13 @@ async function work(db: Db, id: string): Promise<ImportJob | undefined> {
     total: (total) => save({ total }),
   };
   // 認字要好幾秒，手機螢幕關掉就會停
-  const awake = await navigator.wakeLock?.request('screen').catch(() => null);
+  let awake: WakeLockSentinel | null | undefined;
+  const stay = async () => {
+    // 切到別的 app 會自動放掉，回來要再拿一次
+    if (document.visibilityState === 'visible') awake = await navigator.wakeLock?.request('screen').catch(() => null);
+  };
+  await stay();
+  document.addEventListener('visibilitychange', stay);
   try {
     if (job.tries >= TRIES) await save({ status: 'failed', failure: 'stuck' });
     else {
@@ -89,6 +95,7 @@ async function work(db: Db, id: string): Promise<ImportJob | undefined> {
     if (!(error instanceof ImportError)) console.error(error);
     await save({ status: 'failed', failure: error instanceof ImportError ? error.reason : 'storage' }).catch(console.error);
   } finally {
+    document.removeEventListener('visibilitychange', stay);
     void awake?.release();
   }
   return job;

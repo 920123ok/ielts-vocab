@@ -11,6 +11,7 @@ import { Picture } from './picture';
 import { VideoRoom } from './video-room';
 
 const ACCENT = { 1: '生活對話', 2: '生活獨白', 3: '課業討論', 4: '學術演講' } as const;
+type Quizzes = typeof import('../listen/quiz');
 const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
 
 export function Videos({ library }: { library: ReadyLibrary }) {
@@ -24,6 +25,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   const [over, setOver] = useState(false);
   const [problem, setProblem] = useState('');
   const [samples, setSamples] = useState<Sample[]>([]);
+  const [quizzes, setQuizzes] = useState<Quizzes | null>(null);
   const [group, setGroup] = useState('');
   const form = useRef<HTMLDialogElement>(null);
   const refresh = async () => setVideos(await listVideos(db));
@@ -92,11 +94,14 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   };
   const own = videos?.filter((video) => !isSample(video)) ?? [];
   const practised = new Map(videos?.map((video) => [video.id, video]));
-  const shown = samples.filter(({ part, topic }) => !group || (group === 'ielts' ? part : topic === group));
+  const shown = samples.filter(({ id, topic }) => !group || (group === 'ielts' ? quizzes?.QUIZZES.has(id) : topic === group));
 
   useEffect(() => {
     void refresh();
-    loadSamples().then(setSamples, (error: unknown) => {
+    Promise.all([loadSamples(), import('../listen/quiz')]).then(([list, quiz]) => {
+      setQuizzes(quiz);
+      setSamples(list);
+    }, (error: unknown) => {
       console.error(error);
       setProblem('拿不到聽力示範。連上網路後再試一次。');
     });
@@ -148,6 +153,8 @@ export function Videos({ library }: { library: ReadyLibrary }) {
       <ul class="entries examples" aria-label="聽力示範">
         {shown.map((sample) => {
           const before = practised.get(sampleId(sample));
+          const quiz = quizzes?.QUIZZES.get(sample.id);
+          const total = quiz && quizzes!.questionsOf(quiz).length;
           return (
             <li key={sample.id} class="entry">
               <button type="button" class="row article-row" onClick={() => void start(sample)}>
@@ -155,15 +162,15 @@ export function Videos({ library }: { library: ReadyLibrary }) {
                 <span>
                   <span class="word" lang="en">{sample.title}</span>
                   {sample.zh && <span>{sample.zh}</span>}
-                  <span class="gloss">{sample.part ? `Section ${sample.part} ${ACCENT[sample.part]}　英國口音` : 'VOA　美國口音，慢速'}　{Math.max(1, Math.round(sample.seconds / 60))} 分鐘</span>
-                  {before && <span class="tags"><span data-done={before.line >= before.lines.length - 1}>{before.line >= before.lines.length - 1 ? '練完了' : `練到第 ${before.line + 1} 句，共 ${before.lines.length} 句`}</span></span>}
+                  <span class="gloss">{sample.part ? `Section ${sample.part} ${ACCENT[sample.part]}　英國` : sample.by ? '加拿大大學教材' : 'VOA　美國，慢速'}　{Math.max(1, Math.round(sample.seconds / 60))} 分鐘{total ? `　${total}\u00a0題` : ''}</span>
+                  {before?.quiz?.done ? <span class="tags"><span data-done="true">答對 {quizzes!.scoreOf(quiz!, before.quiz.answers)} / {total}</span></span> : before && <span class="tags"><span data-done={before.line >= before.lines.length - 1}>{before.line >= before.lines.length - 1 ? '練完了' : `練到第 ${before.line + 1} 句，共 ${before.lines.length} 句`}</span></span>}
                 </span>
               </button>
             </li>
           );
         })}
       </ul>
-      {samples.length > 0 && <p class="gloss">雅思題型的稿子由 AI 撰寫、電腦合成語音。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
+      {samples.length > 0 && <p class="gloss">題目由 AI 撰寫。Section 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
 
       <dialog ref={form} class="quick source" aria-label="加入素材">
         <form class="quick-body" onSubmit={(event) => { event.preventDefault(); setShow(null); if (link.trim()) void go(link); }}>
@@ -202,6 +209,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           key={open.id}
           library={library}
           video={open}
+          quiz={isSample(open) ? quizzes?.QUIZZES.get(open.id.replace('sample-', '')) : undefined}
           onClose={() => {
             setOpen(null);
             void refresh();

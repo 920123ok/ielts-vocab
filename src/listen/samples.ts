@@ -3,12 +3,14 @@ import type { Topic } from '../types';
 import type { Line } from './transcript';
 import type { Video } from './videos';
 
-/** 聽力示範。part 是雅思聽力的第幾部分，沒有就是 VOA。 */
+/** 聽力示範。part 是雅思聽力的第幾部分；沒有 part 也沒有 by 就是 VOA。 */
 export interface Sample {
   id: string;
   title: string;
   zh?: string;
   part?: 1 | 2 | 3 | 4;
+  /** UBC 的大學英語教材。 */
+  by?: 'ubc';
   topic: Topic;
   pic: string;
   tier: Tier;

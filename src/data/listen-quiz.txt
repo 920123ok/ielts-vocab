@@ -1,0 +1,324 @@
+# flat
+= gap | Harbour Lettings: flat on Mill Road
+Floor: [second/2nd @ on the second floor]
+Rent: £[640/six hundred and forty @ rent is six hundred] a month
+Included in the rent: [water @ Water is included]
+Not provided: a [washing machine @ isn't a washing machine]
+Bus number: [18/eighteen @ number eighteen bus]
+Available from: [1 April/1st April/April 1/April 1st/first of April/1st of April/the first of April @ first of April]
+Day of the viewing: [Saturday @ Let's say Saturday]
+Name: Daniel [Whitlock @ W, H, I, T]
+Bring: photo identification and proof of [address/his address/your address @ proof of your address]
+Deposit: one month's [rent @ deposit is one month]
+
+# course
+= gap | Riverside College: evening classes
+Course wanted: [photography @ join the photography course]
+Class day: [Tuesday/Tuesdays @ Tuesday would suit you best]
+Length of the course: [8/eight @ lasts for eight weeks] weeks
+First class: 14 [September @ fourteenth of September]
+Price for local residents: £[95/ninety five @ it's ninety-five]
+Proof of address: for example a [bank letter @ such as a bank letter]
+Equipment: a camera with [manual controls @ camera with manual controls]
+Meeting place: room 12, behind the [library @ behind the library]
+Place kept without payment for: [3/three @ keep your place for three] days
+Places left: [3/three @ we have eleven]
+
+# museum
+= pick
+? What was the building first used as? @ tram depot
+- a railway station
+* a tram depot
+- a bus factory
+? Who saved the building? @ local volunteers saved it
+- the city council
+- a transport company
+* a group of volunteers
+? What should visitors not touch? @ don't touch the red one
+- the electric bus
+* the red tram
+- the green tram
+= match | café | toilets | workers' gallery | family gallery
+On the left of the entrance hall > café @ café is on your left
+At the far end, past the shop > toilets @ café is on your left
+Upstairs on the right > workers' gallery @ about the people who worked here
+Upstairs on the left > family gallery @ gallery on the left is for families
+= gap | Today's events
+Film at 11 o'clock: about the future of [city travel @ future of city travel]
+Bus ride: leaves from the [back gate @ back gate at noon] at noon
+Number of seats on the bus: [30/thirty @ only thirty seats]
+
+# volunteers
+= gap | Oakfield Park volunteers
+Trees planted each autumn: about [400/four hundred @ four hundred young trees]
+Most planting is on the [northern/north @ northern edge] edge, after a storm
+Wildlife watchers write down birds and [butterflies @ birds and butterflies]
+Weekend helpers work at the information [hut @ information hut]
+= pick
+? What matters most to Helen in a volunteer? @ Only that you're reliable
+- having a lot of free time
+* being reliable
+- knowing about wildlife
+? What will the training morning include? @ a little first aid
+* first aid
+- how to use maps
+- tree names
+? What do volunteers have to bring? @ wear strong boots
+- gloves
+- a waterproof jacket
+* strong boots
+= gap | What volunteers get
+Free [parking @ free parking]
+[20/twenty @ discount of twenty] % off in the café
+A reply within a [week @ reply within a week]
+
+# project
+= pick
+? What was wrong with the first idea for the topic? @ topic is too wide
+* It was too wide.
+- Another group had chosen it.
+- There was no data on it.
+? Why do they choose the area near the paper mill? @ easy to reach
+- The mill is still working.
+- Doctor Patel lives there.
+* It is easy to get to.
+? How will they collect the samples? @ five points along the bank
+- three points, five visits
+* five points, three visits
+- five points, one visit
+? Why won't they interview local people? @ double the amount of work
+- Nobody would agree to talk.
+- The interviews would not be useful.
+* It would take too much work.
+= match | Tom | the woman | both
+Introduction and maps > Tom @ introduction and the maps
+Method and results > the woman @ take the method and the results
+Conclusion > both @ write the conclusion together
+= gap | Dates
+First draft ready by 20 [November @ twentieth of November]
+Doctor Patel needs it by the [10th/10/tenth @ needs it by the tenth]
+First day of sampling: this [Saturday @ start sampling this Saturday]
+
+# feedback
+= pick
+? Which part of the report is the strongest? @ method is the strongest
+- the discussion
+* the method
+- the introduction
+? What is the professor's main concern? @ My main concern is the discussion
+- There were too few students.
+* Maya's data does not prove a cause.
+- The sleep records are not accurate.
+? What does the professor suggest for a future study? @ leave their phones outside
+* Half of the students keep phones out of the bedroom.
+- All of the students stop using phones.
+- The study should last for a year.
+= gap | Changes to make
+Number of students in the study: [40/forty @ chose the forty students]
+Second graph: turn it into a [table/simple table @ simple table]
+References: add some more [recent @ few more recent ones] ones
+Search the library [database @ library database]
+Length: about [300/three hundred @ three hundred words over] words too long
+Shorten the [introduction @ shorten the introduction]
+Send the new version by [Friday @ new version by Friday]
+
+# bees
+= gap | How bees find their way
+Bees use the position of the [sun @ use the position of the sun]
+They also need a sense of [time @ sense of time]
+On cloudy days they need only a small patch of [blue sky @ patch of blue sky]
+A young bee learns what its [home/hive @ what its home looks like] looks like
+Later it remembers trees, buildings and the edges of [fields @ edges of fields]
+Bees judge distance by how fast the [ground @ ground seems to pass] passes
+In a narrow [tunnel @ narrow tunnel], bees thought they had flown further
+The [angle @ angle of the dance] of the dance shows direction
+= pick
+? What can some farm chemicals do to bees? @ damage a bee's memory
+- change their dance
+- stop them seeing colours
+* harm their memory
+? Why are engineers interested in bees? @ so little computing power
+* Bees find their way with very little brain power.
+- Bees can carry heavy loads.
+- Bees send signals to satellites.
+
+# concrete
+= gap | The story of concrete
+The Romans mixed lime, pieces of stone and volcanic [ash @ volcanic ash]
+Some Roman [harbour walls/harbor walls @ harbour walls] still stand today
+A new cement appeared in England in the [1820s/eighteen twenties @ eighteen twenties]
+It was named after the [stone @ named after the stone] of Portland
+A French [gardener @ French gardener] put steel inside concrete
+Making cement: limestone is heated to about [1450/1,450/fourteen hundred and fifty @ fourteen hundred and fifty] degrees
+Share of the world's emissions: about [8/eight @ eight per cent] %
+= pick
+? How can buildings use less concrete? @ easier to design a thick
+- by making them lower
+* by using thin, curved floors
+- by using more timber
+? What did recent studies of Roman concrete find? @ small lumps of lime
+- It contains steel.
+- It is waterproof.
+* It can repair its own cracks.
+
+# wine
+= gap | Hit a Note Winery
+Number of locations now: [3/three @ three different locations]
+Special feature: [music @ produce music onsite] is made at the winery
+The vibrations help to [ferment @ help ferment the wine] the wine
+= pick
+? Why did Alex start a winery? @ nothing unique about them
+- There were few wineries in the area.
+* Other wineries had nothing special.
+- The family already owned a vineyard.
+? What caused problems in the first year? @ smoke from wildfires
+* smoke and cold weather
+- too few customers
+- a mistake by staff
+? What happened in the second year? @ lost an entire batch
+- The winery moved.
+- The price of wine fell.
+* A whole batch of wine was lost.
+? How should a new business find customers, according to Alex? @ word of mouth
+- by lowering its prices
+* through loyal customers who tell others
+- by advertising on the radio
+
+# violet
+= gap | Violet Fashion
+Company started in [2005 @ started off in 2005]
+First products: comfortable clothing for [men @ comfortable clothing for men]
+First exports went to [Europe @ exports to Europe]
+Next step: clothing for [women @ clothing for women]
+= pick
+? What helped the company to reach the next level? @ people invest
+- a famous designer
+* money from investors
+- moving to a bigger city
+? What does Joan say about mistakes? @ we learn from them
+- The company rarely makes them.
+- They cost too much money.
+* The company learns from them.
+? What is one of the company's goals? @ customer service
+* the best customer service
+- the lowest prices in Canada
+- a shop in every city
+
+# coffee
+= gap | OK Coffee
+Started at a local farmers' [market @ small shack]
+Each shop has a mini [library @ mini library]
+Theme of the shops: the [1950s/50s/nineteen fifties @ always loved the 1950s]
+The shop has an old [dog @ lovely old dog] that likes customers
+Community meetings are on a [Thursday/Thursdays @ on a Thursday]
+At first, the coffee came only from [Brazil @ Brazilian coffee]
+Coffee now comes from [6/six @ six different countries] countries
+Number of shops now: [4/four @ four different locations]
+Other shops: the airport and the local [university @ one at the local university]
+= pick
+? How did the owner feel when the business first grew? @ stressful at first
+- proud
+* stressed
+- bored
+? What does the owner hope for in the future? @ leading coffee chain
+* to be the leading coffee chain in Canada
+- to become a multinational company
+- to sell the business
+
+# parks
+= match | Gros Morne | Aulavik | both
+Has rocks from the earth's mantle > Gros Morne @ earth’s mantle
+Has only about 12 visitors a year > Aulavik @ 12 visitors
+Can only be reached by air > Aulavik @ only accessible by air
+Has a plateau > both @ both places have a plateau
+Has waterfalls and many lakes > Gros Morne @ whereas Aulavik does not
+= gap | Notes
+Length of the holiday: one [week @ one week vacation]
+Size of Gros Morne: [1805/1,805 @ 1,805 square] square kilometres
+The plateau in Aulavik rises about [450 @ 450m] metres above sea level
+= pick
+? What do they decide to do at the end? @ Banff National park
+- visit Aulavik
+- stay at home
+* look at two other parks
+
+# banff
+= match | Banff | Mount Revelstoke | both
+Is much smaller > Mount Revelstoke @ 260 square
+Is a good place for cross-country skiing > Mount Revelstoke @ cross-country skiing
+Has hot springs > both @ some hot springs too
+Has a real glacier to visit > Banff @ see a real glacier
+Costs less > Mount Revelstoke @ a lot cheaper
+= gap | Notes
+Visitors to Banff each year: up to [4/four @ four million visitors] million
+Lake Louise is about [54 @ 54km] km from the town of Banff
+Water in hot springs is full of [minerals @ full of minerals] that are good for the skin
+The ice sheet at Revelstoke was about [1400/1,400 @ 1400 metres] metres thick
+= pick
+? Which park do they choose? @ hit up Mount Revelstoke
+- Banff
+* Mount Revelstoke
+- They cannot agree.
+
+# snow
+= gap | Big White Ski Resort
+Distance from Kelowna: [56 @ 56 kms] km
+Height of the ice climbing wall: [60 @ 60-foot] feet
+Beginner ticket: $[29 @ only $29]
+= gap | Telemark Nordic Club
+Drive from downtown Kelowna: [30/thirty @ 30 minute drive] minutes
+Number of trails: over [17/seventeen @ over 17 trails]
+Warm up by the [fire @ by a fire] in the lodge
+Day pass: $[8/eight @ only $8]
+
+# printing
+= gap | History of 3D printing
+1892: idea of making [maps @ maps created with layers] in layers
+2002: scientists made a working [kidney @ functional kidney]
+2008: first printed prosthetic [leg @ prosthetic leg]
+2009: printers became more [affordable @ became more affordable]
+= gap | How it works
+First, you need a [blueprint/design @ you need a blueprint]
+The printer puts thin layers of [plastic @ tiny layers of plastic] onto a plate
+= pick
+? What has a German company printed? @ chess
+- shoes
+* chess pieces
+- jewellery
+? Which use at home does the speaker describe first? @ cable management
+* keeping cables tidy
+- making kitchen tools
+- growing plants
+? Which use interests the speaker most? @ humanitarian uses that really
+- commercial
+- domestic
+* humanitarian
+? How long does it take to print the walls of a house? @ walls of a house
+- 12 hours
+* 24 hours
+- one week
+
+# plastic
+= gap | Plastic in the oceans
+Waves and [currents/ocean currents @ waves and ocean currents] break plastic into small pieces
+Animals found dead: whales, turtles and [seabirds/sea birds @ whales, seabirds]
+Many fish now contain a small amount of [mercury @ amount of mercury]
+= pick
+? What did Boyan Slat notice while diving? @ more plastic in the places
+- The fish were sick.
+* There was more plastic than fish.
+- The water was too warm.
+? What did he do to start his organization? @ dropped out of university
+* He left university.
+- He sold his first company.
+- He asked his teachers for money.
+? What does his system use to catch plastic? @ using ocean currents
+- large ships
+- trained divers
+* ocean currents
+? Why is "reduce" the most important of the three Rs? @ not guaranteed that all plastic
+- It costs less.
+* Not all plastic will be recycled.
+- It is easier for businesses.
+= gap | In schools
+Beeswax wraps can replace plastic [bags @ replacement of plastic bags]

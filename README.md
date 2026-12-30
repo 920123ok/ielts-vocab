@@ -52,6 +52,8 @@ node generate.mjs bm_george    # 英式男聲
 
 ## 重做聽力示範
 
+聽力題目在 `src/data/listen-quiz.txt`，每題都記下答案出自哪一句。UBC 錄音的稿子在 `scripts/listen/ubc.txt`。
+
 雅思題型的稿子在 `scripts/listen/talks.txt`，自己寫的，用同一套 Kokoro 錄音。VOA 的音檔直接從 VOA 播放，這裡只存每句的時間：先聽寫出每個字的時間，再對回官方稿子，對不上 85% 的不收。
 
 ```sh
@@ -90,6 +92,7 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 - 範文和雅思題型的聽力稿：AI 撰寫，不是官方內容。原稿在 `src/data/essay-models.txt`、`scripts/listen/talks.txt`
 - 改作文：[ELLIPSE Corpus](https://github.com/scrosseye/ELLIPSE-Corpus)（Crossley 等，2023），CC BY 4.0，選六篇，只調整過空白
 - 聽力示範：[VOA Learning English](https://learningenglish.voanews.com/)，公有領域
+- 聽力的大學教材：[UBC Okanagan School of Education](https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/)（Ronan Scott 等），[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。剪出八段、調整音量、照錄音修正稿子，並加上題目；`public/listen/` 裡這八段和它們的題目同樣以 CC BY-NC-SA 4.0 釋出
 - 照片認字：[Tesseract.js](https://github.com/naptha/tesseract.js)，Apache 2.0。Word 檔：[mammoth.js](https://github.com/mwilliamson/mammoth.js)，BSD-2-Clause
 
 - 發音：[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache 2.0

@@ -229,6 +229,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           key={open.id}
           library={library}
           video={open}
+          script={lectures.find(({ id }) => id === open.id)?.script}
           quiz={isSample(open) ? quizzes?.QUIZZES.get(open.id.replace('sample-', '')) : undefined}
           onClose={() => {
             setOpen(null);

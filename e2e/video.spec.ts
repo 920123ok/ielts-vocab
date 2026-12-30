@@ -264,3 +264,10 @@ test('選主題時，大學影片也只剩那個主題', async ({ page }) => {
   await expect(list).toContainText('Law and Literature in Japan');
   await expect(list).not.toContainText('The Science of Shampoo');
 });
+
+test('有官方文字稿的影片，可以直接打開文字稿', async ({ page }) => {
+  await shelf(page);
+  await page.getByText('大學影片', { exact: true }).click();
+  await page.getByRole('list', { name: '大學影片' }).getByRole('button', { name: /Unlocking the Housing Crisis/ }).click();
+  await expect(page.getByRole('dialog', { name: '聽力' }).getByRole('link', { name: '官方文字稿' })).toHaveAttribute('href', /housing-crisis/);
+});

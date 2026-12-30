@@ -30,12 +30,14 @@ interface Props {
   video: Video;
   /** 檔案不在這台裝置上。 */
   lost: boolean;
+  /** 學校放文字稿的網頁。 */
+  script?: string | undefined;
   onLines: (lines: Line[], heardTo?: number) => void;
   onFile: (file: File) => Promise<void>;
 }
 
 /** 還沒有字幕：自動聽寫，或自己給一份。邊聽寫邊能練。 */
-export function GetLines({ db, video, lost, onLines, onFile }: Props) {
+export function GetLines({ db, video, lost, script, onLines, onFile }: Props) {
   const key = geminiKey.use();
   const job = useRef<AbortController | null>(null);
   /** null 是沒在做；part 是做到幾成，還不知道就是 null。 */
@@ -126,8 +128,9 @@ export function GetLines({ db, video, lost, onLines, onFile }: Props) {
       {!some && <p class="word">還沒有字幕</p>}
       {problem && <p class="problem" role="alert">{problem}</p>}
       <div class="ways">
+        {script && !some && <a class="button" href={script} target="_blank" rel="noreferrer">官方文字稿</a>}
         {!youtube && <button type="button" onClick={() => void hear(false)}>{some ? '繼續聽寫' : '自動聽寫'}<small>免費，在這台裝置上做</small></button>}
-        <button type="button" disabled={!key} class={youtube ? '' : 'second'} onClick={() => void hear(true)}>{some ? '用 Gemini 繼續' : '用 Gemini 聽寫'}<small>{!key ? '先到設定貼金鑰' : youtube ? '影片網址會傳給 Google' : '聲音會傳給 Google'}</small></button>
+        <button type="button" disabled={!key} class={youtube && !script ? '' : 'second'} onClick={() => void hear(true)}>{some ? '用 Gemini 繼續' : '用 Gemini 聽寫'}<small>{!key ? '先到設定貼金鑰' : youtube ? '影片網址會傳給 Google' : '聲音會傳給 Google'}</small></button>
       </div>
       {!some && (
         <div class="ways">

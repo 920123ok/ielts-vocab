@@ -88,3 +88,78 @@ toh9kTvc4_A | 健康 | DNA, RNA and Cancer | DNA、RNA 與癌症
 tvU0TvoWVNQ | 科技 | Principles of Computing: Programming Basics | 寫程式的基礎（2026）
 sRIhdyKNyuk | 科技 | AI Agents: What Are They and How Do They Work? | 什麼是 AI 代理人（2026）
 vFJCgzuEkmY | 科技 | Machine Learning in Production: Correctness and Risk | AI 產品的正確與風險（2026）
+# sydney
+GQevAjFqCXg | 健康 | Women's Health for Sale | 健康檢測廣告可信嗎 | 2026/womens-health
+PxeYplIPA60 | 健康 | Unravelling Addiction and the Mind | 人為什麼會上癮 | 2026/addiction-and-the-mind
+skUtHeSIq6o | 健康 | Slow Ageing | 讓大腦慢點老
+GEajkkQtNTw | 健康 | Medical Moonshots | 醫學的大膽嘗試
+KYFGhBUTsNQ | 健康 | Music on Your Mind | 音樂能延緩大腦退化嗎 | 2024/music-and-dementia
+kLBjwhXihks | 健康 | Setting the Mental Health Agenda | 心理健康怎麼排上政策 | 2024/alastair-campbell-on-mental-health-agenda
+ACSNamBiZqA | 健康 | Extreme Heat and Human Health | 極端高溫與健康 | 2022/extreme-heat-and-human-health
+VEJclZWIFcQ | 健康 | How Do Our Minds Work? | 大腦怎麼運作
+E2LYXsGjTG0 | 健康 | How AI Is Changing Medical Practice | AI 怎麼改變看病
+tNdF-YPxMo4 | 環境 | Ocean Imaginaries: Sharks and Whales | 我們怎麼看鯊魚和鯨魚 | 2026/ocean-imaginaries
+ZHQwDGGaz-c | 環境 | Wild Weather, Lost Land and Persistent Pollutants | 澳洲的環境現況 | 2022/emma-johnston-state-of-the-environment
+tonLMZMBAQs | 環境 | Nanotechnology and Renewable Energy | 奈米科技與再生能源 | 2023/nanotechnology-and-renewable-energy
+4GtY6_VmZTc | 科技 | A Matter of Life and Tech | AI 時代，人文還重要嗎 | 2026/a-matter-of-life-and-tech
+Zow64fNUYCs | 科技 | Rise of the Machines: How Worried Should We Be? | 該多擔心 AI
+is8jF-dloJ0 | 科技 | The End of Everything | 宇宙會怎麼結束
+HfT6Yq77lDo | 科技 | The James Webb Space Telescope and Climate Change | 韋伯太空望遠鏡與氣候 | 2022/peter-tuthill-karl-kruszelnicki-invisible-infared
+NmEWyeXjYtA | 教育 | Empowering Girls and Women in Education | 讓女孩能上學 | 2022/kakenya-ntaiya-women-and-education
+dweiBbp-W-k | 教育 | Spotting Fake Science | 揪出造假的科學
+ATAJM77lX1U | 社會 | The Loneliness Epidemic | 孤獨成了流行病
+O1Ppot9TzV8 | 社會 | Unlocking the Housing Crisis | 住房危機怎麼解 | 2023/housing-crisis
+YfasyblqQuM | 社會 | Disinformation | 假訊息
+4KFzdFJlPnU | 經濟 | Critical Minerals: The Global Race for Resources | 各國搶關鍵礦物
+7LQE5zRM9D8 | 經濟 | How Can We Better Measure National Progress? | 國家進步怎麼衡量 | 2024/mental-wealth
+RzkUw5vw1QM | 文化 | Is Storytelling Essential to Innovation? | 創新需要說故事嗎
+tEKcRJICE3U | 文化 | The Art of Good Health and Wellbeing | 藝術讓人更健康 | 2024/arts-health-and-wellbeing
+miX39Xciw0k | 文化 | Bringing Back Sydney's Nightlife | 找回雪梨的夜生活 | 2022/bringing-back-sydney-nightlife-culture
+# penn
+4s7alcqbtC8 | 經濟 | Does a 4-Day Workweek Increase Productivity? | 週休三日會更有效率嗎
+IJkIPPs68q0 | 經濟 | The Hidden Cost of Remote Work | 遠距工作的隱藏成本
+sT2De7uUK-c | 經濟 | Working in the Office vs. Remotely | 進辦公室還是遠距
+P7o0otryyI4 | 經濟 | Does Making More Money Make You Happier? | 錢越多越快樂嗎
+S6wseHqgg9g | 經濟 | Should You Buy a House? | 買房還是租房
+splVJ-YwUIo | 經濟 | What Causes a Recession? | 經濟衰退怎麼來的
+8gtPxe40aYM | 經濟 | Today's Hiring Attitudes | 老闆現在怎麼徵才
+jch4N9Fu6V0 | 科技 | Why Consumers Forgive Humans But Not AI | 人犯錯可以原諒，AI 不行
+aKB_0z9SLfA | 科技 | No AI Can Replace Human Leadership | AI 取代不了的領導力
+tbD_N3CE6jc | 教育 | Self-Control: Why Your Situation Matters | 自制力靠環境
+3sEHboV3Krs | 教育 | How Successful People Think | 成功的人怎麼達成目標
+gFnGZMad6Js | 社會 | How Health and Technology Are Changing Norms | 壽命和科技改變了人生順序
+# mcgill
+osjx3dWhC5I | 環境 | Environment Public Lecture: Gernot Wagner | 氣候經濟學
+CzAQGNDZfUQ | 環境 | Annual Public Lecture: Gina McCarthy | 前美國環保署長談環境
+JLeVesZ7nv0 | 環境 | Restoring Ecological Function from Seed to Landscape | 從種子修復生態
+# waterloo
+pWnXt9OWW88 | 社會 | Finding Our Future City: Health, Housing and Humanity | 未來城市：健康、住房與人
+WnTIEnpXqMw | 社會 | Waterloo: A 15-Minute City | 15 分鐘城市
+QGxMZFONvfY | 社會 | Connecting the Dots on Energy Poverty | 付不起電費的人
+# anu
+m8xVumKUjFk | 環境 | Go Hard or Go Slow on Climate Change? | 減碳該快還是該慢
+# tum
+agTIs-2o1yE | 環境 | Following the Money Pipeline | 誰出錢蓋油管
+# gresham
+WGQOe5oqSMU | 健康 | Food- and Drink-Borne Diseases | 從食物和水傳染的病 | food-diseases
+hekEMqUiyIo | 健康 | What Can We Do About Rising Obesity? | 肥胖增加怎麼辦 | rising-obesity
+L-AFJDcoeZA | 健康 | The Neuroscience of Sleep and Its Disorders | 睡眠與睡眠障礙 | neuroscience-sleep
+O9N9q8i3J1c | 健康 | Health after Earthquakes, Volcanoes and Tsunamis | 天災之後的健康問題 | earthquakes-volcanoes
+svYAAf23xKE | 健康 | AI as Therapist? | AI 能當心理師嗎（2026） | ai-therapist
+vocvz6N6faI | 環境 | Microplastics: Public Health Myth or Menace? | 塑膠微粒真的有害嗎 | microplastics-health
+I2oHmy1LJeU | 環境 | The Geopolitical Risks of Climate Change | 氣候變遷與國際衝突 | climate-geopolitics
+I0JF45J31oA | 環境 | An Ocean of Air | 空氣像一片海洋（2026） | ocean-air
+KVzcJBb_wHs | 科技 | Mars Missions: Early Discoveries | 火星任務的新發現 | mars-2021
+B9BuURaY4UU | 科技 | AI Will Be Your Overlord: Better Than You? | AI 會比你強嗎 | ai-better
+7vIKkmK5lMU | 科技 | Who's Afraid of Robots? | 人類迷戀機器人的歷史 | afraid-robots
+j_dSQQwpoR8 | 教育 | Dyslexia and Language: Disorder or Difference? | 閱讀障礙 | dyslexia-language
+Bni42PX7C-Y | 教育 | Education and Its Limits | 多念書就夠了嗎（2026） | education-limits
+S88iexRHLUk | 社會 | Can AI Protect Children Online? | AI 能保護上網的孩子嗎 | ai-children
+Tzf2nE2Ay1o | 社會 | Sustainable Energy in Refugee Camps | 難民營的電從哪裡來 | refugee-energy
+rc_GcJZjigo | 社會 | The Value of Public Space | 公共空間的價值 | public-space
+slkDHpyLu6I | 經濟 | How Psychology Hacks Your Money Decisions | 心理怎麼影響你花錢 | outsmart-system-how-psychology-hacks-your-money-decisions
+mMS7BxGKeH0 | 經濟 | The Economics of Work and Technology | 科技會搶走工作嗎 | economics-work
+WtE0trXodXo | 經濟 | Economics and Artificial Intelligence | 經濟學怎麼看 AI（2026） | economics-ai
+Q5-j_t003Lc | 文化 | Music of Animals | 動物會做音樂嗎 | music-animals
+nkJ2PRbbdmM | 文化 | Music of Sleep and Dreams | 睡眠與夢的音樂（2026） | music-sleep
+-07ZNkvqjDs | 文化 | The Lost Cities and Amazing Heritage of Kenya | 肯亞消失的古城 | kenya-cities

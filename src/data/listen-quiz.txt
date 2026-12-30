@@ -846,3 +846,113 @@ Usual time limit for going to court: [six/6 @ you'll have six years] years
 * The owner can no longer make a claim.
 - The owner has to pay the thief.
 - The owner must prove its age.
+
+# bob-crash
+= gap | The morning at the speaker's house
+Bob was travelling to a [conference @ en route to a conference] in a nearby state
+The speaker woke up fully when she heard a [crash @ then I hear a crash]
+Bob was found lying on the [floor @ lying on the floor]
+The ambulance seemed to arrive in [three/3 @ I felt like three minutes] minutes
+= pick
+? What did the ambulance team find? @ can't find anything wrong
+* nothing wrong with him
+- a problem with his heart
+- signs that he had hit his head
+? How did Bob get to the hospital? @ you could drive him yourself
+- by ambulance
+- by taxi
+* in the speaker's car
+? What was most of the time at the hospital spent on? @ mostly waiting
+- answering questions
+* waiting
+- filling in forms
+? What did the speaker tell the doctor before she left? @ you should check Bob's brain
+* to look at Bob's brain
+- to let Bob go home
+- to call her at work
+
+# bob-clues
+= pick
+? What was strange about Bob's directions? @ no, you turn right
+- He sent them along a longer road.
+* He gave the wrong turn from his own house.
+- He could not remember where Cambridge was.
+? What happened in Bob's hometown? @ get to the grocery store
+* He could not find the way to the shop.
+- He forgot what he needed to buy.
+- He got lost on the way to work.
+= gap | More signs
+The speaker saw a poster at a conference in [Germany @ a conference in Germany]
+The poster said getting lost can be an early sign of [Alzheimer's/Alzheimers/Alzheimer @ early sign of Alzheimer's]
+The speaker did not believe it, partly because Bob was not that [old @ Bob wasn't that old]
+Bob still had a high-powered [job @ a very high-powered job]
+= pick
+? Why does the speaker say she should have known better? @ I should have known better
+- Bob had told her about his illness.
+- A doctor had already warned her.
+* She studies how parts of the brain do different things.
+? What does her research show? @ can work just fine
+* One part can fail while the others still work.
+- Clever people get ill later in life.
+- Damage always spreads to the whole brain.
+
+# why-music
+= gap | Music and people
+Every human [culture @ every human culture] that has been studied has some kind of music
+Flutes found by archaeologists were made of [bone @ 40,000-year-old bone flutes]
+Some people think singing came before [language @ singing evolved before language]
+Babies are sensitive to melody and [beat @ sensitive to beat and melody]
+Music sales last year: $[43 @ $43 billion in sales] billion
+= pick
+? Why is singing probably older than flutes? @ don't have to make anything
+- Old songs have been written down.
+- Animals can sing too.
+* People need no tools to sing.
+? How did Darwin describe the ability to make music? @ amongst the most mysterious
+* as one of our most mysterious abilities
+- as something every culture invents
+- as a skill that is useful every day
+? What did Darwin think music was for? @ endeavored to charm each other
+- scaring away animals
+* attracting a partner
+- calming young children
+
+# step-in
+= gap | Public finance
+The course looks at the role of the [government @ role of the government] in the economy
+It is organised around [four/4 @ the four questions of public finance] questions
+The main example used is health [insurance @ which is health insurance]
+Something has to go wrong with the market first: a market [failure @ some kind of market failure]
+= pick
+? Why does the speaker mention large screen TVs? @ just means some people have chosen
+- Many Americans pay too much for them.
+* Not buying something does not prove the market is broken.
+- The government should help people buy them.
+? What is his example of an externality? @ I get you all sick
+- A patient pays for a drug that fails.
+- A company raises its prices.
+* A person who is not vaccinated makes others ill.
+? When do market failures arise? @ do not align with private
+* when private and social costs and benefits differ
+- when too many firms sell the same thing
+- when prices fall too quickly
+
+# why-stars-shine
+= gap | How old is the sun?
+People first thought the sun was burning like a lump of [coal @ like a lump of coal]
+Helmholtz thought the energy came from [gravity/gravitational @ gravitational contraction]
+By his calculation the sun could burn for [20/twenty @ burn for 20 million years] million years
+Lord Kelvin measured how fast the Earth was [cooling @ the cooling rate of the Earth]
+= pick
+? Why was the first idea wrong? @ human history had already extended
+* The sun would have burned out too soon.
+- The sun is too far away.
+- The sun has no oxygen.
+? What did Becquerel point out? @ being warmed by radioactive decay
+- The Earth is cooling faster than Kelvin thought.
+- The sun is losing weight.
+* Radioactivity also warms the Earth.
+? What was the paradox? @ but the sun was only
+- The sun was hotter than the Earth's centre.
+* The Earth seemed far older than the sun.
+- The stars were all the same age.

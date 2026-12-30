@@ -244,9 +244,10 @@ test('網址或字幕不對會說清楚；字幕可以放進我的書', async ({
   await expect(page.getByRole('button', { name: /^Storm at Sea/ })).toBeVisible();
 });
 
+const enter = async (page: Page, ...tiles: RegExp[]) => { for (const name of tiles) await page.locator('.shelf').filter({ hasText: name }).click(); };
 test('大學影片點了就播，片名用清單上的，下次在我的素材裡', async ({ page }) => {
   await shelf(page);
-  await page.getByText('大學影片', { exact: true }).click();
+  await enter(page, /大學影片/, /科技/, /材料與發明/);
   const list = page.getByRole('list', { name: '大學影片' });
   await expect(page.getByRole('list', { name: '聽力示範' })).toHaveCount(0);
   await list.getByRole('button', { name: /The Science of Shampoo/ }).click();
@@ -255,12 +256,13 @@ test('大學影片點了就播，片名用清單上的，下次在我的素材�
   await expect.poll(() => calls(page)).toBeDefined();
   await page.waitForTimeout(500);
   await room.getByRole('button', { name: '關閉' }).click();
+  for (let step = 0; step < 3; step += 1) await page.getByRole('button', { name: '返回' }).click();
   await expect(page.getByRole('list', { name: '我的素材' }).getByRole('button', { name: /^The Science of Shampoo/ })).toBeVisible();
 });
 
-test('選主題時，大學影片也只剩那個主題', async ({ page }) => {
+test('先選主題，再選大學影片，只剩那個主題', async ({ page }) => {
   await shelf(page);
-  await page.getByText('文化', { exact: true }).click();
+  await enter(page, /文化/, /大學影片/, /生活與交流/);
   const list = page.getByRole('list', { name: '大學影片' });
   await expect(list).toContainText('Law and Literature in Japan');
   await expect(list).not.toContainText('The Science of Shampoo');
@@ -268,7 +270,7 @@ test('選主題時，大學影片也只剩那個主題', async ({ page }) => {
 
 test('有官方文字稿的影片，可以直接打開文字稿', async ({ page }) => {
   await shelf(page);
-  await page.getByText('大學影片', { exact: true }).click();
+  await enter(page, /大學影片/, /社會/, /城市與住房/);
   await page.getByRole('list', { name: '大學影片' }).getByRole('button', { name: /Unlocking the Housing Crisis/ }).click();
   await expect(page.getByRole('dialog', { name: '聽力' }).getByRole('link', { name: '官方文字稿' })).toHaveAttribute('href', /housing-crisis/);
 });

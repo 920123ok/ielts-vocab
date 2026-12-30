@@ -52,7 +52,19 @@ node generate.mjs bm_george    # 英式男聲
 
 ## 重做聽力示範
 
-聽力題目在 `src/data/listen-quiz.txt`，每題都記下答案出自哪一句。UBC、牛津、MIT、耶魯錄音的稿子在 `scripts/listen/ubc.txt`、`oxford.txt`、`mit.txt`、`yale.txt`。
+聽力題目在 `src/data/listen-quiz.txt`，每題都記下答案出自哪一句。
+
+Part 1 到 4 的題目由 `tests/quiz.test.ts` 照下面的規矩檢查。規矩整理自雅思官方公開的樣題（[機考樣題](https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test)、[2023 樣題集](https://ielts.org/cdn/Sample-tests/ielts-listening-sample-tasks-2023.pdf)、[考試調整用樣卷](https://ielts.org/cdn/ielts-access-arrangements-sample-tests/ielts-listening-extra-time/ielts-listening-access-arrangements-extra-time-question-paper.pdf)）和 [Field (2008)](https://ielts.org/cdn/Research/cognitive-validity-of-lecture-based-question-in-ielts-listening-paper-field-2008.pdf)：
+
+- 每段 10 題，順序跟著錄音。
+- 三個選項在錄音裡都提到過，錯的選項也要標出是哪一句。
+- 題目換句話說；填空的答案照錄音原字。
+- 選項庫、配對、選兩個都多給幾個用不到的選項。
+- 字數限制照答案算，寫法跟考卷一樣。
+
+題目和錄音稿都是自己寫的，官方題目只放連結。
+
+UBC、牛津、MIT、耶魯錄音的稿子在 `scripts/listen/ubc.txt`、`oxford.txt`、`mit.txt`、`yale.txt`。
 
 雅思題型的稿子在 `scripts/listen/talks.txt`，自己寫的，用同一套 Kokoro 錄音。VOA 的音檔直接從 VOA 播放，這裡只存每句的時間：先聽寫出每個字的時間，再對回官方稿子，對不上 85% 的不收。
 

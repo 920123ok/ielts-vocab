@@ -145,3 +145,189 @@ A: So what can be done? One approach is to replace part of the cement with waste
 A: A third approach is simply to use less. Many buildings contain far more concrete than they need, because it is easier to design a thick, flat floor than a thin, curved one. Computer models are beginning to change that.
 A: And some researchers are returning to the Romans. Recent studies suggest that small lumps of lime in the old mixture allow cracks to repair themselves when water enters. If we can copy that effect, our buildings might last much longer.
 A: To sum up, concrete made the modern city possible, and changing the way we make it will be one of the great engineering tasks of this century.
+
+# hotel | 1 | 1 | 文化 | hotel | Booking a Seaside Hotel | 電話訂飯店
+A bf_alice
+B am_michael
+A: Good afternoon, Cliff View Hotel. How may I help you?
+B: Hello. I'd like to book a room for the second weekend in June, please.
+A: Certainly. So that would be arriving on Friday the twelfth?
+B: Actually, I can't get away until Saturday. So arriving on the thirteenth, and staying for three nights.
+A: Lovely. And how many people is it for?
+B: Two adults and one child. My daughter is six.
+A: Then I'd recommend a family room. We have one facing the garden at ninety-five pounds a night, or one with a sea view at a hundred and fifteen.
+B: Oh, we'd love to see the sea. Let's go for that one.
+A: Of course. Breakfast is included in the price, but dinner isn't. You can book dinner separately in the restaurant.
+B: We'll probably eat in the town. My wife is allergic to nuts, by the way. Is that a problem at breakfast?
+A: Not at all. I'll make a note for the kitchen.
+B: Thank you. We're coming by car. Do you have parking?
+A: There are only a few spaces here, so most guests use the car park behind the church. It costs eight pounds a day.
+B: That's fine. Is there anything for children to do if it rains?
+A: The hotel has an indoor swimming pool, and there's an aquarium ten minutes away on foot.
+B: She'll love that. What time can we check in?
+A: From three o'clock. If you arrive earlier, you can leave your bags at reception.
+B: Great. Shall I give you my name?
+A: Yes, please.
+B: It's Peter Hanley. That's H, A, N, L, E, Y.
+A: Thank you, Mr Hanley. I'll send you an email with all the details.
+
+# lost-bag | 1 | 1 | 社會 | backpack | A Bag Left on the Train | 火車上掉了包包
+A bm_daniel
+B af_bella
+A: Lost property office, good morning.
+B: Hi. I think I left my bag on a train yesterday evening.
+A: I'm sorry to hear that. Let me take some details. Which train were you on?
+B: The one from Bristol to London. It left at twenty past six.
+A: And do you remember where you were sitting?
+B: In coach C, I think. I'd booked coach B, but it was full of people, so I moved.
+A: Okay. Can you describe the bag for me?
+B: It's a small backpack. It's dark green, with a brown leather strap.
+A: What was inside it?
+B: My laptop was with me, luckily. But there was a camera in the bag, and my glasses, and a library book.
+A: Is there anything that would help us know it's yours?
+B: Yes, there's a label on the front with a picture of a fox.
+A: That's very useful. When you got off the train, did you notice that it was missing?
+B: No. I only noticed when I got home. I'd put it on the shelf above my seat and forgot all about it.
+A: That happens a lot. Now, can I have your surname?
+B: It's Moreno. M, O, R, E, N, O.
+A: And a phone number?
+B: It's oh seven seven, four one nine, two eight five.
+A: Thank you. If we find it, we keep it for twenty-eight days. There's a charge of six pounds when you collect it.
+B: That's no problem. Where do I collect it?
+A: Our office is next to platform nine. We're closed on Sundays.
+B: Okay. I really hope that somebody handed it in.
+
+# gym | 1 | 1 | 健康 | person-lifting-weights | Joining a Sports Centre | 加入運動中心
+A af_nicole
+B bm_fable
+A: Hi there, welcome to Westfield Sports Centre. Are you interested in joining?
+B: Yes, I've just moved to the area. Could you tell me about the membership?
+A: Sure. There are two kinds. Full membership is forty-two dollars a month, and off-peak membership is twenty-seven.
+B: What does off-peak mean exactly?
+A: It means you can come on weekdays before four o'clock.
+B: I'm a nurse and I work at night, so that would suit me perfectly.
+A: Great. Off-peak it is. Have you used a gym before?
+B: Not for a long time. I hurt my knee two years ago, so I mostly swim now.
+A: In that case, you should meet one of our trainers first. It takes forty-five minutes, and it's free for new members.
+B: That sounds sensible. Can I do it this week?
+A: Let me see. There's a space on Wednesday at eleven.
+B: I'm asleep at eleven, I'm afraid. Is there anything in the afternoon?
+A: Yes, on Thursday at two.
+B: Perfect. What should I bring?
+A: Sports shoes and a bottle of water. We give you a towel. And you'll need a coin for the locker, but you get it back.
+B: Right. Are any classes included?
+A: Yoga and water exercise are included. For dance classes, you pay five dollars extra.
+B: I'd like to try the water exercise. Oh, how do I pay the monthly fee?
+A: By bank card. And we need a photo of you for the membership card. I can take it right now.
+B: My hair is a mess, but go ahead.
+
+# country-park | 2 | 2 | 環境 | national-park | A Visit to Elmwood Country Park | 郊野公園導覽
+A bf_emma
+A: Good morning, everybody, and welcome to Elmwood Country Park. My name is Helen, and I'm one of the rangers here. Before you set off, let me tell you a little about the park and help you find your way around.
+A: The land was a private farm until nineteen seventy-four, when the owner gave it to the town. Since then we've planted more than nine thousand trees. People often ask me about the lake. It looks natural, but it was actually dug by hand to provide water for the cows.
+A: Now, please have a look at your map. We're standing at the main entrance, at the bottom of the map. The main path goes straight up from here to the lake.
+A: If you've brought your own lunch, the picnic area is very close. It's just inside the entrance, on the left of the main path.
+A: If you'd rather buy something, there's a café. Walk up the main path to the crossroads, turn left, and keep going right to the end of that path. You'll see the café in front of you.
+A: You can hire bicycles as well. For those, turn right at the crossroads instead, and go to the end of the path. The bicycles are kept in a red wooden building.
+A: Families usually ask about the playground. Go straight over the crossroads towards the lake, and it's immediately on your left, before you reach the water.
+A: And finally, my favourite place, the bird hide. It's on the far side of the lake, so you'll need to walk all the way round. It's worth it, because you can see the whole lake from there.
+A: A few rules before you go. Dogs are welcome, but please keep them on a lead near the lake, because birds are nesting there at the moment. Swimming isn't allowed, because the water is much colder than it looks.
+A: The gates close at half past seven this evening. If you're still inside after that, you'll have to ring the number on the gate, and I'll have to come back in my slippers to let you out. Enjoy your day.
+
+# library-tour | 2 | 2 | 教育 | books | Finding Your Way Around the Library | 圖書館新生導覽
+A am_adam
+A: Hello, and welcome to the university library. I know it's your first week and you've been given a lot of information already, so I'll keep this short.
+A: First, the plan of the ground floor. You've just come in through the main door, at the bottom of the plan, and the information desk is right in front of you, in the middle of the room.
+A: If you need complete silence, use the quiet study room. As you come in, turn left, and it's in the corner nearest to the door.
+A: If you want to talk, we have group study rooms. They're also on the left-hand side, but in the far corner, past the magazines. You have to book them online.
+A: The computers are directly behind the information desk, against the far wall. There are sixty of them, and they're usually all busy by ten in the morning.
+A: On the right-hand side, there's a small café in the corner nearest to the door. Please don't take hot drinks any further than that.
+A: The printers are on the right as well. They're halfway along the wall, between the café and the stairs.
+A: Now, borrowing books. You can take out up to fifteen books at a time, and you can keep them for three weeks. If nobody else has asked for a book, we renew it automatically, so you don't have to do anything.
+A: We stopped charging fines two years ago. But if somebody is waiting for your book and you don't return it, we'll block your card until you do.
+A: The most useful thing I can tell you is this. Every subject has its own librarian. You can book half an hour with them, and they'll show you how to find articles for your essays. Last year, only one student in ten did that, and most of them told us that they wished they'd come sooner.
+
+# food-festival | 2 | 2 | 文化 | cooking | The Harbour Food Festival | 港口美食節介紹
+A bm_lewis
+A: And now some news for anybody who loves eating. The Harbour Food Festival is back next weekend, and I'm here to tell you what's new.
+A: The festival began eleven years ago as a small fish market. This year, we're expecting around twenty thousand visitors, so we've had to move. It won't be in the market square any more. You'll find us in the old shipyard, beside the river.
+A: Because of the crowds, please don't drive. There's a free bus from the railway station every fifteen minutes. If you come by bicycle, there's a guarded place to leave it.
+A: Entry is free on Friday evening. On Saturday and Sunday, adult tickets are nine pounds, and children under twelve don't pay.
+A: What can you do there? Well, on Friday evening, there's live music with bands from four different countries.
+A: On Saturday, the highlight is the cooking competition. Ten local people will each have forty minutes to make a dish with only five ingredients. Last year's winner was a retired bus driver, who made an amazing onion soup.
+A: Sunday is for families. Children can learn to make bread, and take it home with them. You need to sign up for that at the tent near the entrance, because places are limited.
+A: We're also trying to be greener. There won't be any plastic plates or cups this year. You pay two pounds for a proper cup, and you get your money back when you return it. And any food that isn't sold will go to a charity that feeds homeless people.
+A: One last thing. We still need volunteers, especially to clean up on Sunday night. You'll get a free T-shirt and a hot meal. If you're interested, please send us an email by Tuesday.
+
+# choose-module | 3 | 2 | 教育 | graduation-cap | Choosing a Course for Next Year | 討論下學年選課
+A af_sarah
+B bm_george
+A: Hey, James. Have you decided which optional courses you're taking next year?
+B: Not yet. I have to choose two, and there are four that look interesting. What about you?
+A: I've signed up for Marketing already. So let's talk about yours. What are the four?
+B: The first one is Business Law. I went to the introduction last week, and it was well taught. But there's an awful lot of reading.
+A: Yes, my sister took it. She said the reading took her about ten hours a week.
+B: That's too much for me, with my job at the weekend. Then there's Data Analysis.
+A: Isn't that all mathematics?
+B: That's what I expected, but no. Most of it is learning to use the software, and the lecturer said that beginners are welcome. Lots of employers ask for it, too.
+A: That sounds really useful. I'd definitely take that one.
+B: I think I will. The third is Consumer Psychology. It's about why people buy things. The topic is fascinating, but the whole grade depends on one exam at the end.
+A: Oh, I'd hate that. If you had a bad day, you'd lose everything.
+B: Exactly. And I never do my best in exams. The last one is Business Ethics. There's no exam at all. You write two essays and give a talk.
+A: You're good at talking.
+B: I suppose so. The only problem is that it's taught at eight o'clock on Monday mornings.
+A: Is that really worse than an exam?
+B: You're right. I'd rather lose some sleep. So those are my two courses, then.
+A: Great. You know that you have to hand in the form by the end of this month?
+B: Yes, but first it needs a signature from my tutor, and she's only in her office on Wednesdays.
+A: Then you'd better go tomorrow. And if you change your mind, you can still switch courses in the first two weeks of the term.
+B: That's good to know. Thanks, Emily.
+
+# food-waste | 3 | 2 | 環境 | wastebasket | A Study of Food Waste | 討論廚餘研究
+A am_liam
+B bf_alice
+A: So, Priya, our presentation on food waste is next Thursday. Shall we go through what we've got?
+B: Good idea. I was surprised by our results. I'd expected that the biggest problem would be food left on plates. But most of the waste happened in the kitchen, before the food was even served.
+A: I know. And the canteen manager was surprised as well. She'd always blamed the students.
+B: We should start the talk with that. It'll make people listen.
+A: Agreed. Now, we have to explain our method clearly. Last time, Doctor Lowe said that nobody could follow it.
+B: Then let's show it as a simple chart. What did we do first?
+A: First, we asked the canteen staff for permission. Then we put out three bins, each in a different colour.
+B: Right. And every evening, after the canteen closed, we weighed each bin.
+A: Then we wrote the numbers in a spreadsheet. We did that for ten days.
+B: And after that, we interviewed the cooks, to find out the reasons behind the numbers.
+A: The last step was testing one change. The canteen offered smaller portions for a week.
+B: That's clear enough for anybody. What did the cooks say was the main reason for the waste?
+A: They never know how many students are coming, so they cook too much, just to be safe.
+B: So our main suggestion should be an app where students order their lunch in advance.
+A: Hmm. I like it, but it'd be expensive. What about asking them to look at last year's sales first? That costs nothing.
+B: That's more realistic. Let's recommend that, and mention the app as an idea for the future.
+A: Good. One weakness is that we only studied one canteen. Somebody's going to ask about that.
+B: Yes. Let's admit it ourselves before they do. Who's going to speak first?
+A: You start, because you explain things better. I'll answer the questions at the end.
+B: Fine. Let's practise on Tuesday, so that we have a day left to fix things.
+
+# museum-work | 3 | 3 | 文化 | classical-building | Looking Back on Work Experience | 和老師談博物館實習
+A bf_isabella
+B am_michael
+A: Come in, Ben. So, you've finished your six weeks at the city museum. How did it go?
+B: Really well, thanks. It wasn't what I'd imagined, though. I thought I'd be looking after old objects, but I spent most of my time talking to visitors.
+A: And how did you feel about that?
+B: At first, I was terrified. By the end, it was the part that I enjoyed the most.
+A: That's interesting. In your report, you say that you changed something in one of the rooms.
+B: Yes, in the room about the history of the harbour. I noticed that visitors walked straight through it. They stayed for less than two minutes on average.
+A: Did you find out why?
+B: I watched them for a few days. I'd assumed that they were bored by the subject. But in fact the labels were hung too low, and the writing was tiny, so people gave up.
+A: So what did you do?
+B: I rewrote five of the labels in larger letters, and I started each one with a question. After that, people stayed about twice as long.
+A: That's an excellent piece of work. But I do have one criticism of the report. You describe what you did very well, but you hardly mention what other researchers have found.
+B: I wasn't sure if there was anything on such a small subject.
+A: There's a great deal. Start with the book by Serrell on museum labels. It's in the library.
+B: I'll look at it today. Should I cut something to make room for it?
+A: You could shorten the section on the history of the museum. It's well written, but it doesn't help your argument.
+B: Fair enough. And should I keep the photographs?
+A: Definitely. They make the change easy to understand. Just check that you have permission if there are any visitors in them.
+B: I hadn't thought of that. I'll ask the museum.
+A: One more thing. Have you thought about what you'd like to do after your degree?
+B: I used to want to do research. But now I'm thinking of training as a teacher. The school groups were wonderful.
+A: Then mention that at the end. It shows what you've learned about yourself.

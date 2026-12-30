@@ -2,184 +2,184 @@
 mk-L-uAGc6g | 教育 | Learning a Foreign Language Is Simple | 會多國語言的生物學家談學語言
 DzGtjeDRA1U | 教育 | The Challenges, Joys and Heartbreak of Giving Presentations | 上台報告的難處與樂趣
 DhTWePoVZtE | 教育 | Introduction to the World of Scientific Publishing | 科學論文怎麼出版
-UwL4zm8qpp8 | 環境 | Fossil Coral Reefs as a Window into the History of Sea Level | 從珊瑚化石看海平面
-g8GnaWJYhHw | 科技 | The Science of Shampoo | 洗髮精的科學
-Gz6FYDOiCmI | 科技 | What's the Smell? A Scent of a Molecule | 氣味從哪裡來
-d_jqTEkBpNg | 科技 | Adventures in the Nanoworld | 奈米世界
-koSNNkfyI4I | 科技 | Science Communication and Public Relations | 科學家怎麼向大眾說明
-vMv1o0zvQTE | 健康 | Understanding and Managing Stress | 認識壓力、處理壓力
-uILXKVfacug | 健康 | Perceived Stress and Sleep Quality Among University Students | 大學生的壓力與睡眠
-rcLc5Al-J2c | 健康 | Is Pessimism Actually Shortening Your Life? | 悲觀會讓人短命嗎
-SRMQph7I0v0 | 健康 | Plants and Insects Help Us Understand Human Infertility | 植物和昆蟲幫人了解不孕
-Xv74pmvnk48 | 社會 | Attachment Theory and Primates | 從猴子看人的依附關係
-DdhJ9UJ_Zl8 | 社會 | Labour Migration and Development | 移工與發展
-E-I2fKPaEjA | 社會 | Working in International Organizations | 在國際組織工作
-n-3iECJ4eJ0 | 經濟 | Corporate Law and Economic Inequality | 公司法與貧富差距
-VwhTXLanON4 | 文化 | Talking to People from Other Countries: Five Things to Consider | 和外國人聊天要注意的五件事
-qC11oVTZFbg | 文化 | Law and Literature in Japan | 從文學看日本的法律
-4ymFB-7kteU | 文化 | Connecting Maine and Aomori | 緬因州與青森的淵源
+UwL4zm8qpp8 | 環境／氣候與能源 | Fossil Coral Reefs as a Window into the History of Sea Level | 從珊瑚化石看海平面
+g8GnaWJYhHw | 科技／材料與發明 | The Science of Shampoo | 洗髮精的科學
+Gz6FYDOiCmI | 科技／材料與發明 | What's the Smell? A Scent of a Molecule | 氣味從哪裡來
+d_jqTEkBpNg | 科技／材料與發明 | Adventures in the Nanoworld | 奈米世界
+koSNNkfyI4I | 科技／材料與發明 | Science Communication and Public Relations | 科學家怎麼向大眾說明
+vMv1o0zvQTE | 健康／心理與睡眠 | Understanding and Managing Stress | 認識壓力、處理壓力
+uILXKVfacug | 健康／心理與睡眠 | Perceived Stress and Sleep Quality Among University Students | 大學生的壓力與睡眠
+rcLc5Al-J2c | 健康／心理與睡眠 | Is Pessimism Actually Shortening Your Life? | 悲觀會讓人短命嗎
+SRMQph7I0v0 | 健康／疾病與人體 | Plants and Insects Help Us Understand Human Infertility | 植物和昆蟲幫人了解不孕
+Xv74pmvnk48 | 社會／人與人群 | Attachment Theory and Primates | 從猴子看人的依附關係
+DdhJ9UJ_Zl8 | 社會／人與人群 | Labour Migration and Development | 移工與發展
+E-I2fKPaEjA | 社會／人與人群 | Working in International Organizations | 在國際組織工作
+n-3iECJ4eJ0 | 經濟／錢與貧富 | Corporate Law and Economic Inequality | 公司法與貧富差距
+VwhTXLanON4 | 文化／生活與交流 | Talking to People from Other Countries: Five Things to Consider | 和外國人聊天要注意的五件事
+qC11oVTZFbg | 文化／生活與交流 | Law and Literature in Japan | 從文學看日本的法律
+4ymFB-7kteU | 文化／歷史與古蹟 | Connecting Maine and Aomori | 緬因州與青森的淵源
 # delft
-t2znnbeCggg | 環境 | Urban Water Management in China: Sponge City | 中國的海綿城市
-2rSS801p288 | 環境 | Urban Heat Island Effect | 都市熱島
-B9m1j78JL8E | 環境 | Pluvial Flooding | 暴雨淹水
-ASiH8D970qk | 環境 | River Interventions | 治理河川
-wYM1e2ANUFU | 環境 | Case Study: The Waal River | 還地於河：荷蘭瓦爾河
-XySRIdM6zUo | 環境 | Case Study: River Aire | 還河流自然的樣子：瑞士艾爾河
-Czu3BC7SrFQ | 環境 | E-Waste, a Growing Problem | 越來越多的電子垃圾
-pTYin7jnWos | 環境 | Introduction to Plastic Recycling | 塑膠怎麼回收
-QWFPiDK_ZHw | 環境 | The Design of Reusable Packaging | 可重複使用的包裝
-ptc1q-YtXBg | 環境 | Textile to Textile Recycling | 舊衣變新衣
-U9yz6KKSS4M | 環境 | Citizen and Consumer: The Role of Individual Action | 個人行動有沒有用
-87AE54fLxG0 | 環境 | Citizens and Air Quality in Beijing | 北京市民與空氣品質
-hsMMXXFUn6k | 環境 | Energy Efficiency and Future Energy Use | 節能是關鍵
-MQHhEmxWsOQ | 環境 | The Road Towards Sustainable Airlines | 航空業怎麼減碳
-dF5n0EhKpqI | 科技 | Robots in Society | 社會中的機器人
-RMC-F76BNtg | 科技 | Empathy in Robots | 機器人有同理心嗎
-9fb_MENUfS4 | 科技 | Life-Saving Robots | 救命的機器人
-unVVta3jFnY | 科技 | Ethics of Robots in Retail | 商店機器人的倫理
-MvVCvboCBiM | 科技 | What Is an Exoskeleton? | 什麼是外骨骼
-yQldm8Rjw6g | 科技 | Case Study: Self-Driving Vehicles | 自駕車
-KXDTSCQsM5U | 科技 | History of Solar Energy | 太陽能的歷史
-1dbsBqA5EGw | 健康 | AI and Robotics in Healthcare | 醫療用的人工智慧與機器人
-jZl2rs16UKE | 健康 | Ageing as an Emergency in Slow Motion | 高齡化：慢動作的危機
-szbeTHZmY_s | 健康 | The Climate Proof City and Healthy Ageing | 熱島與長者健康
-C3CXhwJjnk4 | 健康 | Affordable Health Care in India | 印度的平價醫療
-d7wnkorkgms | 健康 | Co-creation for Healthy Food | 一起做出健康飲食
-IvraLeDW6-8 | 社會 | Drinking Water and Sanitation in Kampala | 坎帕拉的飲水與衛生
-CrFK7SW2hhc | 社會 | Inclusive Cities: Chicago | 芝加哥的居住隔離
-nv8ure2CVlw | 社會 | Inclusive Cities: Hong Kong | 香港的居住隔離
-s01Ke_jqxA0 | 社會 | Inclusive Cities: Johannesburg | 約翰尼斯堡的居住隔離
-Zg4Cq2pVjBk | 社會 | Social Housing in Chile | 智利的社會住宅
-i5-6rbqaASk | 社會 | Affordable Housing in China | 中國的平價住宅
-FfL-TEmv1Kw | 社會 | A Co-housing Project in Delft | 台夫特的共居社區
-AH2zsnH9RxA | 社會 | Smart Citizens in Smart Cities? | 智慧城市的市民
-zCRKvDyyHmI | 經濟 | The Principles of Circular Economy | 循環經濟的原則
-SkI5njLkpbI | 經濟 | Planned Obsolescence in a Circular Economy? | 故意做得不耐用
-mbFpgp7mPbM | 經濟 | Fairphone Case Study | 可以自己修的手機
-js88uJqfiDM | 經濟 | Frugal Innovation: A Business Perspective | 用很少資源做創新
-YzERoOCbZ1Y | 經濟 | Case Study: A CEO in Salary Negotiations | 談薪水
-uf8JEdfqrJs | 經濟 | EV Policy in the Netherlands | 荷蘭的電動車政策
-0FcXwXCi-YY | 文化 | The Food System of Hanoi | 河內的食物從哪裡來
-cyQjxmJTh84 | 文化 | Water in Our Lives | 生活中的水
-OQVvHo_iU04 | 文化 | The Role of Heritage in Water Development | 文化遺產與水
+t2znnbeCggg | 環境／水與河川 | Urban Water Management in China: Sponge City | 中國的海綿城市
+2rSS801p288 | 環境／氣候與能源 | Urban Heat Island Effect | 都市熱島
+B9m1j78JL8E | 環境／水與河川 | Pluvial Flooding | 暴雨淹水
+ASiH8D970qk | 環境／水與河川 | River Interventions | 治理河川
+wYM1e2ANUFU | 環境／水與河川 | Case Study: The Waal River | 還地於河：荷蘭瓦爾河
+XySRIdM6zUo | 環境／水與河川 | Case Study: River Aire | 還河流自然的樣子：瑞士艾爾河
+Czu3BC7SrFQ | 環境／污染與回收 | E-Waste, a Growing Problem | 越來越多的電子垃圾
+pTYin7jnWos | 環境／污染與回收 | Introduction to Plastic Recycling | 塑膠怎麼回收
+QWFPiDK_ZHw | 環境／污染與回收 | The Design of Reusable Packaging | 可重複使用的包裝
+ptc1q-YtXBg | 環境／污染與回收 | Textile to Textile Recycling | 舊衣變新衣
+U9yz6KKSS4M | 環境／污染與回收 | Citizen and Consumer: The Role of Individual Action | 個人行動有沒有用
+87AE54fLxG0 | 環境／污染與回收 | Citizens and Air Quality in Beijing | 北京市民與空氣品質
+hsMMXXFUn6k | 環境／氣候與能源 | Energy Efficiency and Future Energy Use | 節能是關鍵
+MQHhEmxWsOQ | 環境／氣候與能源 | The Road Towards Sustainable Airlines | 航空業怎麼減碳
+dF5n0EhKpqI | 科技／機器人與 AI | Robots in Society | 社會中的機器人
+RMC-F76BNtg | 科技／機器人與 AI | Empathy in Robots | 機器人有同理心嗎
+9fb_MENUfS4 | 科技／機器人與 AI | Life-Saving Robots | 救命的機器人
+unVVta3jFnY | 科技／機器人與 AI | Ethics of Robots in Retail | 商店機器人的倫理
+MvVCvboCBiM | 科技／機器人與 AI | What Is an Exoskeleton? | 什麼是外骨骼
+yQldm8Rjw6g | 科技／機器人與 AI | Case Study: Self-Driving Vehicles | 自駕車
+KXDTSCQsM5U | 科技／材料與發明 | History of Solar Energy | 太陽能的歷史
+1dbsBqA5EGw | 健康／醫療與公衛 | AI and Robotics in Healthcare | 醫療用的人工智慧與機器人
+jZl2rs16UKE | 健康／疾病與人體 | Ageing as an Emergency in Slow Motion | 高齡化：慢動作的危機
+szbeTHZmY_s | 健康／醫療與公衛 | The Climate Proof City and Healthy Ageing | 熱島與長者健康
+C3CXhwJjnk4 | 健康／醫療與公衛 | Affordable Health Care in India | 印度的平價醫療
+d7wnkorkgms | 健康／疾病與人體 | Co-creation for Healthy Food | 一起做出健康飲食
+IvraLeDW6-8 | 社會／城市與住房 | Drinking Water and Sanitation in Kampala | 坎帕拉的飲水與衛生
+CrFK7SW2hhc | 社會／城市與住房 | Inclusive Cities: Chicago | 芝加哥的居住隔離
+nv8ure2CVlw | 社會／城市與住房 | Inclusive Cities: Hong Kong | 香港的居住隔離
+s01Ke_jqxA0 | 社會／城市與住房 | Inclusive Cities: Johannesburg | 約翰尼斯堡的居住隔離
+Zg4Cq2pVjBk | 社會／城市與住房 | Social Housing in Chile | 智利的社會住宅
+i5-6rbqaASk | 社會／城市與住房 | Affordable Housing in China | 中國的平價住宅
+FfL-TEmv1Kw | 社會／城市與住房 | A Co-housing Project in Delft | 台夫特的共居社區
+AH2zsnH9RxA | 社會／城市與住房 | Smart Citizens in Smart Cities? | 智慧城市的市民
+zCRKvDyyHmI | 經濟／產業與資源 | The Principles of Circular Economy | 循環經濟的原則
+SkI5njLkpbI | 經濟／產業與資源 | Planned Obsolescence in a Circular Economy? | 故意做得不耐用
+mbFpgp7mPbM | 經濟／產業與資源 | Fairphone Case Study | 可以自己修的手機
+js88uJqfiDM | 經濟／產業與資源 | Frugal Innovation: A Business Perspective | 用很少資源做創新
+YzERoOCbZ1Y | 經濟／工作 | Case Study: A CEO in Salary Negotiations | 談薪水
+uf8JEdfqrJs | 經濟／產業與資源 | EV Policy in the Netherlands | 荷蘭的電動車政策
+0FcXwXCi-YY | 文化／生活與交流 | The Food System of Hanoi | 河內的食物從哪裡來
+cyQjxmJTh84 | 文化／生活與交流 | Water in Our Lives | 生活中的水
+OQVvHo_iU04 | 文化／歷史與古蹟 | The Role of Heritage in Water Development | 文化遺產與水
 # uci
-0ioMIKHZO0E | 環境 | What Is Air Pollution? | 什麼是空氣汙染
-nUHRobf6qJo | 環境 | Atmospheric Particles | 空氣中的懸浮微粒
-5aV4QoxRXH8 | 環境 | Stratospheric Ozone Depletion | 臭氧層破洞
-kxLtbWHeqy4 | 環境 | Anthropogenic Climate Change | 人類造成的氣候變遷
-aSdAW6VguKk | 環境 | Future Climate Change | 未來的氣候
-Fz5iWbcpEHY | 環境 | Permafrost | 永凍土
-xABK9J1tfi8 | 環境 | Implications of an Ice-Free Arctic Summer | 北極夏天沒有冰會怎樣
-yY4ZfPb6xP0 | 環境 | Earthquakes | 地震
-h65K1hAQG84 | 環境 | Volcanoes | 火山
-CuNgGhtCND8 | 環境 | Winds and Extreme Weather | 風與極端天氣
-seq-Wuxwba8 | 環境 | Freshwater | 淡水
-doDgL2wUg48 | 科技 | Steam Engines and Internal Combustion Engines | 蒸汽機與內燃機
-0VKRkASwdZ8 | 科技 | The Dawn of Science | 科學的開端
-FnWnRS8u4NU | 科技 | Telescopes: Extending Our Senses | 望遠鏡
-KZfYC80jK9I | 科技 | Water and Life on Mars | 火星上的水與生命
-QM2U4MD8pyQ | 科技 | Searching for Earth 2.0 | 尋找第二個地球
-toh9kTvc4_A | 健康 | DNA, RNA and Cancer | DNA、RNA 與癌症
+0ioMIKHZO0E | 環境／污染與回收 | What Is Air Pollution? | 什麼是空氣汙染
+nUHRobf6qJo | 環境／污染與回收 | Atmospheric Particles | 空氣中的懸浮微粒
+5aV4QoxRXH8 | 環境／氣候與能源 | Stratospheric Ozone Depletion | 臭氧層破洞
+kxLtbWHeqy4 | 環境／氣候與能源 | Anthropogenic Climate Change | 人類造成的氣候變遷
+aSdAW6VguKk | 環境／氣候與能源 | Future Climate Change | 未來的氣候
+Fz5iWbcpEHY | 環境／氣候與能源 | Permafrost | 永凍土
+xABK9J1tfi8 | 環境／氣候與能源 | Implications of an Ice-Free Arctic Summer | 北極夏天沒有冰會怎樣
+yY4ZfPb6xP0 | 環境／地球與天災 | Earthquakes | 地震
+h65K1hAQG84 | 環境／地球與天災 | Volcanoes | 火山
+CuNgGhtCND8 | 環境／地球與天災 | Winds and Extreme Weather | 風與極端天氣
+seq-Wuxwba8 | 環境／水與河川 | Freshwater | 淡水
+doDgL2wUg48 | 科技／材料與發明 | Steam Engines and Internal Combustion Engines | 蒸汽機與內燃機
+0VKRkASwdZ8 | 科技／材料與發明 | The Dawn of Science | 科學的開端
+FnWnRS8u4NU | 科技／太空 | Telescopes: Extending Our Senses | 望遠鏡
+KZfYC80jK9I | 科技／太空 | Water and Life on Mars | 火星上的水與生命
+QM2U4MD8pyQ | 科技／太空 | Searching for Earth 2.0 | 尋找第二個地球
+toh9kTvc4_A | 健康／疾病與人體 | DNA, RNA and Cancer | DNA、RNA 與癌症
 # cmu
-sRIhdyKNyuk | 科技 | AI Agents: What Are They and How Do They Work? | 什麼是 AI 代理人（2026）
+sRIhdyKNyuk | 科技／機器人與 AI | AI Agents: What Are They and How Do They Work? | 什麼是 AI 代理人（2026）
 # sydney
-GQevAjFqCXg | 健康 | Women's Health for Sale | 健康檢測廣告可信嗎 | 2026/womens-health
-PxeYplIPA60 | 健康 | Unravelling Addiction and the Mind | 人為什麼會上癮 | 2026/addiction-and-the-mind
-skUtHeSIq6o | 健康 | Slow Ageing | 讓大腦慢點老
-GEajkkQtNTw | 健康 | Medical Moonshots | 醫學的大膽嘗試
-KYFGhBUTsNQ | 健康 | Music on Your Mind | 音樂能延緩大腦退化嗎 | 2024/music-and-dementia
-kLBjwhXihks | 健康 | Setting the Mental Health Agenda | 心理健康怎麼排上政策 | 2024/alastair-campbell-on-mental-health-agenda
-ACSNamBiZqA | 健康 | Extreme Heat and Human Health | 極端高溫與健康 | 2022/extreme-heat-and-human-health
-VEJclZWIFcQ | 健康 | How Do Our Minds Work? | 大腦怎麼運作
-E2LYXsGjTG0 | 健康 | How AI Is Changing Medical Practice | AI 怎麼改變看病
-tNdF-YPxMo4 | 環境 | Ocean Imaginaries: Sharks and Whales | 我們怎麼看鯊魚和鯨魚 | 2026/ocean-imaginaries
-ZHQwDGGaz-c | 環境 | Wild Weather, Lost Land and Persistent Pollutants | 澳洲的環境現況 | 2022/emma-johnston-state-of-the-environment
-tonLMZMBAQs | 環境 | Nanotechnology and Renewable Energy | 奈米科技與再生能源 | 2023/nanotechnology-and-renewable-energy
-4GtY6_VmZTc | 科技 | A Matter of Life and Tech | AI 時代，人文還重要嗎 | 2026/a-matter-of-life-and-tech
-Zow64fNUYCs | 科技 | Rise of the Machines: How Worried Should We Be? | 該多擔心 AI
-is8jF-dloJ0 | 科技 | The End of Everything | 宇宙會怎麼結束
-HfT6Yq77lDo | 科技 | The James Webb Space Telescope and Climate Change | 韋伯太空望遠鏡與氣候 | 2022/peter-tuthill-karl-kruszelnicki-invisible-infared
+GQevAjFqCXg | 健康／疾病與人體 | Women's Health for Sale | 健康檢測廣告可信嗎 | 2026/womens-health
+PxeYplIPA60 | 健康／心理與睡眠 | Unravelling Addiction and the Mind | 人為什麼會上癮 | 2026/addiction-and-the-mind
+skUtHeSIq6o | 健康／疾病與人體 | Slow Ageing | 讓大腦慢點老
+GEajkkQtNTw | 健康／醫療與公衛 | Medical Moonshots | 醫學的大膽嘗試
+KYFGhBUTsNQ | 健康／心理與睡眠 | Music on Your Mind | 音樂能延緩大腦退化嗎 | 2024/music-and-dementia
+kLBjwhXihks | 健康／心理與睡眠 | Setting the Mental Health Agenda | 心理健康怎麼排上政策 | 2024/alastair-campbell-on-mental-health-agenda
+ACSNamBiZqA | 健康／醫療與公衛 | Extreme Heat and Human Health | 極端高溫與健康 | 2022/extreme-heat-and-human-health
+VEJclZWIFcQ | 健康／心理與睡眠 | How Do Our Minds Work? | 大腦怎麼運作
+E2LYXsGjTG0 | 健康／醫療與公衛 | How AI Is Changing Medical Practice | AI 怎麼改變看病
+tNdF-YPxMo4 | 環境／自然與生物 | Ocean Imaginaries: Sharks and Whales | 我們怎麼看鯊魚和鯨魚 | 2026/ocean-imaginaries
+ZHQwDGGaz-c | 環境／自然與生物 | Wild Weather, Lost Land and Persistent Pollutants | 澳洲的環境現況 | 2022/emma-johnston-state-of-the-environment
+tonLMZMBAQs | 環境／氣候與能源 | Nanotechnology and Renewable Energy | 奈米科技與再生能源 | 2023/nanotechnology-and-renewable-energy
+4GtY6_VmZTc | 科技／機器人與 AI | A Matter of Life and Tech | AI 時代，人文還重要嗎 | 2026/a-matter-of-life-and-tech
+Zow64fNUYCs | 科技／機器人與 AI | Rise of the Machines: How Worried Should We Be? | 該多擔心 AI
+is8jF-dloJ0 | 科技／太空 | The End of Everything | 宇宙會怎麼結束
+HfT6Yq77lDo | 科技／太空 | The James Webb Space Telescope and Climate Change | 韋伯太空望遠鏡與氣候 | 2022/peter-tuthill-karl-kruszelnicki-invisible-infared
 NmEWyeXjYtA | 教育 | Empowering Girls and Women in Education | 讓女孩能上學 | 2022/kakenya-ntaiya-women-and-education
 dweiBbp-W-k | 教育 | Spotting Fake Science | 揪出造假的科學
-ATAJM77lX1U | 社會 | The Loneliness Epidemic | 孤獨成了流行病
-O1Ppot9TzV8 | 社會 | Unlocking the Housing Crisis | 住房危機怎麼解 | 2023/housing-crisis
-YfasyblqQuM | 社會 | Disinformation | 假訊息
-4KFzdFJlPnU | 經濟 | Critical Minerals: The Global Race for Resources | 各國搶關鍵礦物
-7LQE5zRM9D8 | 經濟 | How Can We Better Measure National Progress? | 國家進步怎麼衡量 | 2024/mental-wealth
-RzkUw5vw1QM | 文化 | Is Storytelling Essential to Innovation? | 創新需要說故事嗎
-tEKcRJICE3U | 文化 | The Art of Good Health and Wellbeing | 藝術讓人更健康 | 2024/arts-health-and-wellbeing
-miX39Xciw0k | 文化 | Bringing Back Sydney's Nightlife | 找回雪梨的夜生活 | 2022/bringing-back-sydney-nightlife-culture
+ATAJM77lX1U | 社會／人與人群 | The Loneliness Epidemic | 孤獨成了流行病
+O1Ppot9TzV8 | 社會／城市與住房 | Unlocking the Housing Crisis | 住房危機怎麼解 | 2023/housing-crisis
+YfasyblqQuM | 社會／網路與媒體 | Disinformation | 假訊息
+4KFzdFJlPnU | 經濟／產業與資源 | Critical Minerals: The Global Race for Resources | 各國搶關鍵礦物
+7LQE5zRM9D8 | 經濟／錢與貧富 | How Can We Better Measure National Progress? | 國家進步怎麼衡量 | 2024/mental-wealth
+RzkUw5vw1QM | 文化／生活與交流 | Is Storytelling Essential to Innovation? | 創新需要說故事嗎
+tEKcRJICE3U | 文化／音樂與藝術 | The Art of Good Health and Wellbeing | 藝術讓人更健康 | 2024/arts-health-and-wellbeing
+miX39Xciw0k | 文化／生活與交流 | Bringing Back Sydney's Nightlife | 找回雪梨的夜生活 | 2022/bringing-back-sydney-nightlife-culture
 # penn
-4s7alcqbtC8 | 經濟 | Does a 4-Day Workweek Increase Productivity? | 週休三日會更有效率嗎
-IJkIPPs68q0 | 經濟 | The Hidden Cost of Remote Work | 遠距工作的隱藏成本
-sT2De7uUK-c | 經濟 | Working in the Office vs. Remotely | 進辦公室還是遠距
-P7o0otryyI4 | 經濟 | Does Making More Money Make You Happier? | 錢越多越快樂嗎
-S6wseHqgg9g | 經濟 | Should You Buy a House? | 買房還是租房
-splVJ-YwUIo | 經濟 | What Causes a Recession? | 經濟衰退怎麼來的
-8gtPxe40aYM | 經濟 | Today's Hiring Attitudes | 老闆現在怎麼徵才
-jch4N9Fu6V0 | 科技 | Why Consumers Forgive Humans But Not AI | 人犯錯可以原諒，AI 不行
-aKB_0z9SLfA | 科技 | No AI Can Replace Human Leadership | AI 取代不了的領導力
+4s7alcqbtC8 | 經濟／工作 | Does a 4-Day Workweek Increase Productivity? | 週休三日會更有效率嗎
+IJkIPPs68q0 | 經濟／工作 | The Hidden Cost of Remote Work | 遠距工作的隱藏成本
+sT2De7uUK-c | 經濟／工作 | Working in the Office vs. Remotely | 進辦公室還是遠距
+P7o0otryyI4 | 經濟／錢與貧富 | Does Making More Money Make You Happier? | 錢越多越快樂嗎
+S6wseHqgg9g | 經濟／錢與貧富 | Should You Buy a House? | 買房還是租房
+splVJ-YwUIo | 經濟／錢與貧富 | What Causes a Recession? | 經濟衰退怎麼來的
+8gtPxe40aYM | 經濟／工作 | Today's Hiring Attitudes | 老闆現在怎麼徵才
+jch4N9Fu6V0 | 科技／機器人與 AI | Why Consumers Forgive Humans But Not AI | 人犯錯可以原諒，AI 不行
+aKB_0z9SLfA | 科技／機器人與 AI | No AI Can Replace Human Leadership | AI 取代不了的領導力
 tbD_N3CE6jc | 教育 | Self-Control: Why Your Situation Matters | 自制力靠環境
 3sEHboV3Krs | 教育 | How Successful People Think | 成功的人怎麼達成目標
-gFnGZMad6Js | 社會 | How Health and Technology Are Changing Norms | 壽命和科技改變了人生順序
+gFnGZMad6Js | 社會／人與人群 | How Health and Technology Are Changing Norms | 壽命和科技改變了人生順序
 # mcgill
-osjx3dWhC5I | 環境 | Environment Public Lecture: Gernot Wagner | 氣候經濟學
-CzAQGNDZfUQ | 環境 | Annual Public Lecture: Gina McCarthy | 前美國環保署長談環境
-JLeVesZ7nv0 | 環境 | Restoring Ecological Function from Seed to Landscape | 從種子修復生態
+osjx3dWhC5I | 環境／氣候與能源 | Environment Public Lecture: Gernot Wagner | 氣候經濟學
+CzAQGNDZfUQ | 環境／氣候與能源 | Annual Public Lecture: Gina McCarthy | 前美國環保署長談環境
+JLeVesZ7nv0 | 環境／自然與生物 | Restoring Ecological Function from Seed to Landscape | 從種子修復生態
 # waterloo
-pWnXt9OWW88 | 社會 | Finding Our Future City: Health, Housing and Humanity | 未來城市：健康、住房與人
-WnTIEnpXqMw | 社會 | Waterloo: A 15-Minute City | 15 分鐘城市
-QGxMZFONvfY | 社會 | Connecting the Dots on Energy Poverty | 付不起電費的人
+pWnXt9OWW88 | 社會／城市與住房 | Finding Our Future City: Health, Housing and Humanity | 未來城市：健康、住房與人
+WnTIEnpXqMw | 社會／城市與住房 | Waterloo: A 15-Minute City | 15 分鐘城市
+QGxMZFONvfY | 社會／城市與住房 | Connecting the Dots on Energy Poverty | 付不起電費的人
 # anu
-m8xVumKUjFk | 環境 | Go Hard or Go Slow on Climate Change? | 減碳該快還是該慢
+m8xVumKUjFk | 環境／氣候與能源 | Go Hard or Go Slow on Climate Change? | 減碳該快還是該慢
 # tum
-agTIs-2o1yE | 環境 | Following the Money Pipeline | 誰出錢蓋油管
+agTIs-2o1yE | 環境／氣候與能源 | Following the Money Pipeline | 誰出錢蓋油管
 # gresham
-WGQOe5oqSMU | 健康 | Food- and Drink-Borne Diseases | 從食物和水傳染的病 | food-diseases
-hekEMqUiyIo | 健康 | What Can We Do About Rising Obesity? | 肥胖增加怎麼辦 | rising-obesity
-L-AFJDcoeZA | 健康 | The Neuroscience of Sleep and Its Disorders | 睡眠與睡眠障礙 | neuroscience-sleep
-O9N9q8i3J1c | 健康 | Health after Earthquakes, Volcanoes and Tsunamis | 天災之後的健康問題 | earthquakes-volcanoes
-svYAAf23xKE | 健康 | AI as Therapist? | AI 能當心理師嗎（2026） | ai-therapist
-vocvz6N6faI | 環境 | Microplastics: Public Health Myth or Menace? | 塑膠微粒真的有害嗎 | microplastics-health
-I2oHmy1LJeU | 環境 | The Geopolitical Risks of Climate Change | 氣候變遷與國際衝突 | climate-geopolitics
-I0JF45J31oA | 環境 | An Ocean of Air | 空氣像一片海洋（2026） | ocean-air
-KVzcJBb_wHs | 科技 | Mars Missions: Early Discoveries | 火星任務的新發現 | mars-2021
-B9BuURaY4UU | 科技 | AI Will Be Your Overlord: Better Than You? | AI 會比你強嗎 | ai-better
-7vIKkmK5lMU | 科技 | Who's Afraid of Robots? | 人類迷戀機器人的歷史 | afraid-robots
+WGQOe5oqSMU | 健康／疾病與人體 | Food- and Drink-Borne Diseases | 從食物和水傳染的病 | food-diseases
+hekEMqUiyIo | 健康／疾病與人體 | What Can We Do About Rising Obesity? | 肥胖增加怎麼辦 | rising-obesity
+L-AFJDcoeZA | 健康／心理與睡眠 | The Neuroscience of Sleep and Its Disorders | 睡眠與睡眠障礙 | neuroscience-sleep
+O9N9q8i3J1c | 健康／醫療與公衛 | Health after Earthquakes, Volcanoes and Tsunamis | 天災之後的健康問題 | earthquakes-volcanoes
+svYAAf23xKE | 健康／心理與睡眠 | AI as Therapist? | AI 能當心理師嗎（2026） | ai-therapist
+vocvz6N6faI | 環境／污染與回收 | Microplastics: Public Health Myth or Menace? | 塑膠微粒真的有害嗎 | microplastics-health
+I2oHmy1LJeU | 環境／氣候與能源 | The Geopolitical Risks of Climate Change | 氣候變遷與國際衝突 | climate-geopolitics
+I0JF45J31oA | 環境／地球與天災 | An Ocean of Air | 空氣像一片海洋（2026） | ocean-air
+KVzcJBb_wHs | 科技／太空 | Mars Missions: Early Discoveries | 火星任務的新發現 | mars-2021
+B9BuURaY4UU | 科技／機器人與 AI | AI Will Be Your Overlord: Better Than You? | AI 會比你強嗎 | ai-better
+7vIKkmK5lMU | 科技／機器人與 AI | Who's Afraid of Robots? | 人類迷戀機器人的歷史 | afraid-robots
 j_dSQQwpoR8 | 教育 | Dyslexia and Language: Disorder or Difference? | 閱讀障礙 | dyslexia-language
 Bni42PX7C-Y | 教育 | Education and Its Limits | 多念書就夠了嗎（2026） | education-limits
-S88iexRHLUk | 社會 | Can AI Protect Children Online? | AI 能保護上網的孩子嗎 | ai-children
-Tzf2nE2Ay1o | 社會 | Sustainable Energy in Refugee Camps | 難民營的電從哪裡來 | refugee-energy
-rc_GcJZjigo | 社會 | The Value of Public Space | 公共空間的價值 | public-space
-slkDHpyLu6I | 經濟 | How Psychology Hacks Your Money Decisions | 心理怎麼影響你花錢 | outsmart-system-how-psychology-hacks-your-money-decisions
-mMS7BxGKeH0 | 經濟 | The Economics of Work and Technology | 科技會搶走工作嗎 | economics-work
-WtE0trXodXo | 經濟 | Economics and Artificial Intelligence | 經濟學怎麼看 AI（2026） | economics-ai
-Q5-j_t003Lc | 文化 | Music of Animals | 動物會做音樂嗎 | music-animals
-nkJ2PRbbdmM | 文化 | Music of Sleep and Dreams | 睡眠與夢的音樂（2026） | music-sleep
--07ZNkvqjDs | 文化 | The Lost Cities and Amazing Heritage of Kenya | 肯亞消失的古城 | kenya-cities
-BZ67yKCTbkU | 健康 | The Future of Health Globally | 全球健康會越來越好嗎 | future-health
-Xz-yytL7Ix8 | 健康 | Sleep and Mental Health | 睡眠與心理健康 | sleep-health
-3l43M1hqVoU | 健康 | Living with Mental Health | 與心理疾病共處 | mental-health
-h81TcpivDDw | 健康 | How Inequality Affects Mental Health | 貧富差距與心理健康 | inequality-mental-health
-7FeICQFDbsE | 健康 | Health after Extreme Cold, Heat, Storms and Floods | 極端天氣後的健康問題 | storms-floods
-ZwnTPLdXpIw | 環境 | The Future of Life on Earth | 地球生命的未來 | future-life
-5Y9EbpRVtwA | 環境 | London's Air: 70 Years after the Great Smog | 倫敦大霧霾七十年後 | londons-air
-eIRlLlrnmBM | 環境 | The Universal Value of Nature | 大自然值多少錢 | nature-value
-kewGz0HS-B4 | 環境 | The Carbon Cycle Behind Net Zero | 淨零背後的碳循環 | carbon-zero
-X-ICS1FzEIA | 環境 | Nuclear Power in a Net Zero System | 淨零需要核電嗎 | nuclear-zero
-ewhePn4YkRw | 環境 | How Humans Have Shaped Evolution | 人類怎麼改變物種 | human-led-evolution
-XnKeRxudVTE | 科技 | The Future of Tall Buildings | 高樓的未來 | tall-buildings
-O-XSNrkTnF0 | 科技 | The Marvels of the Solar System | 太陽系奇景 | solar-marvels
-FHRbL0x56wQ | 科技 | Brain Computer Interfaces | 腦機介面 | brain-computer
-z4vnwB6kh-E | 科技 | The Next Fifty Years of Tech | 未來五十年的科技 | future-tech
-piR4eNd5cdU | 科技 | A Microbial Future | 微生物能幫上什麼忙 | microbial-future
-Ass6vZt2lAE | 科技 | The Ancient History of Computers and Code | 電腦的古老起源 | history-computers
-iEXsoMuRqMs | 科技 | Do Computers Get Sick? | 電腦病毒和人體病毒 | do-computers-get-sick-how-humans-and-computers-fight-viruses
-w2NmeCP40YA | 社會 | Meet the Cybercriminals | 網路罪犯是什麼人 | cybercriminals
-47mCkAIXBzY | 社會 | Cybersecurity for Humans | 一般人的網路安全 | cybersecurity-humans
-PNuo9z6dJpw | 社會 | Banned Books and Freedom of Expression | 禁書與言論自由 | banned-books
-H2vIrYpawzA | 社會 | Why Writing Women Back into History Matters | 把女性寫回歷史 | women-history
-Gv1YfAND3es | 經濟 | The UK's Generational Wealth Gap | 英國世代貧富差距 | wealth-gap
-PyNUizcUgMU | 文化 | A 300,000-Year History of Human Evolution | 人類三十萬年演化史 | human-evolution
-6DXKXHxsdAo | 文化 | Landscapes of Roman Britain | 羅馬時代的英國風景 | roman-landscapes
-1u731XYO6oI | 文化 | Unwrapping "White Christmas" | 〈白色聖誕〉的由來 | white-christmas
+S88iexRHLUk | 社會／網路與媒體 | Can AI Protect Children Online? | AI 能保護上網的孩子嗎 | ai-children
+Tzf2nE2Ay1o | 社會／人與人群 | Sustainable Energy in Refugee Camps | 難民營的電從哪裡來 | refugee-energy
+rc_GcJZjigo | 社會／城市與住房 | The Value of Public Space | 公共空間的價值 | public-space
+slkDHpyLu6I | 經濟／錢與貧富 | How Psychology Hacks Your Money Decisions | 心理怎麼影響你花錢 | outsmart-system-how-psychology-hacks-your-money-decisions
+mMS7BxGKeH0 | 經濟／工作 | The Economics of Work and Technology | 科技會搶走工作嗎 | economics-work
+WtE0trXodXo | 經濟／工作 | Economics and Artificial Intelligence | 經濟學怎麼看 AI（2026） | economics-ai
+Q5-j_t003Lc | 文化／音樂與藝術 | Music of Animals | 動物會做音樂嗎 | music-animals
+nkJ2PRbbdmM | 文化／音樂與藝術 | Music of Sleep and Dreams | 睡眠與夢的音樂（2026） | music-sleep
+-07ZNkvqjDs | 文化／歷史與古蹟 | The Lost Cities and Amazing Heritage of Kenya | 肯亞消失的古城 | kenya-cities
+BZ67yKCTbkU | 健康／醫療與公衛 | The Future of Health Globally | 全球健康會越來越好嗎 | future-health
+Xz-yytL7Ix8 | 健康／心理與睡眠 | Sleep and Mental Health | 睡眠與心理健康 | sleep-health
+3l43M1hqVoU | 健康／心理與睡眠 | Living with Mental Health | 與心理疾病共處 | mental-health
+h81TcpivDDw | 健康／心理與睡眠 | How Inequality Affects Mental Health | 貧富差距與心理健康 | inequality-mental-health
+7FeICQFDbsE | 健康／醫療與公衛 | Health after Extreme Cold, Heat, Storms and Floods | 極端天氣後的健康問題 | storms-floods
+ZwnTPLdXpIw | 環境／自然與生物 | The Future of Life on Earth | 地球生命的未來 | future-life
+5Y9EbpRVtwA | 環境／污染與回收 | London's Air: 70 Years after the Great Smog | 倫敦大霧霾七十年後 | londons-air
+eIRlLlrnmBM | 環境／自然與生物 | The Universal Value of Nature | 大自然值多少錢 | nature-value
+kewGz0HS-B4 | 環境／氣候與能源 | The Carbon Cycle Behind Net Zero | 淨零背後的碳循環 | carbon-zero
+X-ICS1FzEIA | 環境／氣候與能源 | Nuclear Power in a Net Zero System | 淨零需要核電嗎 | nuclear-zero
+ewhePn4YkRw | 環境／自然與生物 | How Humans Have Shaped Evolution | 人類怎麼改變物種 | human-led-evolution
+XnKeRxudVTE | 科技／材料與發明 | The Future of Tall Buildings | 高樓的未來 | tall-buildings
+O-XSNrkTnF0 | 科技／太空 | The Marvels of the Solar System | 太陽系奇景 | solar-marvels
+FHRbL0x56wQ | 科技／電腦與未來 | Brain Computer Interfaces | 腦機介面 | brain-computer
+z4vnwB6kh-E | 科技／電腦與未來 | The Next Fifty Years of Tech | 未來五十年的科技 | future-tech
+piR4eNd5cdU | 科技／材料與發明 | A Microbial Future | 微生物能幫上什麼忙 | microbial-future
+Ass6vZt2lAE | 科技／電腦與未來 | The Ancient History of Computers and Code | 電腦的古老起源 | history-computers
+iEXsoMuRqMs | 科技／電腦與未來 | Do Computers Get Sick? | 電腦病毒和人體病毒 | do-computers-get-sick-how-humans-and-computers-fight-viruses
+w2NmeCP40YA | 社會／網路與媒體 | Meet the Cybercriminals | 網路罪犯是什麼人 | cybercriminals
+47mCkAIXBzY | 社會／網路與媒體 | Cybersecurity for Humans | 一般人的網路安全 | cybersecurity-humans
+PNuo9z6dJpw | 社會／網路與媒體 | Banned Books and Freedom of Expression | 禁書與言論自由 | banned-books
+H2vIrYpawzA | 社會／人與人群 | Why Writing Women Back into History Matters | 把女性寫回歷史 | women-history
+Gv1YfAND3es | 經濟／錢與貧富 | The UK's Generational Wealth Gap | 英國世代貧富差距 | wealth-gap
+PyNUizcUgMU | 文化／歷史與古蹟 | A 300,000-Year History of Human Evolution | 人類三十萬年演化史 | human-evolution
+6DXKXHxsdAo | 文化／歷史與古蹟 | Landscapes of Roman Britain | 羅馬時代的英國風景 | roman-landscapes
+1u731XYO6oI | 文化／音樂與藝術 | Unwrapping "White Christmas" | 〈白色聖誕〉的由來 | white-christmas

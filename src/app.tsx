@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useState } from 'preact/hooks';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { TABS, tabFromHash, type TabId } from './lib/tabs';
 import { CardViewer } from './screens/card-viewer';
@@ -21,7 +21,8 @@ const ICONS: Record<TabId, string> = {
 
 function useTab(): TabId {
   const [tab, setTab] = useState(() => tabFromHash(location.hash));
-  useEffect(() => {
+  // 畫完馬上開始聽，剛打開就換頁才不會漏掉
+  useLayoutEffect(() => {
     const update = () => {
       setTab(tabFromHash(location.hash));
       window.scrollTo(0, 0);

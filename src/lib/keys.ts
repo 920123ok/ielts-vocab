@@ -44,5 +44,6 @@ export const SHORTCUTS: readonly [keys: string[], action: string][] = [
   [['L', 'H'], '聽力：重複這一句、蓋住字幕'],
   [['Ctrl Enter'], '寫作：採用第一個建議（Mac 按 ⌘ Enter）'],
   [['Alt ↓', 'Alt ↑'], '寫作：下一處、上一處'],
+  [['↑', '↓'], '題本：上一題、下一題'],
   [['Esc'], '關閉'],
 ];

@@ -1,37 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Db } from '../db/db';
 import { mark, parseKey, QUESTIONS, SECTIONS, type Section } from '../exam/answers';
-import { addAudio, getAudio, getPdf, listAttempts, saveAttempt, savePage, startAttempt, type Attempt, type Paper, type PaperFile } from '../exam/papers';
-import { drawPage, isLocked, openPdf, readWords, type Pdf } from '../exam/pdf';
+import { addAudio, getAudio, getPdf, listAttempts, saveAttempt, startAttempt, updatePaper, type Attempt, type Paper, type PaperFile } from '../exam/papers';
+import { isLocked, openPdf, readWords, type Pdf } from '../exam/pdf';
+import { useAboveKeyboard } from '../lib/above-keyboard';
+import { useWide } from '../lib/wide';
 import { useStudyTime } from '../study/use-study-time';
+import { Icon } from './dock-icon';
 import { summary } from './papers';
+import { Pane } from './pdf-pane';
 
-const ZOOMS = [1, 1.5, 2, 3];
+/** 選擇題和是非題最常填的，手機點一下就好。 */
+const QUICK: Record<Section, string[]> = { reading: ['TRUE', 'FALSE', 'NOT GIVEN', 'YES', 'NO', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], listening: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] };
 const clock = (ms: number) => {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
-
-/** 看得到附近才畫，離開就清掉，幾百頁的題本也不會吃光記憶體。 */
-function Page({ pdf, number, width, ratio }: { pdf: Pdf; number: number; width: number; ratio: number }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setNear(entry!.isIntersecting), { root: canvas.current!.closest('.pages'), rootMargin: '100% 0px' });
-    observer.observe(canvas.current!);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    const element = canvas.current!;
-    if (!near || width === 0) return;
-    const cancel = drawPage(pdf, number, element, width);
-    return () => {
-      cancel();
-      element.width = element.height = 0;
-    };
-  }, [near, pdf, number, width]);
-  return <canvas ref={canvas} data-page={number} role="img" aria-label={`第 ${number} 頁`} style={{ width: `${width}px`, height: `${width * ratio}px` }} />;
-}
 
 function Player({ files }: { files: readonly PaperFile[] }) {
   const [index, setIndex] = useState(0);
@@ -55,13 +39,11 @@ function Player({ files }: { files: readonly PaperFile[] }) {
   );
 }
 
+/** 電腦照機考：文章和題目並排，底下一排題號。手機：文章和題目切換著看，底下固定一題的作答列。 */
 export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const pages = useRef<HTMLDivElement>(null);
   const [pdf, setPdf] = useState<Pdf | null>(null);
   const [ratio, setRatio] = useState(1.414);
-  const [width, setWidth] = useState(0);
-  const [zoom, setZoom] = useState(0);
   const [page, setPage] = useState(paper.page);
   const [problem, setProblem] = useState('');
   const [message, setMessage] = useState('');
@@ -75,15 +57,21 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
   };
   const [audio, setAudio] = useState<PaperFile[]>([]);
   const [sheet, setSheet] = useState(false);
+  /** 正在寫第幾題，從 0 算。 */
+  const [at, setAt] = useState(0);
+  const [split, setSplit] = useState(false);
+  /** 手機上看的是左邊那份還是右邊那份。 */
+  const [front, setFront] = useState<0 | 1>(0);
+  const [pen, setPen] = useState(false);
+  const [ink, setInk] = useState(paper.ink ?? {});
+  const wide = useWide();
+  useAboveKeyboard(dialog);
   const [now, setNow] = useState(() => Date.now());
   useStudyTime(db, 'practice');
 
   useLayoutEffect(() => {
     dialog.current?.showModal();
     dialog.current?.focus();
-    const observer = new ResizeObserver(() => setWidth(pages.current!.clientWidth));
-    observer.observe(pages.current!);
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -97,7 +85,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
       const running = all.find(({ finishedAt }) => !finishedAt);
       if (running) {
         show(running);
-        setSheet(true);
+        setSplit(running.section === 'reading');
       }
       opened = await openPdf(file!);
       const { width: wide, height } = (await opened.getPage(1)).getViewport({ scale: 1 });
@@ -113,14 +101,6 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
       void opened?.loadingTask.destroy();
     };
   }, []);
-
-  const wide = width * ZOOMS[zoom]!;
-  const goTo = (number: number) => pages.current?.querySelector(`[data-page='${number}']`)?.scrollIntoView();
-  // 開啟和縮放後回到同一頁
-  useLayoutEffect(() => {
-    if (pdf && wide > 0) goTo(page);
-  }, [pdf, wide]);
-  useEffect(() => void savePage(db, paper.id, page), [page]);
 
   const running = attempt !== null && !attempt.finishedAt;
   useEffect(() => {
@@ -142,6 +122,8 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
     if (!latest.current) return;
     change({ ...latest.current, finishedAt: at });
     setSheet(true);
+    setSplit(false);
+    setFront(0);
     setMessage('');
   };
   const left = attempt ? attempt.endsAt.getTime() - now : 0;
@@ -152,7 +134,9 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
   const start = (section: Section) => {
     setNow(Date.now());
     change(startAttempt(paper.id, section, page, new Date()));
-    setSheet(true);
+    setSheet(false);
+    setAt(0);
+    setSplit(section === 'reading');
   };
   const readKey = async () => {
     if (!pdf) return;
@@ -173,43 +157,84 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
     if (now) change({ ...now, [list]: now[list].map((own, at) => (at === index ? value : own)) });
   };
 
+  const flags = attempt?.flags ?? [];
+  const flag = (index: number) => {
+    const now = latest.current;
+    if (now) change({ ...now, flags: flags.includes(index) ? flags.filter((one) => one !== index) : [...flags, index] });
+  };
+  /** 換到那一題，電腦把游標放進格子。 */
+  const go = (index: number) => {
+    const next = Math.min(QUESTIONS - 1, Math.max(0, index));
+    setAt(next);
+    if (wide) dialog.current?.querySelector<HTMLInputElement>(`.answers li:nth-child(${next + 1}) input`)?.focus();
+  };
+  const draw = (number: number, lines: string[]) => {
+    const next = { ...ink, [number]: lines };
+    setInk(next);
+    updatePaper(db, paper.id, { ink: next }).catch(console.error);
+  };
+  const cells = attempt && (
+    <div class="cells" role="group" aria-label="題號">
+      {attempt.answers.map((answer, index) => (
+        <button
+          key={index} type="button" aria-label={`到第 ${index + 1} 題`} aria-current={index === at} data-filled={answer.trim() !== ''} data-flag={flags.includes(index)} data-right={marks?.[index] ?? undefined}
+          onClick={() => { go(index); if (!wide && running) setSheet(false); }}
+        >
+          {index + 1}
+        </button>
+      ))}
+    </div>
+  );
+  const flagButton = (index: number) => <button type="button" class="quiet flag" aria-label={`標記第 ${index + 1} 題`} aria-pressed={flags.includes(index)} onClick={() => flag(index)}><Icon name="flag" /></button>;
+  const pane = (which: 0 | 1) => pdf && (
+    <Pane
+      key={which} pdf={pdf} ratio={ratio} name={which === 0 ? '文章' : '題目'} start={which === 0 ? page : paper.second ?? Math.min(page + 1, pdf.numPages)} ink={ink} pen={pen} onInk={draw}
+      onPage={(number) => {
+        if (which === 0) setPage(number);
+        updatePaper(db, paper.id, which === 0 ? { page: number } : { second: number }).catch(console.error);
+      }}
+    >
+      <button type="button" aria-label="螢光筆" aria-pressed={pen} onClick={() => setPen(!pen)}><Icon name="pen" /></button>
+      {which === 0 && wide && <button type="button" aria-label="並排" aria-pressed={split} onClick={() => setSplit(!split)}><Icon name="split" /></button>}
+    </Pane>
+  );
+  const typing = { type: 'text', lang: 'en', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: false } as const;
+
   return (
-    <dialog ref={dialog} tabindex={-1} class="exam-room" aria-label="題本" data-sheet={sheet} onClose={onClose}>
+    <dialog ref={dialog} tabindex={-1} class="exam-room" aria-label="題本" onClose={onClose}>
       <header>
         {running ? <span class="timer" role="timer" data-late={left < 5 * 60_000}>{clock(left)}</span> : <span class="title">{paper.title}</span>}
+        {split && !wide && (
+          <fieldset class="segmented" aria-label="看哪一份">
+            {(['文章', '題目'] as const).map((name, which) => <label key={name}><input type="radio" name="exam-front" class="hidden" checked={front === which} onChange={() => setFront(which as 0 | 1)} />{name}</label>)}
+          </fieldset>
+        )}
         <span>
           {running && <button type="button" onClick={() => confirm(`已填 ${filled} 題，要交卷嗎？`) && finish(new Date())}>交卷</button>}
           <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
         </span>
       </header>
       {problem && <p class="problem" role="alert">{problem}</p>}
-      <div
-        ref={pages}
-        class="pages"
-        tabindex={0}
-        onScroll={(event) => {
-          const { top, left: x, height } = event.currentTarget.getBoundingClientRect();
-          const at = document.elementsFromPoint(x + 8, top + height / 3).find((element) => element instanceof HTMLCanvasElement);
-          if (at) setPage(Number((at as HTMLElement).dataset['page']));
-        }}
-      >
+      {attempt?.section === 'listening' && audio.length > 0 && <Player files={audio} />}
+      <div class="panes" data-split={split && wide} data-front={split ? front : 0}>
         {!pdf && !problem && <p class="lead">開啟中</p>}
-        {pdf && wide > 0 && Array.from({ length: pdf.numPages }, (_, index) => <Page key={index} pdf={pdf} number={index + 1} width={wide} ratio={ratio} />)}
+        {pane(0)}
+        {split && pane(1)}
       </div>
 
-      {sheet && (
+      {(wide || sheet) && (
         <section class="answers" aria-label="答案卡">
           {!attempt ? (
             <>
               <h2>作答</h2>
-              <p class="gloss">先翻到題目那一頁。時間到會自動交卷；中途關掉，時間照走。</p>
+              <p class="gloss">時間到自動交卷，中途關掉時間照走。</p>
               <div class="import">
                 {(Object.keys(SECTIONS) as Section[]).map((section) => (
                   <button key={section} type="button" disabled={!pdf} onClick={() => start(section)}>{SECTIONS[section].name}（{SECTIONS[section].minutes} 分鐘）</button>
                 ))}
               </div>
               <label class="button plain">
-                加入聽力音檔
+                {audio.length > 0 ? `聽力音檔 ${audio.length} 個` : '加入聽力音檔'}
                 <input
                   type="file"
                   class="hidden"
@@ -223,7 +248,6 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
                   }}
                 />
               </label>
-              {audio.length > 0 && <p class="gloss">已有 {audio.length} 個音檔</p>}
               {attempts.length > 0 && (
                 <>
                   <h2>作答紀錄</h2>
@@ -237,9 +261,8 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
                 </>
               )}
             </>
-          ) : (
+          ) : !wide && running ? cells : (
             <>
-              {attempt.section === 'listening' && audio.length > 0 && <Player files={audio} />}
               {marks && (
                 <div class="score">
                   <p role="status">{message || summary(attempt)}</p>
@@ -252,23 +275,29 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
                 {Array.from({ length: QUESTIONS }, (_, index) => {
                   const right = marks?.[index];
                   return (
-                    <li key={index} data-right={right ?? undefined}>
+                    <li key={index} data-right={right ?? undefined} aria-current={index === at}>
                       <span>{index + 1}</span>
                       <input
-                        type="text" lang="en" aria-label={`第 ${index + 1} 題`} autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck={false} enterkeyhint="next"
+                        {...typing} aria-label={`第 ${index + 1} 題`} enterkeyhint="next"
                         readOnly={!running}
                         value={attempt.answers[index]}
+                        onFocus={() => setAt(index)}
                         onInput={(event) => edit('answers', index, event.currentTarget.value)}
-                        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.closest('li')!.nextElementSibling?.querySelector('input')?.focus()}
+                        onKeyDown={(event) => {
+                          const by = event.key === 'Enter' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+                          if (!by || event.isComposing) return;
+                          event.preventDefault();
+                          go(index + by);
+                        }}
                       />
-                      {marks && (
+                      {marks ? (
                         <>
-                          <input type="text" lang="en" class="key" aria-label={`第 ${index + 1} 題解答`} autocapitalize="off" autocomplete="off" spellcheck={false} placeholder="解答" value={attempt.key[index]} onInput={(event) => edit('key', index, event.currentTarget.value)} />
+                          <input {...typing} class="key" aria-label={`第 ${index + 1} 題解答`} placeholder="解答" value={attempt.key[index]} onInput={(event) => edit('key', index, event.currentTarget.value)} />
                           <button type="button" class="quiet" disabled={right === null} aria-label={right === null ? `第 ${index + 1} 題還沒有解答` : `第 ${index + 1} 題${right ? '對' : '錯'}，改判`} onClick={() => change({ ...attempt, changed: { ...attempt.changed, [index]: !right } })}>
                             {right === null ? '–' : right ? '✓' : '✗'}
                           </button>
                         </>
-                      )}
+                      ) : flagButton(index)}
                     </li>
                   );
                 })}
@@ -278,15 +307,32 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
         </section>
       )}
 
-      <footer>
-        <button type="button" aria-label="縮小" disabled={zoom === 0} onClick={() => setZoom(zoom - 1)}>−</button>
-        <button type="button" aria-label="放大" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)}>+</button>
-        <label>
-          <input type="number" inputmode="numeric" aria-label="頁碼" disabled={!pdf} min={1} max={pdf?.numPages ?? 1} value={page} onChange={(event) => goTo(Math.min(pdf?.numPages ?? 1, Math.max(1, event.currentTarget.valueAsNumber || 1)))} />
-          / {pdf?.numPages ?? '–'}
-        </label>
-        <button type="button" class="main" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>{sheet ? '收起' : attempt ? `答案卡 ${filled}/${QUESTIONS}` : '開始作答'}</button>
-      </footer>
+      {wide ? attempt && (
+        <footer class="strip">
+          {cells}
+          <button type="button" aria-label="上一題" disabled={at === 0} onClick={() => go(at - 1)}><Icon name="previous" /></button>
+          <button type="button" aria-label="下一題" disabled={at === QUESTIONS - 1} onClick={() => go(at + 1)}><Icon name="next" /></button>
+        </footer>
+      ) : running && !sheet ? (
+        <footer class="one">
+          <div class="quick-fill">
+            {QUICK[attempt.section].map((value) => <button key={value} type="button" lang="en" aria-pressed={attempt.answers[at] === value} onClick={() => edit('answers', at, attempt.answers[at] === value ? '' : value)}>{value}</button>)}
+          </div>
+          <div class="answer-row">
+            <button type="button" aria-label="上一題" disabled={at === 0} onClick={() => go(at - 1)}><Icon name="previous" /></button>
+            <button type="button" class="number" aria-label={`第 ${at + 1} 題，打開題號`} onClick={() => setSheet(true)}>{at + 1}</button>
+            <input
+              {...typing} aria-label={`第 ${at + 1} 題`} enterkeyhint="next" placeholder="答案" value={attempt.answers[at]}
+              onInput={(event) => edit('answers', at, event.currentTarget.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter' && !event.isComposing) go(at + 1); }}
+            />
+            {flagButton(at)}
+            <button type="button" aria-label="下一題" disabled={at === QUESTIONS - 1} onClick={() => go(at + 1)}><Icon name="next" /></button>
+          </div>
+        </footer>
+      ) : (
+        <footer class="open-sheet"><button type="button" aria-expanded={sheet} disabled={!pdf} onClick={() => setSheet(!sheet)}>{sheet ? '收起' : attempt ? '答案卡' : '開始作答'}</button></footer>
+      )}
     </dialog>
   );
 }

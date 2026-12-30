@@ -143,6 +143,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           </li>
         ))}
       </ul>}
+      <p class="official">官方樣題：<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noreferrer">8 種聽力題型</a><a href="https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/listening" target="_blank" rel="noreferrer">完整模擬測驗</a></p>
       <Chips label="示範" name="listen-group" value={group} onPick={setGroup} options={[{ id: '', text: '全部' }, { id: 'ielts', text: '雅思題型' }, ...TOPICS.map((id) => ({ id, text: id }))]} />
       <ul class="entries examples" aria-label="聽力示範">
         {shown.map((sample) => {

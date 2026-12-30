@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLibrary, type ReadyLibrary } from '../db/library';
 import { sourceSearch } from '../lib/outside';
 import { setPrefs, usePrefs } from '../lib/prefs';
-import type { Book } from '../read/epub';
-import { fromText, isPicture, READABLE, readFile, readPictures } from '../read/open-file';
+import { dropImport, editImport, emptyDraft, importJobs, startImport, useImports, type ImportJob } from '../read/import-jobs';
+import { fromText, isPicture, READABLE } from '../read/open-file';
 import { addText, isArticle, listTagged, removeText, setTopic, type TextInfo } from '../read/shelf';
 import { TOPICS } from '../types';
 import { Essays } from './essays';
+import { ImportList } from './import-list';
 import { importProblem } from './import-problem';
 import { ArticleLibrary } from './library';
 import { Papers } from './papers';
@@ -16,10 +17,10 @@ import { Videos } from './videos';
 function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: number; onOpen: (text: TextInfo) => void }) {
   const { db } = library;
   const [texts, setTexts] = useState<TextInfo[]>([]);
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const [page, setPage] = useState('');
-  const [pasted, setPasted] = useState('');
+  const [draft, setDraft] = useState(emptyDraft);
+  const here = useRef(true);
+  const saving = useRef(false);
   const paste = useRef<HTMLDialogElement>(null);
 
   const refresh = async () => {
@@ -27,62 +28,70 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
     setTexts(list);
     return list;
   };
-  useEffect(() => void refresh(), [closed]);
 
-  const add = async (load: () => Promise<Book> | Book) => {
-    setBusy(true);
-    setProblem('');
-    try {
-      const id = await addText(db, await load(), new Date());
-      const added = (await refresh()).find((text) => text.id === id);
-      if (added) onOpen(added);
-      return true;
-    } catch (error) {
-      setProblem(importProblem(error));
-      return false;
-    } finally {
-      setBusy(false);
-      setPage('');
+  // 匯入在背景做完時，書架要跟著更新
+  const working = useImports().filter(({ kind }) => kind === 'book').length;
+  useEffect(() => void refresh(), [closed, working]);
+  useEffect(() => () => void (here.current = false), []);
+
+  const show = (job: ImportJob) => {
+    setDraft(job);
+    paste.current?.showModal();
+  };
+  const bring = async (files: File[]) => {
+    const kind = files.every(isPicture) ? 'photos' : 'book';
+    for (const list of kind === 'photos' ? [files] : files.map((file) => [file])) {
+      const job = await startImport(db, kind, list);
+      // 還停在這裡、沒有打開別的東西，才幫忙打開
+      if (!job || job.status === 'failed' || !here.current || files.length > 1 && kind === 'book' || document.querySelector('dialog[open]')) continue;
+      if (kind === 'photos') show(job);
+      else {
+        const added = (await refresh()).find(({ id }) => id === job.id);
+        if (added) onOpen(added);
+      }
     }
   };
-  const progress = (done: number, total: number) => setPage(total > 1 ? `認字中，第 ${done} 頁，共 ${total} 頁` : '認字中');
-  /** 照片認出來的字先給人看過、改過，再開始讀。 */
-  const look = async (files: readonly File[]) => {
-    setBusy(true);
+  const save = async () => {
+    // 連按兩下只存一次
+    if (saving.current) return;
+    saving.current = true;
     setProblem('');
     try {
-      setPasted(await readPictures(files, progress));
-      paste.current?.showModal();
+      const id = await addText(db, fromText(draft.text), new Date());
+      await dropImport(db, draft.id);
+      setDraft(emptyDraft());
+      paste.current?.close();
+      const added = (await refresh()).find((text) => text.id === id);
+      if (added) onOpen(added);
     } catch (error) {
       setProblem(importProblem(error));
     } finally {
-      setBusy(false);
-      setPage('');
+      saving.current = false;
     }
   };
 
   return (
     <>
       <div class="import">
-        <label class="button" data-busy={busy}>
-          {busy ? page || '匯入中' : '匯入檔案或照片'}
+        <label class="button">
+          匯入檔案或照片
           <input
             type="file"
             class="hidden"
             multiple
             accept={READABLE}
-            disabled={busy}
             onChange={(event) => {
               const input = event.currentTarget;
               const files = [...(input.files ?? [])];
-              const [file] = files;
-              if (file) void (files.every(isPicture) ? look(files) : add(() => readFile(file, progress))).finally(() => (input.value = ''));
+              input.value = '';
+              if (files.length) void bring(files).catch((error: unknown) => setProblem(importProblem(error)));
             }}
           />
         </label>
-        <button type="button" class="second" onClick={() => paste.current?.showModal()}>貼上文章</button>
+        <button type="button" class="second" onClick={() => show(importJobs().find(({ kind }) => kind === 'draft') ?? emptyDraft())}>貼上文章</button>
       </div>
       {problem && <p class="problem" role="alert">{problem}</p>}
+      <ImportList db={db} kinds={['book', 'photos', 'draft']} open="看一下再讀" onOpen={show} />
       <ul class="entries">
         {texts.map((text) => (
           <li key={text.id} class="entry">
@@ -118,18 +127,19 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
       <dialog ref={paste} class="quick" aria-label="貼上文章">
         <form
           class="quick-body paste"
-          onSubmit={async (event) => {
+          onSubmit={(event) => {
             event.preventDefault();
-            if (!(await add(() => fromText(pasted)))) return;
-            setPasted('');
-            paste.current?.close();
+            void save();
           }}
         >
           <label for="pasted">第一行放標題，段落之間空一行</label>
-          <textarea id="pasted" lang="en" rows={12} value={pasted} onInput={(event) => setPasted(event.currentTarget.value)} />
+          <textarea id="pasted" lang="en" rows={12} value={draft.text} onInput={({ currentTarget: { value } }) => {
+            setDraft({ ...draft, text: value });
+            editImport(db, draft, value).catch(console.error);
+          }} />
           <div>
             <button type="button" class="quiet" onClick={() => paste.current?.close()}>取消</button>
-            <button type="submit" disabled={!pasted.trim() || busy}>開始讀</button>
+            <button type="submit" disabled={!draft.text.trim()}>開始讀</button>
           </div>
         </form>
       </dialog>

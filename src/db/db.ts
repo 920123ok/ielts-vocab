@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Annotation } from '../read/annotate';
 import type { Chapter } from '../read/epub';
+import type { ImportJob } from '../read/import-jobs';
 import type { Line } from '../read/lines';
 import type { TextInfo } from '../read/shelf';
 import type { Progress, ReviewLog } from '../study/schedule';
@@ -25,6 +26,8 @@ interface Schema extends DBSchema {
   videos: { key: string; value: Video };
   /** 聽力用的音檔和影片檔，和清單分開存。 */
   media: { key: string; value: Blob };
+  /** 做到一半的匯入，關掉再開可以接著做。 */
+  imports: { key: string; value: ImportJob };
   lines: { key: string; value: Line; indexes: { text: string } };
   /** 題本的 PDF 和音檔，和清單分開存，列清單時不必讀出來。 */
   files: { key: string; value: PaperFile; indexes: { paper: string } };
@@ -34,7 +37,7 @@ interface Schema extends DBSchema {
 export type Db = IDBPDatabase<Schema>;
 
 /** 改動資料結構時把版本加一，並在 upgrade 補一段，舊資料才不會遺失。 */
-const VERSION = 9;
+const VERSION = 10;
 
 export function openDb(name = 'ielts-vocab'): Promise<Db> {
   return openDB<Schema>(name, VERSION, {
@@ -62,6 +65,7 @@ export function openDb(name = 'ielts-vocab'): Promise<Db> {
       if (oldVersion < 7) db.createObjectStore('videos', { keyPath: 'id' });
       if (oldVersion < 8) db.createObjectStore('lines', { keyPath: 'id' }).createIndex('text', 'text');
       if (oldVersion < 9) db.createObjectStore('media');
+      if (oldVersion < 10) db.createObjectStore('imports', { keyPath: 'id' });
     },
     // 另一個視窗要升級資料結構時讓路，否則它會一直等
     blocking(_current, _next, event) {

@@ -64,8 +64,7 @@ test('拍一張照片，認出英文，改過再讀；題目也能用拍的', as
   await expect(paste.getByRole('textbox')).toHaveValue(/museums should be free for everyone/, { timeout: 60_000 });
   await paste.getByRole('button', { name: '開始讀' }).click();
   await expect(page.getByRole('dialog').locator('article')).toContainText('free for everyone');
-  await page.goto('./#/today');
-  await page.goto('./#/read');
+  await page.getByRole('dialog', { name: '閱讀' }).getByRole('button', { name: '關閉' }).click();
   await page.getByText('寫作', { exact: true }).click();
   await page.getByRole('button', { name: '寫一篇' }).click();
   await page.getByLabel('拍題目或選檔案').setInputFiles(picture);
@@ -86,4 +85,44 @@ test('拍下來的題本變成一份可以作答的題本', async ({ page }) => 
     for (let index = 0; index < data.length; index += 4) if (data[index]! < 90 && data[index + 3]! > 200) dark++;
     return dark;
   })).toBeGreaterThan(200);
+});
+
+test('認字中途亂跑、整個重開，回來會接著做，字也還在', async ({ page }) => {
+  test.setTimeout(120_000);
+  await mine(page);
+  const picture = { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await photo(page) };
+  await choose(page).setInputFiles([picture, { ...picture, name: 'b.jpg' }, { ...picture, name: 'c.jpg' }]);
+  const list = page.getByRole('list', { name: '匯入' });
+  await expect(list).toContainText('3 個檔案');
+  for (let press = 0; press < 10; press++) await page.keyboard.press('Enter');
+  await page.goto('./#/cards');
+  await page.goto('./#/stats');
+  await page.reload();
+  await page.goto('./#/read');
+  await list.getByRole('button', { name: /看一下再讀/ }).click({ timeout: 90_000 });
+  const paste = page.getByRole('dialog', { name: '貼上文章' });
+  const text = await paste.getByRole('textbox').inputValue();
+  expect(text.match(/free for everyone/g)).toHaveLength(3);
+  // 改到一半關掉也留著
+  await paste.getByRole('textbox').fill('My museum\n\nIt was free for everyone.');
+  await page.reload();
+  await list.getByRole('button', { name: /看一下再讀/ }).click();
+  await expect(paste.getByRole('textbox')).toHaveValue(/^My museum/);
+  // 連點只存一次
+  await paste.getByRole('button', { name: '開始讀' }).dblclick();
+  await page.getByRole('dialog', { name: '閱讀' }).getByRole('button', { name: '關閉' }).click();
+  await expect(page.getByText('My museum', { exact: true })).toHaveCount(1);
+  await expect(list).toHaveCount(0);
+});
+
+test('取消匯入就停下來，不會再冒出來', async ({ page }) => {
+  await mine(page);
+  const picture = { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await photo(page) };
+  await choose(page).setInputFiles([picture, picture]);
+  const list = page.getByRole('list', { name: '匯入' });
+  await list.getByRole('button', { name: /^移除/ }).click();
+  await expect(list).toHaveCount(0);
+  await page.reload();
+  await page.waitForTimeout(1500);
+  await expect(list).toHaveCount(0);
 });

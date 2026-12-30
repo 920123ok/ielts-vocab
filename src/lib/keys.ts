@@ -11,7 +11,10 @@ export function useKeys(onKeyDown: (event: KeyboardEvent) => void): void {
   useLayoutEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select')) return;
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select')) {
+        // 剛點過的選項和開關還有焦點：方向鍵、空白鍵留給它，其他快捷鍵照常
+        if (!event.target.matches('[type=radio], [type=checkbox]') || event.key === ' ' || event.key.startsWith('Arrow')) return;
+      }
       if (!chainIsOpen()) latest.current(event); // 字串蓋在上面時，下面的卡片不要跟著動
     };
     window.addEventListener('keydown', listener);

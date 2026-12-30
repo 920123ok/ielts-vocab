@@ -3,11 +3,12 @@ import type { ReadyLibrary } from '../db/library';
 import { listEssays, newEssay, removeEssay, TASKS, type Essay } from '../write/essays';
 import { countWords } from '../write/issues';
 import type { Fix, Model } from '../write/models';
-import { READABLE, readAsText } from '../read/open-file';
+import { dropImport, startImport, useImports, type ImportJob } from '../read/import-jobs';
+import { READABLE } from '../read/open-file';
 import { overall } from '../write/review';
 import { TOPICS } from '../types';
 import { Chips } from './chips';
-import { importProblem } from './import-problem';
+import { ImportList } from './import-list';
 import { ModelRoom } from './model-room';
 import { Picture } from './picture';
 
@@ -27,7 +28,6 @@ export function Essays({ library }: { library: ReadyLibrary }) {
   const [own, setOwn] = useState('');
   const [task, setTask] = useState<1 | 2>(2);
   const [problem, setProblem] = useState('');
-  const [loading, setLoading] = useState('');
   const picker = useRef<HTMLDialogElement>(null);
   const refresh = async () => setEssays(await listEssays(db));
   useEffect(() => {
@@ -48,20 +48,24 @@ export function Essays({ library }: { library: ReadyLibrary }) {
       setProblem('第一次使用要連網路。');
     }
   };
-  /** 題目或寫好的作文從檔案、照片讀進來。 */
-  const load = async (input: HTMLInputElement, use: (text: string) => unknown) => {
+  const here = useRef(true);
+  useEffect(() => () => void (here.current = false), []);
+  // 作文在背景讀完時，清單要跟著更新
+  const reading = useImports().filter(({ kind }) => kind === 'essay').length;
+  useEffect(() => void refresh(), [reading]);
+  const usePrompt = (job: ImportJob) => {
+    setOwn(job.text);
+    void dropImport(db, job.id);
+    if (!picker.current?.open) picker.current?.showModal();
+  };
+  /** 題目或寫好的作文從檔案、照片讀進來。離開畫面也會繼續。 */
+  const load = async (input: HTMLInputElement, kind: 'prompt' | 'essay') => {
     const files = [...(input.files ?? [])];
     input.value = '';
     if (!files.length) return;
-    setProblem('');
-    setLoading('讀取中');
-    try {
-      await use(await readAsText(files, (done, total) => setLoading(`認字中 ${done} / ${total}`)));
-    } catch (error) {
-      setProblem(importProblem(error));
-    } finally {
-      setLoading('');
-    }
+    if (kind === 'essay') picker.current?.close();
+    const job = await startImport(db, kind, files, { task, prompt: own.trim() });
+    if (kind === 'prompt' && job?.status === 'ready' && here.current && picker.current?.open) usePrompt(job);
   };
   const start = (prompt: string) => enter(newEssay(task, prompt, new Date()), true);
   const started = new Set(essays.map(({ prompt }) => prompt));
@@ -73,6 +77,7 @@ export function Essays({ library }: { library: ReadyLibrary }) {
     <>
       <button type="button" class="button" onClick={() => picker.current?.showModal()}>寫一篇</button>
       {problem && <p class="problem" role="alert">{problem}</p>}
+      <ImportList db={db} kinds={['prompt', 'essay']} open="用這題" onOpen={usePrompt} />
       {essays.length > 0 && <ul class="entries" aria-label="我的作文">
         {essays.map((essay) => {
           const name = essay.prompt.split('\n')[0] || '沒有題目';
@@ -101,6 +106,7 @@ export function Essays({ library }: { library: ReadyLibrary }) {
           );
         })}
       </ul>}
+      <p class="official">官方樣題：<a href="https://ielts.org/cdn/computer-delivered-sample-tests-academic-writing/ielts-academic-writing-example-responses-to-parts-1-and-2-with-band-scores-and-examiner-comments.pdf" target="_blank" rel="noreferrer">考官評分範例</a><a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noreferrer">題目</a></p>
       <Chips label="題型" name="essay-kind" value={kind} onPick={setKind} options={KINDS.map(([id, text]) => ({ id, text }))} />
       <Chips label="主題" name="essay-topic" value={topic} onPick={setTopic} options={['', ...TOPICS].map((id) => ({ id, text: id || '全部主題' }))} />
       <ul class="entries examples" aria-label="範例">
@@ -151,11 +157,10 @@ export function Essays({ library }: { library: ReadyLibrary }) {
             <textarea id="own-prompt" lang="en" rows={3} value={own} onInput={(event) => setOwn(event.currentTarget.value)} />
             <button type="submit">{own.trim() ? '用這題寫' : '不用題目，直接寫'}</button>
             <div class="ways">
-              <label class="button second">拍題目或選檔案<input type="file" class="hidden" multiple accept={READABLE} disabled={!!loading} onChange={({ currentTarget }) => void load(currentTarget, setOwn)} /></label>
-              <label class="button second">匯入寫好的作文<input type="file" class="hidden" multiple accept={READABLE} disabled={!!loading} onChange={({ currentTarget }) => void load(currentTarget, (text) => enter(newEssay(task, own.trim(), new Date(), text)))} /></label>
+              <label class="button second">拍題目或選檔案<input type="file" class="hidden" multiple accept={READABLE} onChange={({ currentTarget }) => void load(currentTarget, 'prompt')} /></label>
+              <label class="button second">匯入寫好的作文<input type="file" class="hidden" multiple accept={READABLE} onChange={({ currentTarget }) => void load(currentTarget, 'essay')} /></label>
             </div>
-            {loading && <p role="status">{loading}</p>}
-            {problem && <p class="problem">{problem}</p>}
+            <ImportList db={db} kinds={['prompt']} open="用這題" onOpen={usePrompt} />
           </form>
           <ul>
             {examples?.MODELS.filter((one) => one.task === task).map(({ topic, prompt }) => (

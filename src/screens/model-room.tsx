@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
+import { useKeys } from '../lib/keys';
 import { sentenceAt, wordAt } from '../read/text';
 import { useStudyTime } from '../study/use-study-time';
 import { countWords } from '../write/issues';
@@ -51,6 +52,11 @@ export function ModelRoom({ library, model, choicesFor, onWrite, onClose }: { li
     setWrong([]);
     setFilled(filled + 1);
   };
+  const choices = mode === 'fill' && now ? choicesFor(model, now.text) : [];
+  useKeys((event) => {
+    const text = choices[Number(event.key) - 1];
+    if (text && !wrong.includes(text)) pick(text);
+  });
   const words = countWords(model.paragraphs.map(({ pieces }) => pieces.map(({ text }) => text).join('')).join(' '));
 
   return (
@@ -93,7 +99,7 @@ export function ModelRoom({ library, model, choicesFor, onWrite, onClose }: { li
           <button type="button" onClick={onWrite}><Icon name="pen" />照這個架構寫</button>
         ) : now ? (
           <div class="word-bank" role="group" aria-label={`${now.zh}，第 ${filled + 1} 格，共 ${blanks.length} 格`}>
-            {choicesFor(model, now.text).map((text) => <button key={text} type="button" lang="en" disabled={wrong.includes(text)} onClick={() => pick(text)}>{text}</button>)}
+            {choices.map((text, index) => <button key={text} type="button" lang="en" disabled={wrong.includes(text)} onClick={() => pick(text)}>{text}<kbd aria-hidden="true">{index + 1}</kbd></button>)}
           </div>
         ) : (
           <>

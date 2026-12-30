@@ -1,4 +1,4 @@
-import type { Topic } from '../../src/types.ts';
+import type { Topic } from '../types.ts';
 
 const WORDS: Record<Topic, RegExp> = {
   教育: /\b(schools?|students?|teach(?:ers?|ing)|classrooms?|class(?:es)?|educat\w+|universit\w+|colleges?|grammar|vocabulary|exams?|homework|lessons?|pronouns?|verbs?|nouns?)\b/g,
@@ -19,10 +19,17 @@ const SECTIONS: [RegExp, Topic][] = [
 ];
 
 export function topicOf(title: string, body: string, hint = ''): Topic {
-  const section = SECTIONS.find(([pattern]) => pattern.test(hint));
-  if (section) return section[1];
-  let best: Topic = '科技';
-  let top = 0;
+  return SECTIONS.find(([pattern]) => pattern.test(hint))?.[1] ?? ranked(title, body)[0]?.[0] ?? '科技';
+}
+
+/** 自己匯入的文章沒有欄目可以參考：分數太低或兩個主題差不多，就不亂猜。 */
+export function guessTopic(title: string, body: string): Topic | null {
+  const [first, second] = ranked(title, body);
+  return first && first[1] >= 5 && first[1] >= (second?.[1] ?? 0) * 1.2 ? first[0] : null;
+}
+
+function ranked(title: string, body: string): [Topic, number][] {
+  const scores: [Topic, number][] = [];
   for (const [topic, pattern] of Object.entries(WORDS) as [Topic, RegExp][]) {
     const inTitle = title.toLowerCase().match(pattern)?.length ?? 0;
     const inBody = body.toLowerCase().match(pattern) ?? [];
@@ -30,7 +37,7 @@ export function topicOf(title: string, body: string, hint = ''): Topic {
     const counts = new Map<string, number>();
     for (const word of inBody) counts.set(word, (counts.get(word) ?? 0) + 1);
     const score = inTitle * 5 + [...counts.values()].reduce((sum, count) => sum + Math.min(count, 5), 0);
-    if (score > top) [best, top] = [topic, score];
+    if (score > 0) scores.push([topic, score]);
   }
-  return best;
+  return scores.sort((a, b) => b[1] - a[1]);
 }

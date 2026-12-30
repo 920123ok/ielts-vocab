@@ -9,15 +9,15 @@ import { buildWordIndex } from './src/library/word-index.ts';
 // GitHub Pages 的專案網址是 https://<帳號>.github.io/<repo 名稱>/
 const base = '/ielts-vocab/';
 
-/** 只准連到自己和 Gemini，影片用 YouTube 的嵌入播放器；匯入的書就算夾帶程式也送不出資料。開發伺服器要用行內程式，所以只在建置時加上。 */
+/** 程式只能從自己的網站載入，匯入的書就算夾帶程式也不會執行。Podcast 的音檔散在各家主機，所以 https 都能連。開發伺服器要用行內程式，所以只在建置時加上。 */
 const CSP = [
   "default-src 'self'",
-  "connect-src 'self' https://generativelanguage.googleapis.com",
+  "connect-src 'self' blob: https:",
   // PDF 裡壓縮過的掃描圖要用 WebAssembly 解開
   "script-src 'self' 'wasm-unsafe-eval'",
   "frame-src https://www.youtube-nocookie.com",
-  "img-src 'self' data:",
-  "media-src 'self' blob:",
+  "img-src 'self' data: https://*.mzstatic.com",
+  "media-src 'self' blob: https:",
   "style-src 'self' 'unsafe-inline'",
   "object-src 'none'",
   "base-uri 'none'",
@@ -76,6 +76,8 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#ffffff',
         theme_color: '#ffffff',
+        // 手機在 YouTube 或瀏覽器按「分享」，可以直接選單字簿
+        share_target: { action: base, method: 'GET', params: { title: 'title', text: 'text', url: 'link' } },
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -85,13 +87,13 @@ export default defineConfig({
       workbox: {
         // 小圖有一千多張，安裝時只先存示範卡用到的，其他的看到才存
         globPatterns: ['**/*.{js,css,html,svg,png,mp3,woff2,webmanifest}', `pics/{${Object.values(WORD_PICS).join(',')}}.webp`],
-        globIgnores: ['pdf/**', 'assets/checker*'],
+        globIgnores: ['pdf/**', 'assets/checker*', 'assets/whisper*', 'assets/ort-*'],
         // 文章目錄每天會變：先問網路，離線或三秒沒回應就用上次的。打開過的文章另外存在 IndexedDB
         runtimeCaching: [
           { urlPattern: ({ url }) => /\/library\/(index|words)\.json$/.test(url.pathname), handler: 'NetworkFirst', options: { cacheName: 'library', networkTimeoutSeconds: 3 } },
           { urlPattern: ({ url }) => url.pathname.includes('/dictionary/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'dictionary' } },
           { urlPattern: ({ url }) => url.pathname.includes('/pics/'), handler: 'CacheFirst', options: { cacheName: 'pics' } },
-          { urlPattern: ({ url }) => url.pathname.includes('/pdf/') || /\.(mjs|wasm)$|\/checker/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'tools' } },
+          { urlPattern: ({ url }) => url.pathname.includes('/pdf/') || /\.(mjs|wasm)$|\/(checker|whisper|ort-)/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'tools' } },
         ],
       },
     }),

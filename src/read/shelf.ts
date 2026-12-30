@@ -1,4 +1,5 @@
 import type { Db } from '../db/db';
+import { guessTopic } from '../library/topics';
 import type { LibraryArticle } from '../library/types';
 import type { Annotation } from './annotate';
 import type { Book, Chapter } from './epub';
@@ -19,6 +20,8 @@ export interface TextInfo {
   /** 使用者同意把這本的內文傳給 Gemini。 */
   consent: boolean;
   finished?: Date;
+  /** 自己匯入的才有：自動判斷或自己選的主題，空字串是判斷不出來。 */
+  topic?: string;
   /** 文章庫的文章才有：出處和作者寫的難字解釋。 */
   article?: Pick<LibraryArticle, 'source' | 'titleZh' | 'date' | 'url' | 'glossary'> & { topic?: string };
 }
@@ -71,6 +74,7 @@ async function update(db: Db, id: string, change: Partial<TextInfo>): Promise<vo
 
 export const savePlace = (db: Db, id: string, place: Place) => update(db, id, { place });
 export const finish = (db: Db, id: string, finished: Date) => update(db, id, { finished });
+export const setTopic = (db: Db, id: string, topic: string) => update(db, id, { topic });
 export const giveConsent = (db: Db, id: string) => update(db, id, { consent: true });
 
 export const saveNote = async (db: Db, id: string, chapter: number, block: number, note: Annotation): Promise<void> =>
@@ -81,6 +85,31 @@ export async function getNotes(db: Db, id: string, chapter: number): Promise<Map
   const tx = db.transaction('notes');
   const [keys, notes] = await Promise.all([tx.store.getAllKeys(range), tx.store.getAll(range)]);
   return new Map(keys.map((key, index) => [key[2], notes[index]!]));
+}
+
+/** 整本書不必全讀，前面幾千個字就夠判斷。 */
+const SAMPLE = 30_000;
+
+/** 還沒有主題的自動標上。在這台裝置上判斷，內文不會傳出去。 */
+export async function listTagged(db: Db): Promise<TextInfo[]> {
+  return Promise.all((await listTexts(db)).map(async (text) => {
+    if (isArticle(text) || text.topic !== undefined) return text;
+    let body = '';
+    for (let chapter = 0; chapter < text.chapterTitles.length && body.length < SAMPLE; chapter++) body += (await getChapter(db, text.id, chapter))?.blocks.map((block) => block.text).join('\n') ?? '';
+    const topic = guessTopic(text.title, body.slice(0, SAMPLE)) ?? '';
+    await setTopic(db, text.id, topic);
+    return { ...text, topic };
+  }));
+}
+
+/** 每個主題讀過幾篇。文章要讀完；書讀完一節就算。 */
+export function topicsRead(texts: readonly TextInfo[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const text of texts) {
+    const topic = text.article?.topic ?? text.topic;
+    if (topic && (text.finished || text.place.chapter > 0)) counts.set(topic, (counts.get(topic) ?? 0) + 1);
+  }
+  return counts;
 }
 
 export async function removeText(db: Db, id: string): Promise<void> {

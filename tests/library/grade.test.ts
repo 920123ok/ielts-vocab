@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { grade, problem } from '../../scripts/library/grade';
 import type { Raw } from '../../scripts/library/source';
-import { topicOf } from '../../scripts/library/topics';
+import { topicOf } from '../../src/library/topics';
 
 const PARAGRAPH = 'The river gives water to many farms in the valley. People grow rice and fruit there, and they sell the food in the town. When the rain is late, the farmers have to walk a long way to find water for their animals.';
 const raw = (change: Partial<Raw> = {}): Raw => ({

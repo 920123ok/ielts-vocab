@@ -7,7 +7,7 @@ import { SOURCE_INFO } from '../library/sources';
 import type { LibraryEntry, LibraryIndex } from '../library/types';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { takeWanted } from '../lib/wanted';
-import { findArticle, isArticle, listTexts, saveArticle, type TextInfo } from '../read/shelf';
+import { findArticle, isArticle, listTagged, saveArticle, topicsRead, type TextInfo } from '../read/shelf';
 import { TOPICS } from '../types';
 import { Picture } from './picture';
 
@@ -50,6 +50,7 @@ export function ArticleLibrary({ library, closed, onOpen }: { library: ReadyLibr
   const { browse } = usePrefs();
   const [index, setIndex] = useState<LibraryIndex | null>(null);
   const [texts, setTexts] = useState<ReadonlyMap<string, TextInfo>>(new Map());
+  const [read, setRead] = useState<ReadonlyMap<string, number>>(new Map());
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState('');
   const [limit, setLimit] = useState(PAGE);
@@ -62,7 +63,10 @@ export function ArticleLibrary({ library, closed, onOpen }: { library: ReadyLibr
     });
   };
   useEffect(load, []);
-  useEffect(() => void listTexts(db).then((list) => setTexts(new Map(list.filter(isArticle).map((text) => [text.id.slice(4), text])))), [closed]);
+  useEffect(() => void listTagged(db).then((list) => {
+    setTexts(new Map(list.filter(isArticle).map((text) => [text.id.slice(4), text])));
+    setRead(topicsRead(list));
+  }), [closed]);
 
   const list = useMemo(() => pick(index?.articles ?? [], browse), [index, browse]);
   const change = (next: Partial<typeof browse>) => {
@@ -102,11 +106,16 @@ export function ArticleLibrary({ library, closed, onOpen }: { library: ReadyLibr
         ))}
       </fieldset>
       <p class="gloss about">{TIERS[browse.tier].about}</p>
+      <fieldset class="topics" aria-label="主題">
+        {['', ...TOPICS].map((topic) => (
+          <label key={topic}>
+            <input type="radio" name="topic" class="hidden" checked={browse.topic === topic} onChange={() => change({ topic })} aria-label={topic ? `${topic}，讀過 ${read.get(topic) ?? 0} 篇` : '全部主題'} />
+            {topic || '全部'}
+            {read.has(topic) && <small>✓{read.get(topic)}</small>}
+          </label>
+        ))}
+      </fieldset>
       <div class="filters">
-        <select aria-label="主題" value={browse.topic} onChange={(event) => change({ topic: event.currentTarget.value })}>
-          <option value="">全部主題</option>
-          {TOPICS.map((topic) => <option key={topic}>{topic}</option>)}
-        </select>
         <select aria-label="排序" value={browse.order} onChange={(event) => change({ order: event.currentTarget.value as typeof browse.order })}>
           <option value="new">最新</option>
           <option value="easy">由易到難</option>

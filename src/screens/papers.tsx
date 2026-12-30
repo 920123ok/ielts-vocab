@@ -55,7 +55,6 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
 
   return (
     <>
-      <p class="lead">匯入你的題本 PDF，計時作答，交卷後自動對答案。聽力可以另外加音檔。</p>
       <label class="button" data-busy={busy}>
         {busy ? '開啟中' : '匯入題本 PDF'}
         <input
@@ -93,7 +92,7 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
           </li>
         ))}
       </ul>
-      <p class="gloss">題本只存在這台裝置，不會上傳，也不在備份檔裡。官方免費試題：<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions" target="_blank" rel="noreferrer">ielts.org</a></p>
+      <p class="gloss">官方免費試題：<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions" target="_blank" rel="noreferrer">ielts.org</a></p>
       {open && (
         <open.Room
           db={db}

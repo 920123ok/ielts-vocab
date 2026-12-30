@@ -8,6 +8,10 @@ export interface Paper {
   addedAt: Date;
   /** 上次看到第幾頁，從 1 算。 */
   page: number;
+  /** 並排時右邊看到第幾頁。 */
+  second?: number;
+  /** 螢光筆：第幾頁畫了哪些線，座標是頁寬的千分之幾。 */
+  ink?: Record<number, string[]>;
 }
 export interface PaperFile {
   id: string;
@@ -31,6 +35,8 @@ export interface Attempt {
   key: string[];
   /** 自己改判對錯的題目，題號從 0 算。 */
   changed: Record<number, boolean>;
+  /** 標記要回頭看的題目，題號從 0 算。 */
+  flags?: number[];
 }
 
 export async function addPaper(db: Db, pdf: File, now: Date): Promise<Paper> {
@@ -55,10 +61,10 @@ export const getAudio = async (db: Db, paperId: string): Promise<PaperFile[]> =>
 export const listAttempts = async (db: Db, paperId: string): Promise<Attempt[]> =>
   (await db.getAllFromIndex('attempts', 'paper', paperId)).sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
 
-export async function savePage(db: Db, id: string, page: number): Promise<void> {
+export async function updatePaper(db: Db, id: string, more: Partial<Pick<Paper, 'page' | 'second' | 'ink'>>): Promise<void> {
   const tx = db.transaction('papers', 'readwrite');
   const paper = await tx.store.get(id);
-  if (paper) void tx.store.put({ ...paper, page });
+  if (paper) void tx.store.put({ ...paper, ...more });
   await tx.done;
 }
 

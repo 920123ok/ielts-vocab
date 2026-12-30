@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLibrary, type ReadyLibrary } from '../db/library';
+import { sourceSearch } from '../lib/outside';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { ImportError, parseEpub, type Book, type ImportFailure } from '../read/epub';
-import { addText, isArticle, listTexts, removeText, type TextInfo } from '../read/shelf';
+import { addText, isArticle, listTagged, removeText, setTopic, type TextInfo } from '../read/shelf';
 import { parsePasted } from '../read/text';
+import { TOPICS } from '../types';
 import { Essays } from './essays';
 import { ArticleLibrary } from './library';
 import { Papers } from './papers';
@@ -36,7 +38,7 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
   const paste = useRef<HTMLDialogElement>(null);
 
   const refresh = async () => {
-    const list = (await listTexts(db)).filter((text) => !isArticle(text));
+    const list = (await listTagged(db)).filter((text) => !isArticle(text));
     setTexts(list);
     return list;
   };
@@ -61,7 +63,6 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
 
   return (
     <>
-      <p class="lead">匯入 EPUB 或貼上文章。點任何一個字看意思，難句會標出來。</p>
       <div class="import">
         <label class="button" data-busy={busy}>
           {busy ? '匯入中' : '匯入 EPUB'}
@@ -90,6 +91,11 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
                 {text.chapterTitles.length > 1 && `　讀到第 ${text.place.chapter + 1} 節，共 ${text.chapterTitles.length} 節`}
               </span>
             </button>
+            {!text.author && <a class="source" href={sourceSearch(text.title)} target="_blank" rel="noreferrer" aria-label={`查 ${text.title} 的出處`}>出處</a>}
+            <select class="topic" aria-label={`${text.title} 的主題`} data-empty={!text.topic} value={text.topic} onChange={(event) => void setTopic(db, text.id, event.currentTarget.value).then(refresh)}>
+              <option value="">主題</option>
+              {TOPICS.map((topic) => <option key={topic}>{topic}</option>)}
+            </select>
             <button
               type="button"
               class="quiet remove"

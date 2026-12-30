@@ -188,7 +188,7 @@ test('做完單字卡，接著聽、寫，或讀用到這些字的文章', async
   await expect(page.getByRole('radio', { name: '寫作' })).toBeChecked();
   await page.goto('./#/today');
   await page.getByRole('group', { name: '練習' }).getByRole('button', { name: '聽' }).click();
-  await expect(page.getByRole('button', { name: '加入影片' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '加入素材' })).toBeVisible();
   await page.goto('./#/today');
   await page.waitForLoadState('networkidle');
   await page.getByRole('group', { name: '練習' }).getByRole('button', { name: '讀' }).click();

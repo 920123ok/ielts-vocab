@@ -272,3 +272,23 @@ test('壞掉的檔案說明原因', async ({ page }) => {
   await page.locator('input[type=file]').setInputFiles({ name: 'x.epub', mimeType: 'application/epub+zip', buffer: Buffer.from('nope') });
   await expect(page.getByRole('alert')).toContainText('不是 EPUB');
 });
+
+test('匯入的文章自動標主題，可以改；讀完後文章庫顯示讀過哪個主題', async ({ page }) => {
+  await page.goto('./#/read');
+  await page.getByRole('button', { name: '貼上文章' }).click();
+  await page.locator('#pasted').fill('Coral at Risk\n\nWarming oceans are killing coral. Pollution and carbon emissions harm fish and other species.\n\nForests and rivers suffer too.');
+  await page.getByRole('button', { name: '開始讀' }).click();
+  const reader = page.getByRole('dialog', { name: '閱讀' });
+  await expect(reader).toContainText('Warming oceans');
+  await page.waitForTimeout(700); // 停下來 0.4 秒後才記錄讀到哪裡
+  await reader.getByRole('button', { name: '關閉' }).click();
+  const topic = page.getByRole('combobox', { name: 'Coral at Risk 的主題' });
+  await expect(topic).toHaveValue('環境');
+  await expect(page.getByRole('link', { name: '查 Coral at Risk 的出處' })).toHaveAttribute('href', /google\.com\/search\?q=%22Coral\+at\+Risk%22$/);
+  await topic.selectOption('科技');
+  await page.reload();
+  await expect(topic).toHaveValue('科技');
+  await page.getByText('文章庫', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: '科技，讀過 1 篇' })).toBeAttached();
+  await expect(page.getByRole('radio', { name: '環境，讀過 0 篇' })).toBeAttached();
+});

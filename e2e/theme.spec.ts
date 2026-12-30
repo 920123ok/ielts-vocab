@@ -33,11 +33,13 @@ test('一個主題：打亂著複習、整組翻、找用到這些字的文章',
 });
 
 test('統計圖例排成一行，不蓋到刻度', async ({ page }) => {
+  // 凌晨也要對：app 的一天從四點算起
+  await page.clock.setFixedTime(new Date(2026, 11, 30, 1, 30));
   await page.goto('./#/stats');
   await expect(page.getByText('今天學了')).toBeVisible();
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => { const ask = indexedDB.open('ielts-vocab'); ask.onsuccess = () => resolve(ask.result); });
-    const now = new Date();
+    const now = new Date(Date.now() - 4 * 60 * 60 * 1000);
     const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const tx = db.transaction('days', 'readwrite');
     tx.objectStore('days').put({ day, reading: 1200, review: 600, practice: 600, words: 900, lookups: 3 });

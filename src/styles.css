@@ -494,7 +494,7 @@ summary { min-height: 3rem; align-content: center; cursor: pointer; }
 }
 [data-motion='off'] :is(*, ::before, ::after) { animation: none !important; transition: none !important; }
 
-/* 一串一起記 */
+/* 詞族 */
 .breakdown p { margin: 0; }
 .breakdown b { font: var(--w400) 1.25rem/1.4 var(--serif); }
 .chain-preview { display: grid; gap: 0.75rem; justify-items: center; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
@@ -507,15 +507,28 @@ summary { min-height: 3rem; align-content: center; cursor: pointer; }
 .chain-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 0.5rem 1.25rem calc(env(safe-area-inset-bottom) + 2rem); }
 .chain-page > p, .chain-page .breakdown { margin: 0 0 0.75rem; }
 .chain-page .sheet-word p { font-size: 2.25rem; }
-.chain-page h3 { margin: 1.75rem 0 0.5rem; font-size: 1.125rem; }
-.chain-page h3 mark { font: var(--w400) 1.5rem/1.3 var(--serif); }
+.kin { display: grid; grid-template-columns: 4rem 1fr; align-items: baseline; margin-top: 1rem; }
+.kin h3 { margin: 0; color: var(--muted); font-size: 1rem; font-weight: 600; }
+.kin p { margin: 0; }
+.chain-page .breakdown { margin: 0.25rem 0 0.75rem 4rem; }
+.chain-page section > .kin { margin-top: 1.5rem; }
+.kin mark { font: var(--w400) 1.5rem/1.3 var(--serif); }
 .tenses { font: var(--w400) 1.25rem/1.4 var(--serif); }
 .links { margin: 0; padding: 0; list-style: none; }
 .links button { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.75rem; align-items: baseline; width: 100%; min-height: 3rem; padding: 0.5rem 0; border-top: 1px solid var(--rule); border-radius: 0; background: transparent; color: inherit; font-weight: 400; text-align: left; }
 .links .word { font: var(--w400) 1.25rem/1.4 var(--serif); overflow-wrap: anywhere; }
 .links [aria-current] { font-weight: 700; }
 .links small { display: block; color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
-.chain-open { border: 1.5px solid currentColor; margin: 0.25rem 0 0 0.5rem; }
+.chain-open { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3rem; margin-top: 0.5rem; padding: 0; border-top: 1px solid var(--rule); border-radius: 0; background: transparent; color: inherit; font-weight: 600; text-align: left; }
+.chain-open > span { margin-left: auto; color: var(--muted); font-weight: 400; }
+.chain-open mark { background: none; color: inherit; font: var(--w400) 1.125rem/1.3 var(--serif); }
+.chain-open::after { content: ''; width: 0.5rem; height: 0.5rem; margin-right: 0.375rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.chain-inline { display: grid; grid-template-columns: 4rem 1fr; align-items: center; margin-top: 0.5rem; padding-block: 0.625rem; border-top: 1px solid var(--rule); font-weight: 600; }
+:is(.chain-open, .chain-inline) + .dictionary { margin-top: 0; }
+.more { margin-top: 0.75rem; }
+.more > summary { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--muted); font-weight: 600; cursor: pointer; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more[open] > summary { display: none; }
 
 /* 句型卡 */
 .pattern-zh { font-size: 1.375rem; font-weight: 700; line-height: 1.5; margin: 1rem 0 !important; text-wrap: balance; }
@@ -1133,6 +1146,9 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   .reader > header { grid-column: 1 / -1; max-width: none; padding-inline: 2rem 1rem; }
   .reader > .page { grid-area: 2 / 1; }
   .page article, .credit { max-width: 44rem; }
+  /* 閱讀時詞族開在右邊欄，文章留在原位 */
+  body:has(.reader[open]) .chain { inset: 0 0 0 auto; width: 25rem; height: 100dvh; margin: 0; border-left: 2px solid var(--ink); }
+  body:has(.reader[open]) .chain::backdrop { background: transparent; }
   .reader > .sheet { grid-area: 2 / 2; align-content: start; max-height: none; padding: 1.5rem; animation: none; }
 }
 .volume { display: flex; align-items: center; gap: 1rem; margin: 0.5rem 0 1rem; }

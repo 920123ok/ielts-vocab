@@ -49,6 +49,8 @@ test('點字之後把整句畫起來，再換顏色', async ({ page }) => {
   const reader = await open(page);
   await tapWord(reader, 'dismissed');
   const sheet = reader.getByRole('region', { name: '單字解釋' });
+  const more = sheet.getByText('更多', { exact: true });
+  if (await more.isVisible()) await more.click();
   await sheet.getByRole('button', { name: '畫粉紅色' }).click();
   await expect(reader.locator('.page [data-line="3"]').first()).toBeVisible();
   await sheet.getByRole('button', { name: '畫黃色' }).click();

@@ -208,8 +208,8 @@ test.describe('Gemini（模擬回應）', () => {
     await viewer.getByRole('button', { name: '看解釋' }).click();
     await expect(viewer).toContainText('天空被攪動');
     await expect(viewer).toContainText('可能有錯');
-    await viewer.getByRole('button', { name: '一串一起記' }).click();
-    await expect(page.getByRole('dialog', { name: '一串一起記' }).getByRole('button', { name: 'stormy 有暴風雨的' })).toBeVisible();
+    await viewer.getByRole('button', { name: '詞族' }).click();
+    await expect(page.getByRole('dialog', { name: '詞族' }).getByRole('button', { name: 'stormy 有暴風雨的' })).toBeVisible();
   });
 
   test('設定裡換模型，之後的註解改用它；可以重新註解同一段', async ({ page }) => {

@@ -11,6 +11,7 @@ import { chainBack, closeChain, openChain } from '../lib/trail';
 import { levelOf } from '../library/words';
 import { stopSpeaking } from '../speech/speak';
 import type { Card } from '../types';
+import { Dictionary } from './dictionary';
 import { SpeakButton } from './speak-button';
 
 /** 字根畫上螢光筆的單字。 */
@@ -126,7 +127,7 @@ export function ChainPreview({ card }: { card: Card }) {
   if (!root && !chain.family.length && !chain.tenses.length) return <Complete card={card} />;
   const others = root?.links.filter((other) => other.word !== card.word).slice(0, 4) ?? [];
   return (
-    <section class="chain-preview" aria-label="一串一起記">
+    <section class="chain-preview" aria-label="詞族">
       {link && <Breakdown link={link} />}
       {others.length > 0 ? (
         <ul>
@@ -135,7 +136,7 @@ export function ChainPreview({ card }: { card: Card }) {
           ))}
         </ul>
       ) : <Words words={chain.family.length ? chain.family.slice(0, 4) : chain.tenses} />}
-      <button type="button" class="second" onClick={() => openChain(card.word)}>一串一起記</button>
+      <button type="button" class="second" onClick={() => openChain(card.word)}>詞族</button>
       {own && <ByGemini />}
       <Complete card={card} />
     </section>
@@ -152,7 +153,7 @@ function AddLink({ word, zh, cards }: { word: string; zh: string; cards: readonl
       closeChain();
       showCard(existing);
     };
-    return <><p class="gloss" role="status">已經在單字卡裡</p><button type="button" class="add" onClick={see}>看這張卡</button></>;
+    return <button type="button" class="add" onClick={see}>看這張卡</button>;
   }
   const add = async () => {
     setBusy(true);
@@ -194,20 +195,20 @@ function Page({ word }: { word: string }) {
         {level && <span class="level">{level}</span>}
       </div>
       {zh && <p class="sheet-zh">{zh}</p>}
-      {relative && <p class="gloss">同一家的 <span lang="en">{relative.word}</span>：{relative.zh}</p>}
-      {link && <Breakdown link={link} />}
+      {relative && <p class="gloss"><span lang="en">{relative.word}</span> {relative.zh}</p>}
       {zh && library.status === 'ready' && <AddLink key={word} word={word} zh={zh} cards={cards} />}
-      {chain.tenses.length > 0 && <><h3>不規則變化</h3><p class="tenses" lang="en">{chain.tenses.join(' → ')}</p></>}
-      {chain.family.length > 0 && <><h3>詞形變化</h3><Words words={chain.family} /></>}
-      {card && card.synonyms.length > 0 && <><h3>同義詞</h3><Words words={card.synonyms} /></>}
-      {own && <ByGemini />}
-      {roots.map((root) => (
+      {chain.tenses.length > 0 && <section class="kin"><h3>時態</h3><p class="tenses" lang="en">{chain.tenses.join(' → ')}</p></section>}
+      {chain.family.length > 0 && <section class="kin"><h3>衍生詞</h3><Words words={chain.family} /></section>}
+      {card && card.synonyms.length > 0 && <section class="kin"><h3>同義詞</h3><Words words={card.synonyms} /></section>}
+      {roots.map((root, index) => (
         <section key={root.forms[0]}>
-          <h3><mark lang="en">{root.forms.join('、')}</mark> {root.zh}</h3>
+          <div class="kin"><h3>字根</h3><p><mark lang="en">{root.forms.join('、')}</mark> {root.zh}</p></div>
+          {index === 0 && link && <Breakdown link={link} />}
+          {own && <ByGemini />}
           <ul class="links">
-            {root.links.map((other) => (
+            {root.links.filter((other) => other.word !== word).map((other) => (
               <li key={other.word}>
-                <button type="button" aria-current={other.word === word ? 'true' : undefined} onClick={() => other.word !== word && openChain(other.word)}>
+                <button type="button" onClick={() => openChain(other.word)}>
                   <span class="word" lang="en"><Marked link={other} /></span>
                   <span>{other.zh}{other.hint && <small>{other.hint}</small>}</span>
                 </button>
@@ -216,6 +217,7 @@ function Page({ word }: { word: string }) {
           </ul>
         </section>
       ))}
+      {!zh && <Dictionary word={word} start />}
     </div>
   );
 }
@@ -233,9 +235,9 @@ export function ChainViewer({ trail }: { trail: readonly string[] }) {
     dialog.current?.focus(); // 點過的按鈕換頁後不見了，焦點留在這一層
   }, [trail]);
   return (
-    <dialog ref={dialog} tabindex={-1} class="viewer chain" aria-label="一串一起記" onClose={closeChain}>
+    <dialog ref={dialog} tabindex={-1} class="viewer chain" aria-label="詞族" onClose={closeChain} onClick={(event) => event.target === dialog.current && dialog.current?.close()}>
       <header>
-        {trail.length > 1 ? <button type="button" class="quiet" onClick={chainBack}>返回 {trail.at(-2)}</button> : <span>一串一起記</span>}
+        {trail.length > 1 ? <button type="button" class="quiet" onClick={chainBack}>返回 {trail.at(-2)}</button> : <span>詞族</span>}
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
       </header>
       <div ref={body} class="chain-body"><Page key={word} word={word} /></div>
@@ -243,6 +245,16 @@ export function ChainViewer({ trail }: { trail: readonly string[] }) {
   );
 }
 
-/** 閱讀時查到的字，有東西可以串才出現。 */
-export const ChainButton = ({ word }: { word: string }) =>
-  hasChain(word) ? <button type="button" class="quiet chain-open" onClick={() => openChain(word)}>一串一起記</button> : null;
+/** 閱讀時查到的字：有字根才開一頁；只有幾個衍生詞就直接列出來。 */
+export function ChainButton({ word }: { word: string }) {
+  const { roots: [root], family, tenses } = chainOf(word);
+  const others = family.length > 0 ? family : tenses.filter((form) => form !== word);
+  if (root) {
+    return (
+      <button type="button" class="chain-open" onClick={() => openChain(word)}>
+        詞族 <span><mark lang="en">{root.forms[0]}</mark> {root.zh}</span>
+      </button>
+    );
+  }
+  return others.length > 0 ? <div class="chain-inline"><span>詞族</span><Words words={others} /></div> : null;
+}

@@ -109,7 +109,7 @@ export function Dictionary({ word, sentence, start = false }: { word: string; se
   const key = geminiKey.use();
   return (
     <details class="dictionary" open={start} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>英英字典和例句</summary>
+      <summary>英英字典</summary>
       {open && <Result word={word} />}
       {open && key && sentence && <Explain key={word} word={word} sentence={sentence} />}
     </details>

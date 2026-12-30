@@ -41,7 +41,7 @@ test.describe('固定的文章', () => {
     await expect(titles).toHaveText(['Batteries of Tomorrow']);
     await page.reload();
     await expect(titles).toHaveText(['Batteries of Tomorrow']);
-    await page.getByLabel('主題').selectOption('經濟');
+    await page.getByText('經濟', { exact: true }).click();
     await expect(page.getByText('沒有符合的文章')).toBeVisible();
   });
 

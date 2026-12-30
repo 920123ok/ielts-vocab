@@ -2,7 +2,7 @@ import { difficulty, tierOf } from '../../src/library/difficulty.ts';
 import type { LibraryArticle, SourceId } from '../../src/library/types.ts';
 import { levelOf } from '../../src/library/words.ts';
 import type { Raw } from './source.ts';
-import { topicOf } from './topics.ts';
+import { topicOf } from '../../src/library/topics.ts';
 
 /** 不收這篇，以後也不用再抓。 */
 export class Rejected extends Error {}

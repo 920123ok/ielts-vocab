@@ -403,7 +403,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
       ) : shown ? (
         <WordSheet
           library={library}
-          from={{ title: text.article?.titleZh ?? text.title, ...(text.article?.topic && { topic: text.article.topic }) }}
+          from={{ title: text.article?.titleZh ?? text.title, ...((text.article?.topic ?? text.topic) && { topic: text.article?.topic ?? text.topic }) }}
           selection={shown}
           unit={unit}
           term={term}

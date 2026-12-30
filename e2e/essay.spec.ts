@@ -45,7 +45,7 @@ test('畫線的位置和輸入框的字對齊', async ({ page }) => {
 
 test('關掉「邊寫邊改」就不標錯；空白的作文不留', async ({ page }) => {
   const room = await open(page);
-  await room.getByRole('switch', { name: '即時改錯' }).uncheck({ force: true });
+  await room.getByRole('switch', { name: '即時改錯' }).uncheck();
   await room.getByRole('textbox').fill('There is many problems.');
   await expect(room.getByText('模擬考試中')).toBeVisible();
   await expect(room.locator('mark')).toHaveCount(0);

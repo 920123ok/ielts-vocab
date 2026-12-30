@@ -69,7 +69,7 @@ const BACKUP = shape({
   logs: list(shape({ id: text, cardId: text, at: date, rating: oneOf(1, 2, 3, 4), mode: text, stateBefore: text })),
   days: list(shape({ day: text, reading: number, review: number, practice: optional(number), words: number, lookups: number })),
   texts: list(shape({
-    id: text, title: text, author: text, addedAt: date, chapterTitles: list(text), place: shape({ chapter: number, block: number }), consent: flag, finished: optional(date),
+    id: text, title: text, author: text, addedAt: date, chapterTitles: list(text), place: shape({ chapter: number, block: number }), consent: flag, finished: optional(date), topic: optional(text),
     article: optional(shape({
       source: (value) => text(value) && Object.hasOwn(SOURCE_INFO, value as string), date: text, titleZh: optional(text),
       url: (value) => text(value) && /^https?:\/\//.test(value as string), glossary: list(shape({ term: text, en: text, zh: optional(text) })),

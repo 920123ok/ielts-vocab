@@ -98,9 +98,17 @@ export async function saveReview(db: Db, progress: Progress, log: ReviewLog): Pr
   await tx.done;
 }
 
+/** 刪掉的紀錄留個記號，同步時才不會又從另一台回來。 */
+const GONE = 'gone:';
+export const goneKey = (what: string) => GONE + what;
+export const goneRange = () => IDBKeyRange.bound(GONE, `${GONE}\uffff`);
+export const undoneKey = (cardId: string, at: Date) => `progress/${cardId}@${at.getTime()}`;
+
 /** previous 是評分前的進度；新卡沒有，直接刪掉。 */
 export async function undoReview(db: Db, log: ReviewLog, previous: Progress | undefined): Promise<void> {
-  const tx = db.transaction(['progress', 'logs'], 'readwrite');
+  const tx = db.transaction(['progress', 'logs', 'meta'], 'readwrite');
+  void tx.objectStore('meta').put(true, goneKey(`logs/${log.id}`));
+  void tx.objectStore('meta').put(true, goneKey(undoneKey(log.cardId, log.at)));
   if (previous) void tx.objectStore('progress').put(previous);
   else void tx.objectStore('progress').delete(log.cardId);
   void tx.objectStore('logs').delete(log.id);

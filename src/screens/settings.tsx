@@ -3,6 +3,7 @@ import { useInstall } from '../lib/install';
 import { feel } from '../lib/feel';
 import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, STROKES, THEMES, WEIGHTS, type Look } from '../lib/look';
 import { Backup } from './backup';
+import { SyncSettings } from './sync';
 import { ImportWords } from './import-words';
 import { Sky } from './sky';
 import { CalendarButton } from './calendar-button';
@@ -330,6 +331,7 @@ export function Settings() {
       <Switch on={slow} onFlip={(on) => setPrefs({ slow: on })}>放慢語速</Switch>
       <Gemini />
       <ImportWords />
+      <SyncSettings />
       <Backup />
       <Device />
       <div class="shortcuts">

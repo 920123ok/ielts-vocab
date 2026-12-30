@@ -37,37 +37,41 @@ export async function exportBackup(db: Db, now: Date): Promise<string> {
 }
 
 /* 備份檔可能被改過或傳壞了，存進資料庫前先檢查；壞資料存進去，之後每次開啟都會出錯。 */
-type Check = (value: unknown) => boolean;
-const text: Check = (value) => typeof value === 'string';
-const number: Check = (value) => typeof value === 'number' && Number.isFinite(value);
-const flag: Check = (value) => typeof value === 'boolean';
-const date: Check = (value) => value instanceof Date && !Number.isNaN(value.getTime());
-const oneOf = (...values: unknown[]): Check => (value) => values.includes(value);
-const list = (check: Check): Check => (value) => Array.isArray(value) && value.every(check);
-const optional = (check: Check): Check => (value) => value === undefined || check(value);
-const shape = (fields: Record<string, Check>): Check => (value) =>
+export type Check = (value: unknown) => boolean;
+export const text: Check = (value) => typeof value === 'string';
+export const number: Check = (value) => typeof value === 'number' && Number.isFinite(value);
+export const flag: Check = (value) => typeof value === 'boolean';
+export const date: Check = (value) => value instanceof Date && !Number.isNaN(value.getTime());
+export const oneOf = (...values: unknown[]): Check => (value) => values.includes(value);
+export const list = (check: Check): Check => (value) => Array.isArray(value) && value.every(check);
+export const optional = (check: Check): Check => (value) => value === undefined || check(value);
+export const shape = (fields: Record<string, Check>): Check => (value) =>
   typeof value === 'object' && value !== null && Object.entries(fields).every(([key, check]) => check((value as Record<string, unknown>)[key]));
 const keyed = (parts: number, content: Check): Check => (value) =>
   Array.isArray(value) && Array.isArray(value[0]) && value[0].length === parts && text(value[0][0]) && value[0].slice(1).every(number) && content(value[1]);
 
 const part = shape({ label: text, en: text, note: text });
+export const CARDS = list(shape({
+  id: text, word: text, ipa: text, pos: text, en: text, zh: text, example: text, exampleZh: text,
+  collocations: list(text), synonyms: list(text), topics: list(text), band: oneOf(5, 6, 7, 8, null), pic: optional(text),
+  from: optional(shape({ title: text, topic: optional(text) })),
+  pattern: optional(shape({ use: text, blanks: list(text), parts: list(part), prompt: text, answer: text, mine: optional(text), more: optional(list(shape({ en: text, zh: text }))) })),
+  root: (value) => value === null || optional(shape({ form: text, zh: text, parts: list(shape({ text, zh: text })), hint: text, links: list(shape({ word: text, zh: text })) }))(value),
+}));
+export const PROGRESS = list(shape({
+  cardId: text, introducedAt: date,
+  srs: shape({
+    state: oneOf('learning', 'review', 'relearning'), dueAt: date, lastReviewAt: date, stability: number, stabilityFast: number,
+    difficulty: number, reps: number, lapses: number, scheduledDays: number, learningStep: number,
+  }),
+}));
+export const LOGS = list(shape({ id: text, cardId: text, at: date, rating: oneOf(1, 2, 3, 4), mode: text, stateBefore: text }));
+export const DAYS = list(shape({ day: text, reading: number, review: number, practice: optional(number), words: number, lookups: number }));
 const BACKUP = shape({
-  cards: list(shape({
-    id: text, word: text, ipa: text, pos: text, en: text, zh: text, example: text, exampleZh: text,
-    collocations: list(text), synonyms: list(text), topics: list(text), band: oneOf(5, 6, 7, 8, null), pic: optional(text),
-    from: optional(shape({ title: text, topic: optional(text) })),
-    pattern: optional(shape({ use: text, blanks: list(text), parts: list(part), prompt: text, answer: text, mine: optional(text), more: optional(list(shape({ en: text, zh: text }))) })),
-    root: (value) => value === null || optional(shape({ form: text, zh: text, parts: list(shape({ text, zh: text })), hint: text, links: list(shape({ word: text, zh: text })) }))(value),
-  })),
-  progress: list(shape({
-    cardId: text, introducedAt: date,
-    srs: shape({
-      state: oneOf('learning', 'review', 'relearning'), dueAt: date, lastReviewAt: date, stability: number, stabilityFast: number,
-      difficulty: number, reps: number, lapses: number, scheduledDays: number, learningStep: number,
-    }),
-  })),
-  logs: list(shape({ id: text, cardId: text, at: date, rating: oneOf(1, 2, 3, 4), mode: text, stateBefore: text })),
-  days: list(shape({ day: text, reading: number, review: number, practice: optional(number), words: number, lookups: number })),
+  cards: CARDS,
+  progress: PROGRESS,
+  logs: LOGS,
+  days: DAYS,
   texts: list(shape({
     id: text, title: text, author: text, addedAt: date, chapterTitles: list(text), place: shape({ chapter: number, block: number }), consent: flag, finished: optional(date), topic: optional(text),
     article: optional(shape({

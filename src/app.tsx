@@ -9,6 +9,7 @@ import { QuickSearch } from './screens/quick-search';
 import { Read } from './screens/read';
 import { Settings } from './screens/settings';
 import { Stats } from './screens/stats';
+import { SyncWatch } from './screens/sync';
 import { Today } from './screens/today';
 
 const ICONS: Record<TabId, string> = {
@@ -58,6 +59,7 @@ export function App() {
   return (
     <div class="shell">
       <main key={tab}><Screen tab={tab} /></main>
+      <SyncWatch />
       <Lamp />
       <QuickSearch />
       <CardViewer />

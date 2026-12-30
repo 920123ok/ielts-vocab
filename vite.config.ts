@@ -15,7 +15,8 @@ const CSP = [
   "connect-src 'self' blob: https:",
   // PDF 裡壓縮過的掃描圖要用 WebAssembly 解開
   "script-src 'self' 'wasm-unsafe-eval'",
-  "frame-src https://www.youtube-nocookie.com",
+  // Google 用來悄悄續登入
+  "frame-src 'self' https://www.youtube-nocookie.com https://accounts.google.com",
   // 考題的地圖在原網站上
   "img-src 'self' data: https://*.mzstatic.com https://ieltsonlinetests.com https://*.ieltsonlinetests.com",
   "media-src 'self' blob: https:",

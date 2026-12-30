@@ -1,4 +1,4 @@
-import type { Db } from '../db/db';
+import { goneKey, type Db } from '../db/db';
 import { QUESTIONS, SECTIONS, type Section } from './answers';
 import type { WebTest } from './web';
 
@@ -45,10 +45,18 @@ export interface Attempt {
   changed: Record<number, boolean>;
   /** 標記要回頭看的題目，題號從 0 算。 */
   flags?: number[];
+  /** 最後一次改動，兩台都改過時留比較晚的。 */
+  savedAt?: Date;
 }
 
+/** 只有成績、檔案在另一台裝置的題本。 */
+export const isAway = async (db: Db, paperId: string): Promise<boolean> => (await db.getKey('files', paperId)) === undefined;
+
+/** 另一台做過同一份時，接在它的成績後面。 */
 export async function addPaper(db: Db, pdf: File, now: Date, more: Partial<Paper> = {}): Promise<Paper> {
-  const paper: Paper = { id: crypto.randomUUID(), title: pdf.name.replace(/\.pdf$/i, ''), addedAt: now, page: 1, ...more };
+  const title = pdf.name.replace(/\.pdf$/i, '');
+  let paper: Paper = { id: crypto.randomUUID(), title, addedAt: now, page: 1, ...more };
+  for (const old of await db.getAll('papers')) if ((more.from ? old.from === more.from : old.title === title) && (await isAway(db, old.id))) paper = { ...old, ...more };
   const tx = db.transaction(['papers', 'files'], 'readwrite');
   void tx.objectStore('papers').put(paper);
   void tx.objectStore('files').put({ id: paper.id, paperId: paper.id, kind: 'pdf', name: pdf.name, data: pdf });
@@ -99,14 +107,17 @@ export function startAttempt(paperId: string, section: Section, page: number, no
 /** 馬上 commit，存到一半關掉 app 也寫得進去。 */
 export async function saveAttempt(db: Db, attempt: Attempt): Promise<void> {
   const tx = db.transaction('attempts', 'readwrite');
-  void tx.store.put(attempt);
+  void tx.store.put({ ...attempt, savedAt: new Date() });
   tx.commit();
   await tx.done;
 }
 
 export async function removePaper(db: Db, id: string): Promise<void> {
-  const tx = db.transaction(['papers', 'files', 'attempts'], 'readwrite');
+  const tx = db.transaction(['papers', 'files', 'attempts', 'meta'], 'readwrite');
   void tx.objectStore('papers').delete(id);
-  for (const store of ['files', 'attempts'] as const) for (const key of await tx.objectStore(store).index('paper').getAllKeys(id)) void tx.objectStore(store).delete(key);
+  for (const store of ['files', 'attempts'] as const) for (const key of await tx.objectStore(store).index('paper').getAllKeys(id)) {
+    void tx.objectStore(store).delete(key);
+    if (store === 'attempts') void tx.objectStore('meta').put(true, goneKey(`attempts/${key}`));
+  }
   await tx.done;
 }

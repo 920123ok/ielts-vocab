@@ -82,6 +82,14 @@ node ../listen/hear.mjs <放 VOA mp3 的資料夾>
 cd ../.. && node scripts/listen/index.ts <同一個資料夾> <清單 json>
 ```
 
+## 從考題網站帶進題本
+
+`src/exam/web.ts` 有一段書籤程式。使用者在考題頁按書籤，瀏覽器把那一頁和解答頁打包，放在網址的 `#` 後面開啟 app；這段內容不會傳到網路上，只存進那台裝置的 IndexedDB。
+
+- 內容只留白名單裡的標籤，屬性全部重寫，網頁的程式進不來。
+- 目前看得懂 ieltsonlinetests.com。要加別的網站，在 `readTest` 認它的寫法，書籤不用重裝。
+- 考題是別人的，不放進這個 repo。`e2e/fixtures/site.html` 是自己編的。
+
 ## 重做小圖
 
 小圖放在 `public/pics/`。示範卡用哪張圖寫在 `src/data/word-pics.ts`，文章由程式照標題和內文挑。

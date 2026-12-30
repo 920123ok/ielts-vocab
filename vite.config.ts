@@ -16,7 +16,8 @@ const CSP = [
   // PDF 裡壓縮過的掃描圖要用 WebAssembly 解開
   "script-src 'self' 'wasm-unsafe-eval'",
   "frame-src https://www.youtube-nocookie.com",
-  "img-src 'self' data: https://*.mzstatic.com",
+  // 考題的地圖在原網站上
+  "img-src 'self' data: https://*.mzstatic.com https://ieltsonlinetests.com https://*.ieltsonlinetests.com",
   "media-src 'self' blob: https:",
   "style-src 'self' 'unsafe-inline'",
   "object-src 'none'",

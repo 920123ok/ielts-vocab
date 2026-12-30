@@ -65,7 +65,12 @@ export async function listTexts(db: Db): Promise<TextInfo[]> {
 
 export const getChapter = (db: Db, id: string, chapter: number): Promise<Chapter | undefined> => db.get('chapters', [id, chapter]);
 
+/** 這次打開 app 以來改過的欄位。書架上的那一份可能還沒更新，整筆寫的時候要補上，才不會蓋掉。 */
+const recent = new Map<string, Partial<TextInfo>>();
+const remember = (id: string, change: Partial<TextInfo>) => recent.set(id, { ...recent.get(id), ...change });
+
 async function update(db: Db, id: string, change: Partial<TextInfo>): Promise<void> {
+  remember(id, change);
   const tx = db.transaction('texts', 'readwrite');
   const text = await tx.store.get(id);
   if (text) void tx.store.put({ ...text, ...change });
@@ -76,8 +81,9 @@ export const savePlace = (db: Db, id: string, place: Place) => update(db, id, { 
 export const finish = (db: Db, id: string, finished: Date) => update(db, id, { finished });
 /** 整筆直接寫，不先讀：剛選完就關掉 app 也寫得進去。 */
 export async function setTopic(db: Db, text: TextInfo, topic: string): Promise<void> {
+  remember(text.id, { topic });
   const tx = db.transaction('texts', 'readwrite');
-  void tx.store.put({ ...text, topic });
+  void tx.store.put({ ...text, ...recent.get(text.id) });
   tx.commit();
   await tx.done;
 }

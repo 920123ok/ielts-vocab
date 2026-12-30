@@ -42,6 +42,18 @@ export function drawPage(pdf: Pdf, number: number, canvas: HTMLCanvasElement, wi
   };
 }
 
+/** 畫成一張圖，給掃描檔認字用。 */
+export async function renderPage(pdf: Pdf, number: number): Promise<HTMLCanvasElement> {
+  const page = await pdf.getPage(number);
+  const plain = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: 2200 / Math.max(plain.width, plain.height) });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  await page.render({ canvas, viewport }).promise;
+  return canvas;
+}
+
 /** 一頁的字和位置；掃描檔是空的。 */
 export async function readWords(pdf: Pdf, number: number): Promise<Word[]> {
   const { items } = await (await pdf.getPage(number)).getTextContent();

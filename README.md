@@ -2,7 +2,7 @@
 
 用間隔重複（FSRS）背雅思單字的網頁 app。可以裝到手機主畫面，離線也能用。資料存在你的裝置上，沒有後端，也不用登入。
 
-目前可以用：50 張示範卡、單字卡瀏覽（點一下看解釋、左右滑換張）、快速搜尋（按 `/`，拼錯一兩個字母也找得到）、兩種內建英式發音、離線使用，以及每日複習（FSRS 排程、可調整每日新字上限、可復原評分），還有精讀：從文章庫挑分級文章，或匯入 EPUB、貼上文章，點字看它在句子裡的意思，看難句解析（標 B2、C1、C2 三級），把生字加入單字卡。「統計」頁有每天學習時間的熱力圖、記得率、長期記憶的張數、閱讀字數和查字次數。
+目前可以用：50 張示範卡、單字卡瀏覽（點一下看解釋、左右滑換張）、快速搜尋（按 `/`，拼錯一兩個字母也找得到）、兩種內建英式發音、離線使用，以及每日複習（FSRS 排程、可調整每日新字上限、可復原評分），還有精讀：從文章庫挑分級文章，或匯入 EPUB、PDF、Word、簡報、網頁檔、照片，或貼上文章，點字看它在句子裡的意思，看難句解析（標 B2、C1、C2 三級），把生字加入單字卡。「統計」頁有每天學習時間的熱力圖、記得率、長期記憶的張數、閱讀字數和查字次數。
 
 ## 文章庫
 
@@ -50,6 +50,17 @@ node generate.mjs bm_george    # 英式男聲
 
 腳本會用語音辨識檢查每段錄音，最後列出聽起來不對的字。
 
+## 重做聽力示範
+
+雅思題型的稿子在 `scripts/listen/talks.txt`，自己寫的，用同一套 Kokoro 錄音。VOA 的音檔直接從 VOA 播放，這裡只存每句的時間：先聽寫出每個字的時間，再對回官方稿子，對不上 85% 的不收。
+
+```sh
+cd scripts/audio && npm install
+node ../listen/talks.mjs                      # 稿子變成 public/listen/*.mp3 和每句的時間
+node ../listen/hear.mjs <放 VOA mp3 的資料夾>
+cd ../.. && node scripts/listen/index.ts <同一個資料夾> <清單 json>
+```
+
 ## 重做小圖
 
 小圖放在 `public/pics/`。示範卡用哪張圖寫在 `src/data/word-pics.ts`，文章由程式照標題和內文挑。
@@ -75,6 +86,11 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 - **電腦**：用 Chrome 或 Edge 開啟網址，按「安裝到這台裝置」，或按網址列右側的安裝圖示。
 
 ## 素材來源
+
+- 範文和雅思題型的聽力稿：AI 撰寫，不是官方內容。原稿在 `src/data/essay-models.txt`、`scripts/listen/talks.txt`
+- 改作文：[ELLIPSE Corpus](https://github.com/scrosseye/ELLIPSE-Corpus)（Crossley 等，2023），CC BY 4.0，選六篇，只調整過空白
+- 聽力示範：[VOA Learning English](https://learningenglish.voanews.com/)，公有領域
+- 照片認字：[Tesseract.js](https://github.com/naptha/tesseract.js)，Apache 2.0。Word 檔：[mammoth.js](https://github.com/mwilliamson/mammoth.js)，BSD-2-Clause
 
 - 發音：[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache 2.0
 - 詞形變化：[engra](https://github.com/bonaysoft/engra)，MIT。字根的意思、拆解和聯想為這個 app 自行撰寫

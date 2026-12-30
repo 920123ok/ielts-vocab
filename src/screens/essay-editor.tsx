@@ -17,12 +17,14 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 const nameOf = (issue: Issue) => `${issue.kind}:${issue.text}`;
 
 /** 電腦：題目、稿紙、建議三欄並排。手機：一次一件事，稿紙底下一張建議卡，左右滑換下一處。 */
-export function EssayEditor({ db, essay: opened, onClose }: { db: Db; essay: Essay; onClose: () => void }) {
+export function EssayEditor({ db, essay: opened, fresh, onClose }: { db: Db; essay: Essay; fresh: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const sending = useRef<AbortController | null>(null);
   const [essay, setEssay] = useState(opened);
   const latest = useRef(opened);
+  /** 帶著範例文字打開、一個字都沒改就關掉的，不留。 */
+  const touched = useRef(!fresh);
   const [caret, setCaret] = useState(0);
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
   const [problem, setProblem] = useState('');
@@ -47,6 +49,7 @@ export function EssayEditor({ db, essay: opened, onClose }: { db: Db; essay: Ess
   const { minutes, words: least } = TASKS[task];
 
   const change = (more: Partial<Essay>) => {
+    touched.current = true;
     latest.current = { ...latest.current, ...more, updatedAt: new Date() };
     setEssay(latest.current);
     // 空白的不留
@@ -68,7 +71,7 @@ export function EssayEditor({ db, essay: opened, onClose }: { db: Db; essay: Ess
     return () => {
       clearInterval(timer);
       sending.current?.abort();
-      if (latest.current.text.trim()) void saveEssay(db, latest.current).catch(console.error);
+      if (touched.current && latest.current.text.trim()) void saveEssay(db, latest.current).catch(console.error);
     };
   }, []);
   useEffect(() => {

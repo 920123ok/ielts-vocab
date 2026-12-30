@@ -1,0 +1,408 @@
+# env | 2 | 環境 | seedling | 環保該靠個人還是政府
+Some people believe that individuals can do little to protect the environment and that only governments and large companies can make a difference.
+To what extent do you agree or disagree?
+@ 開頭：改寫題目，表明立場
+> It is often claimed that … While this is partly true, I believe …
+{{It is often claimed that|常有人說}} protecting the environment is a job for governments and large companies, and that ordinary people have almost no influence. While I accept that the most powerful tools are in official hands, I believe individual choices matter more than this view suggests.
+@ 讓步：先承認對方有理
+> Admittedly, … For example, …
+{{Admittedly|的確}}, some problems are simply too large for one person to solve. A family cannot close a coal-fired power station or build a railway line, whereas a government can do both by passing a law or changing a budget. Large firms are in a similar position. If one supermarket chain stops using plastic packaging, {{the effect is immediate|效果立刻看得到}} and far greater than that of a few careful shoppers.
+@ 反駁：個人為什麼重要
+> However, … As a result, …
+However, these decisions rarely {{come out of nowhere|憑空出現}}. Companies watch what customers buy, and politicians watch what voters care about. When enough people choose to repair their clothes, eat less meat or travel by train, businesses {{have a strong incentive to|有強烈動機去}} change what they sell. In this sense, personal habits are a signal as well as a small saving of energy.
+@ 補強：再加一層
+> What is more, …
+{{What is more|此外}}, many official policies {{depend on public cooperation|需要民眾配合}}. A city can provide recycling bins, but the scheme fails if residents throw everything into the same bag. Rules that people see as unfair or pointless tend to be ignored, however sensible they look on paper.
+@ 結論：重申立場
+> In conclusion, although …, …
+In conclusion, although governments and companies hold the most effective tools, I {{largely disagree|大致不同意}} that individuals can do little. Public behaviour gives leaders a reason to act and makes their policies work once they do.
+
+# homework | 2 | 教育 | pencil | 小學生不寫作業，利大於弊嗎
+Some schools have stopped giving homework to children under twelve.
+Do the advantages of this change outweigh the disadvantages?
+@ 開頭：說明現象，表明立場
+> A growing number of … In my view, the benefits …
+{{A growing number of|越來越多}} primary schools no longer ask pupils to complete work at home. Although this change carries some risks, in my view its benefits are {{considerably greater|大得多}}.
+@ 主要好處
+> The main advantage is that … This means that …
+{{The main advantage is that|最主要的好處是}} young children gain time for activities that school cannot easily provide. After six hours in a classroom, a nine-year-old needs to run, play and talk to family members. Play {{is not a waste of time|不是浪費時間}} at this age, because it teaches children to solve arguments, invent rules and cope with losing. Many also sleep better when the evening is free from unfinished exercises.
+@ 第二個好處
+> A further benefit is that …
+{{A further benefit is|另一個好處是}} fairness. Some pupils have a quiet room and parents who can explain a difficult question, {{whereas others|而有些人則}} share a small flat with noisy brothers and sisters. When marks depend on work done at home, the gap between these two groups tends to widen. Keeping lessons inside the school gives every child the same teacher and the same conditions.
+@ 壞處，並說明可以解決
+> On the other hand, … Nevertheless, …
+{{On the other hand|另一方面}}, children who never study alone may find secondary school a shock, and parents may lose sight of what their child is learning. Nevertheless, both problems {{can be dealt with|可以處理}} without daily homework. Schools could set aside twenty minutes for independent work during the day, and send parents a short summary each week. Reading for pleasure at home would still be encouraged.
+@ 結論
+> Overall, …
+Overall, the drawbacks of removing homework are real but {{easy to manage|容易處理}}, while the gains in health, family life and equality are hard to achieve in any other way. I therefore consider this a positive change.
+
+# ai | 2 | 科技 | robot | 用 AI 代寫訊息和報告
+Many people now use artificial intelligence tools to write messages and reports.
+Discuss the benefits and the problems this may cause, and give your own opinion.
+@ 開頭：點出兩面，預告看法
+> … has become common. This essay will … before explaining why …
+Using artificial intelligence to write emails and reports has become an everyday habit in many offices and universities. This practice saves time and {{opens doors for|替⋯打開機會}} some workers, but it can also weaken important skills. I believe it is helpful {{as long as|只要}} the writer stays in control.
+@ 好處
+> The most obvious benefit is …
+{{The most obvious benefit is|最明顯的好處是}} speed. Routine messages, such as confirming a meeting or replying to a common complaint, take only seconds, which leaves staff free to deal with more demanding tasks. These tools also help people who work in a second language. An engineer with excellent ideas but limited English can now produce a clear report, and is more likely to {{be judged on|被依據⋯評價}} the quality of the work than on grammar.
+@ 壞處一：能力退步
+> At the same time, …
+{{At the same time|但同時}}, there are serious problems. Writing is a way of thinking, because putting an idea into words shows us where it is weak. Someone who always {{hands this step over to|把這一步交給}} a machine may send out arguments that they have never really examined.
+@ 壞處二：錯誤和信任
+> Another concern is …
+{{Another concern is|另一個問題是}} accuracy. Such tools can invent facts and present them with complete confidence. If nobody checks the text, a false figure may travel from a report to a contract. Readers also begin to {{lose trust|失去信任}} when every message sounds equally polished and equally empty.
+@ 結論：自己的看法
+> In my opinion, …
+In my opinion, the sensible approach is to treat these tools as assistants. A person should decide what to say, ask the software for help with wording, and then {{take responsibility for|為⋯負責}} every sentence. Used in this way, the benefits are considerable and the dangers remain small.
+
+# housing | 2 | 社會 | house | 市中心房價太高：原因與對策
+In many cities, housing near the centre has become too expensive for young workers.
+What are the causes of this problem, and what can be done to solve it?
+@ 開頭：重述問題，預告結構
+> In many large cities, … This is mainly due to …, and …
+In many large cities, people in their twenties can no longer afford to live near their workplace. This situation {{is mainly due to|主要起因於}} a shortage of homes and the use of property as an investment, and it calls for action on both fronts.
+@ 原因一：供給不足
+> The first cause is …
+{{The first cause is|第一個原因是}} a simple lack of supply. Jobs, universities and entertainment are concentrated in the centre, so thousands of people arrive every year. The number of flats, however, grows slowly, because land is limited and planning rules often {{restrict the height of|限制⋯的高度}} new buildings. When many tenants compete for a few rooms, landlords can raise the rent with little risk.
+@ 原因二：投資需求
+> The problem is made worse by …
+{{The problem is made worse by|讓問題更嚴重的是}} buyers who do not intend to live in the homes they purchase. Some investors leave apartments empty and wait for the price to rise, while others rent them to tourists by the night. In both cases, homes {{disappear from the market|從市場上消失}} for local residents.
+@ 對策一：多蓋、蓋對地方
+> One effective measure would be to …
+{{One effective measure would be to|一個有效的做法是}} allow more building in areas that already have good transport. Councils could permit taller blocks around railway stations and require developers to offer {{a certain share of|一定比例的}} the units at a lower rent. Faster trains to the suburbs would also widen the choice of places to live.
+@ 對策二：抑制空屋
+> Governments should also …
+Governments should also {{discourage people from|使人不願意}} keeping homes empty. A higher tax on unoccupied flats, together with a limit on short holiday lets, would push many of these properties back into normal use.
+@ 結論
+> To sum up, …
+{{To sum up|總結來說}}, high prices result from too few homes and too many investors. Building near transport links and taxing empty property would not solve the problem overnight, but together they would give young workers a realistic chance of living close to their jobs.
+
+# remote | 2 | 經濟 | laptop | 在家上班還是進辦公室
+Some employees prefer to work from home, while others would rather work in an office.
+Discuss both views and give your own opinion.
+@ 開頭：兩種看法＋立場
+> People have different views about … While …, I think …
+{{People have different views about|大家對⋯看法不同}} where work should be done. While home offers comfort and freedom, an office provides contact that is hard to replace, so I think a combination of the two is the best arrangement for most employees.
+@ 看法一：在家
+> Those who prefer … argue that …
+Those who prefer to stay at home usually mention time. A worker who no longer {{commutes|通勤}} for an hour each way gains ten hours a week, which can be spent on exercise, children or sleep. Home can also be quieter than an open-plan office, where phone calls and conversations constantly {{interrupt concentration|打斷專注}}. For tasks such as writing or programming, this silence is valuable.
+@ 看法二：辦公室
+> Others, by contrast, feel that …
+{{Others, by contrast|相對地，另一些人}}, feel more productive among colleagues. Questions can be answered in seconds by turning round, and new employees learn a great deal by listening to experienced staff. The office also {{draws a clear line between|在⋯之間劃出清楚界線}} work and private life. People who answer emails at the kitchen table often find that the working day never really ends.
+@ 自己的看法
+> In my view, … depends on …
+In my view, the right place {{depends on|取決於}} the task and on the person's stage of life. Reading a long contract is easier at home, whereas training a beginner or settling a disagreement is easier {{face to face|面對面}}. A pattern of two or three shared office days allows a team to plan meetings together and still protects time for quiet work.
+@ 結論
+> In conclusion, both …
+In conclusion, both groups {{have good reasons for|有充分理由支持}} their preference. Employers who offer a mixture, and who explain clearly what the office days are for, are likely to keep both kinds of worker satisfied.
+
+# sugar | 2 | 健康 | doughnut | 該不該課含糖飲食稅
+Governments should tax sugary food and drinks in order to improve public health.
+To what extent do you agree or disagree?
+@ 開頭：立場清楚
+> I agree that …, provided that …
+Diseases linked to diet {{place a heavy burden on|對⋯造成沉重負擔}} hospitals in many countries. I agree that sugary products should be taxed, {{provided that|前提是}} the money is used to make healthy food easier to buy.
+@ 理由一：價格影響行為
+> The strongest argument for … is that …
+{{The strongest argument for|支持⋯最有力的理由}} such a tax is that price changes behaviour. Soft drinks are often bought without much thought, and even a small increase can persuade a shopper to pick up water instead. Manufacturers respond as well. When a tax {{is based on|依據}} the amount of sugar in each litre, companies have a clear reason to change their recipes, so that customers consume less sugar without having to make any decision at all. This has already happened in several countries.
+@ 理由二：費用由誰付
+> There is also the question of …
+{{There is also the question of|還有⋯的問題}} who pays for the damage. Treating diabetes and tooth decay is expensive, and in countries with public health care the cost {{falls on|落在⋯身上}} every taxpayer. It seems reasonable that the products which add to this cost should also help to cover it.
+@ 反方，再回應
+> Critics point out that … This is a fair concern, but …
+{{Critics point out that|批評者指出}} the tax hurts poorer families most, because they spend a larger part of their income on food. This is {{a fair concern|合理的顧慮}}, but it can be answered. If the money raised pays for free school meals or cheaper fruit and vegetables, these families would receive more support than they lose.
+@ 結論
+> For these reasons, …
+{{For these reasons|基於這些理由}}, I believe a tax on sugary products is justified. It will not cure poor diets by itself, and it should be accompanied by clear labels and better cooking lessons, but it is a practical first step.
+
+# transport | 2 | 環境 | bus | 免費大眾運輸能解決塞車嗎
+Making public transport free is the best way to reduce traffic in large cities.
+To what extent do you agree or disagree?
+@ 開頭
+> At first sight, … However, I doubt that …
+{{At first sight|乍看之下}}, free buses and trains look like an ideal answer to crowded roads. However, I doubt that price is the main reason why people drive, and I therefore {{disagree with the idea that|不同意⋯的說法}} this is the best solution.
+@ 承認好處
+> It is true that …
+{{It is true that|確實}} free travel would bring some benefits. Low-income residents could look for work across the whole city, and boarding would be faster without tickets. A number of short car journeys, such as trips to the shops, would probably {{move to|轉移到}} the bus.
+@ 主要反對理由
+> The real problem, however, is …
+{{The real problem, however, is|但真正的問題是}} quality. Most drivers already pay far more for fuel, parking and insurance than they would for a monthly ticket. They choose the car because the bus is late, full or does not run at night. Removing the fare {{does nothing to change|完全沒改變}} this, and it may even make matters worse, since the operator loses the income that pays for new vehicles and extra drivers.
+@ 更好的做法
+> A more effective approach would be to …
+{{A more effective approach would be to|更有效的做法是}} improve the service and make driving in the centre less attractive. Separate bus lanes allow passengers to pass the traffic they used to sit in. A charge for entering the busiest streets, {{in turn|進而}}, raises money for more frequent services. Fares could remain low, with free travel for children and people on small incomes.
+@ 結論
+> In conclusion, …
+In conclusion, free transport is a generous policy but {{an expensive way of|花大錢來}} reducing traffic. Reliable services, supported by limits on car use, would remove more vehicles from the road for the same amount of money.
+
+# news | 2 | 社會 | newspaper | 年輕人改用社群看新聞
+Fewer young people read or watch traditional news, and many follow events only through social media.
+Why is this happening? Is it a positive or a negative development?
+@ 開頭
+> … This essay will look at the reasons for this shift and argue that …
+Newspapers and evening bulletins are losing their younger audience to social media. {{This shift|這個轉變}} can be explained by convenience and by the way information is presented, and I consider it a largely negative development.
+@ 原因一：方便
+> The most important reason is …
+The most important reason is convenience. Young people already use their phones to talk to friends, so news {{reaches them|傳到他們手上}} there without any effort. A traditional programme starts at a fixed time and a newspaper usually costs money, {{while a short clip|而一段短片}} appears at once and is free.
+@ 原因二：呈現方式
+> Style also plays a part. …
+{{Style also plays a part|風格也有影響}}. Many teenagers feel that established media speak to older viewers about matters such as interest rates and party politics. A presenter of their own age who explains a topic in sixty seconds seems friendlier and {{more relevant to|和⋯更相關}} their lives.
+@ 為什麼不好
+> This trend is worrying because …
+{{This trend is worrying because|這個趨勢令人擔心，因為}} popular posts are chosen for the reaction they produce. Anger travels faster than careful explanation, and false stories are rarely corrected with the same energy. Users are also shown opinions that they already share, so they {{seldom come across|很少遇到}} a serious argument from the other side. This makes public discussion harder.
+@ 平衡一下
+> There are, of course, some advantages. …
+There are, of course, some advantages. Witnesses can report events that large organisations miss, and people who once {{ignored the news altogether|完全不看新聞}} now hear about it. Yet these gains are limited if readers cannot tell a reliable source from a rumour.
+@ 結論
+> In conclusion, …
+In conclusion, speed and style have moved young people away from traditional news. {{Unless|除非}} schools teach them how to check what they see, society will be faster informed but not better informed.
+
+# museum | 2 | 文化 | classical-building | 博物館該不該免費
+Some people think that museums should be free for everyone, while others believe that visitors should pay.
+Discuss both views and give your own opinion.
+@ 開頭
+> Whether … is a matter of debate. …
+{{Whether museums should charge visitors|博物館該不該收費}} is a matter of debate. Free entry encourages people of all incomes to visit, but museums also need money to survive. I support free access to permanent collections, {{combined with|搭配}} paid special exhibitions.
+@ 支持免費
+> Supporters of … argue that …
+{{Supporters of|支持⋯的人}} free entry argue that these places belong to the public. Many collections were bought with taxes or given to the nation, so it seems unfair to charge people for seeing what they already own. There is an educational reason too. A child whose parents cannot afford tickets for four may never discover an interest in history or art, and {{society as a whole|整個社會}} loses when talent goes unnoticed.
+@ 支持收費
+> Those who favour … have practical concerns. …
+Those who favour charges have practical concerns. Old paintings must be kept at a steady temperature, and buildings need repairs and guards. When government support is cut, ticket sales may {{make the difference between|決定了⋯之間的差別}} opening and closing a gallery. Some also believe that visitors {{pay more attention to|更重視}} something they have paid for.
+@ 自己的看法
+> I believe the best solution is …
+I believe the best solution is {{a compromise|折衷}}. The main rooms should be open to all, since the cost of one more visitor is close to zero. Large temporary shows, by contrast, are expensive to organise and attract people who are {{willing to pay|願意付費}}. The income from these events, the shop and the café can then support the free part of the museum.
+@ 結論
+> To conclude, …
+To conclude, both sides {{raise valid points|都有道理}}, and they are easier to combine than they first appear. Free basic access protects the public purpose of museums, while selected charges keep the lights on.
+
+# alone | 2 | 社會 | bust-in-silhouette | 獨居的人變多：原因與影響
+In some countries, more and more people choose to live alone.
+What are the reasons for this? What effects does it have on society?
+@ 開頭
+> Living alone, once …, is now …
+{{Once unusual|以前少見}}, living alone is now an ordinary choice in many cities. This essay explains the main reasons for the change and considers its effects on housing and on personal relationships.
+@ 原因一：經濟獨立
+> One major reason is …
+{{One major reason is|一大原因是}} financial independence. In the past, many adults stayed with parents or married early because they could not support themselves. With wider access to education and paid work, especially for women, more people {{can afford to|負擔得起}} rent a small flat of their own.
+@ 原因二：觀念和壽命
+> Changing attitudes and longer lives also …
+Changing attitudes and longer lives {{also contribute|也有影響}}. Being single at thirty-five no longer attracts criticism, and those who divorce feel less pressure to marry again. At the other end of life, many healthy older people {{prefer to remain in|寧願留在}} their own home after losing a partner rather than move in with their children.
+@ 影響一：住宅與資源
+> As for the effects, …
+{{As for the effects|至於影響}}, the first is practical. Four people living separately need four kitchens, four refrigerators and four heating systems, so demand for energy and small apartments rises. This {{pushes up rents|推高房租}} in areas that are already crowded.
+@ 影響二：人際
+> The social effects are mixed. …
+{{The social effects are mixed|社會影響有好有壞}}. Many people who live alone have more freedom and are often active in clubs and with friends. Nevertheless, an elderly person who falls at home may not be found for days, and loneliness can damage health. Local councils therefore need to provide {{services that|⋯的服務}} families once offered, such as regular visits and shared meals.
+@ 結論
+> In conclusion, …
+In conclusion, higher incomes, new attitudes and longer lives have made living alone possible for more people. It is {{a sign of progress|進步的象徵}} in many ways, but cities must plan for smaller homes and for the residents who have nobody to call.
+
+# tourism | 2 | 經濟 | airplane | 觀光帶來錢也帶來麻煩
+International tourism brings money to many places, but it can also harm local communities.
+Do the advantages of tourism outweigh the disadvantages?
+@ 開頭
+> … On balance, I believe …
+Tourism has become the main source of income for many towns and islands. {{On balance|整體權衡之下}}, I believe that its advantages are greater, but only where the number of visitors {{is kept under control|受到控制}}.
+@ 好處
+> The economic benefits are clear. …
+{{The economic benefits are clear|經濟好處很明顯}}. Visitors spend money in hotels, restaurants and markets, and this income reaches people who might otherwise have to leave in search of work. A fishing village with few other opportunities can support guides, drivers and cooks. Tourism may also give residents {{a reason to preserve|保存⋯的理由}} old buildings and traditional crafts, since these are exactly what travellers come to see. Without that income, many of them would simply fall into ruin.
+@ 壞處
+> However, success can create problems of its own. …
+However, success {{can create problems of its own|本身也會帶來問題}}. When flats are turned into holiday rooms, rents climb and local families move away. Streets become noisy, water runs short in dry summers, and shops that once sold bread begin to sell souvenirs. In the worst cases, a place {{loses the character|失去特色}} that made it attractive.
+@ 怎麼取捨
+> These problems, though serious, are …
+These problems, though serious, are the result of {{poor planning|規劃不良}} more than of tourism itself. A town can limit the number of cruise ships, charge a small fee for each night and spend the money on public services. It can also {{encourage visitors to|鼓勵遊客}} come outside the peak season, which spreads both the income and the pressure over the year.
+@ 結論
+> In conclusion, …
+In conclusion, tourism offers opportunities that few other industries can bring to remote places. With {{sensible limits|合理的限制}}, communities can enjoy these gains without becoming strangers in their own streets.
+
+# language | 2 | 教育 | speech-balloon | 小學就該學外語嗎
+Some experts believe that children should begin learning a foreign language at primary school, while others think secondary school is the right time.
+Discuss both views and give your own opinion.
+@ 開頭
+> There is disagreement about …
+{{There is disagreement about|對於⋯看法不一}} the best age to start a foreign language. An early start brings confidence, while older pupils learn more efficiently. I support beginning at primary school, {{on condition that|條件是}} the lessons are suited to young children.
+@ 看法一：早學
+> Those in favour of an early start …
+Those in favour of an early start point out that small children are {{less afraid of making mistakes|比較不怕犯錯}}. They copy sounds happily and will sing a song in another language without feeling embarrassed. Years of regular contact also allow words to settle {{little by little|一點一點}}, instead of being memorised in a hurry before an examination.
+@ 看法二：晚學
+> Opponents reply that …
+{{Opponents reply that|反對者回應說}} time at primary school is limited. Children who are still learning to read in their first language may be confused by a second one. Teenagers, moreover, understand grammar rules and know how to study, so they can {{catch up with|趕上}} early starters within a few years. If primary teachers have not been trained in the language, pupils may even learn mistakes that are hard to correct later.
+@ 自己的看法
+> While I recognise these difficulties, …
+{{While I recognise these difficulties|雖然我承認這些困難}}, I still favour an early beginning. The aim at this age should be interest rather than perfect grammar. Two or three short lessons a week, built on songs, stories and games, take little time from other subjects. They also show children that other cultures exist, and this curiosity {{lays the foundation for|為⋯打下基礎}} serious study later.
+@ 結論
+> In conclusion, …
+In conclusion, older pupils may learn faster, but younger ones learn {{with greater enjoyment|更樂在其中}}. Starting early with simple, well-taught lessons, and adding formal grammar in secondary school, makes use of both strengths.
+
+# space | 2 | 科技 | rocket | 太空探索值得花錢嗎
+Some people say that money spent on space exploration would be better used to solve problems on Earth.
+To what extent do you agree or disagree?
+@ 開頭
+> It is easy to understand why …, but …
+{{It is easy to understand why|不難理解為什麼}} some people object to spending money on rockets when millions lack clean water. Nevertheless, I disagree with the idea that this money would be {{better spent|花得更值得}} elsewhere.
+@ 承認反方的情理
+> The argument against … rests on …
+The argument against space programmes {{rests on|建立在}} fairness. Hunger and disease are urgent, whereas the surface of another planet can wait. A government that launches a probe while its schools are falling apart appears to have {{its priorities wrong|優先順序搞錯}}. Voters are right to ask what they receive in return. In a poor country with few resources, I would accept this reasoning.
+@ 反駁一：太空技術用在地球
+> However, much of the work … benefits …
+However, much of the work done in space {{benefits people on the ground|造福地面上的人}}. Satellites warn coastal towns about storms, help farmers judge when to water their fields and allow ships to find their position. They also show how quickly ice is melting and where forests are being cut down. Without this information, several of the problems on Earth would be {{harder to solve|更難解決}}.
+@ 反駁二：不是二選一
+> Moreover, it is wrong to assume that …
+{{Moreover, it is wrong to assume that|而且不該假設}} money taken from space would automatically go to the poor. Public budgets are large, and spending on exploration is usually a small part of them. Poverty often continues because of war, corruption or bad policy, and these causes {{would not disappear|不會消失}} if a telescope were cancelled. Better government would do far more for the poor than an empty launch site.
+@ 結論
+> In conclusion, …
+In conclusion, wealthy countries can fight poverty and explore space {{at the same time|同時}}. Governments should explain the practical results of their space programmes more clearly, but they should not abandon them.
+
+# elderly | 2 | 社會 | older-person | 人口老化：問題與對策
+In many countries, the proportion of older people is rising steadily.
+What problems does this cause, and what measures could be taken to deal with them?
+@ 開頭
+> As people live longer and have fewer children, …
+{{As people live longer|隨著人們更長壽}} and have fewer children, the average age of the population is increasing. This puts pressure on public finances and on families, but careful changes to work and care {{could ease the situation|可以緩解情況}}.
+@ 問題一：財政
+> The most serious problem is …
+The most serious problem is financial. Pensions and hospitals are usually paid for by people in work. When there are fewer workers for each retired person, governments must raise taxes, borrow more or {{cut back on|削減}} services. {{None of these options is popular|沒有一個選項受歡迎}}.
+@ 問題二：照顧
+> Families also feel the strain. …
+{{Families also feel the strain|家庭也感受到壓力}}. Adult children, often in their fifties, may have to look after a parent while holding a full-time job. Some leave work early, which reduces their own savings and {{makes the shortage of labour worse|讓缺工更嚴重}}.
+@ 對策一：工作
+> One solution is to …
+One solution is to make it easier to work longer {{for those who wish to|給願意的人}}. Many people of sixty-seven are healthy and experienced, but they do not want forty hours a week. Part-time posts, lighter duties and training in new technology would allow them to continue earning and paying tax. Employers would keep valuable knowledge as well.
+@ 對策二：照護
+> In addition, governments should invest in …
+{{In addition|此外}}, governments should invest in care at home. A nurse who visits twice a week costs far less than a hospital bed, and simple changes such as handrails {{prevent accidents|預防意外}}. Paid leave for relatives would also stop them from giving up their careers.
+@ 結論
+> In summary, …
+In summary, an older population strains both budgets and households. Flexible work and better home care would {{turn part of this challenge into|把部分挑戰變成}} an opportunity, because older citizens have a great deal to offer.
+
+# phone | 2 | 教育 | mobile-phone | 學校該不該禁手機
+Some people think that mobile phones should be banned in schools.
+Do you agree or disagree?
+@ 開頭
+> I agree that …, although …
+Mobile phones are now {{part of daily life|日常生活的一部分}} for most teenagers. I agree that they should be banned during lessons and breaks, although schools ought to {{make exceptions|開放例外}} for medical needs.
+@ 理由一：專心
+> The main reason for a ban is …
+The main reason for a ban is attention. A phone in a pocket {{competes with|和⋯競爭}} the teacher even when it is silent, because the owner is waiting for the next message. After each interruption, it takes a while to {{return to the task|回到手上的事}}. Pupils who already find a subject difficult are the ones who can least afford to lose these minutes.
+@ 理由二：下課時間
+> A ban also improves …
+A ban also improves the time between lessons. Without screens, pupils are {{more likely to|比較可能}} talk, play sport or simply rest their eyes. It becomes harder to film classmates without permission, and those who own an old phone {{no longer feel ashamed of|不再為⋯丟臉}} it. Teachers often notice that the corridors become louder, which is usually a healthy sign.
+@ 反方，再回應
+> Opponents argue that …
+{{Opponents argue that|反對者主張}} phones are useful for learning and that pupils must learn to control themselves. There is some truth in this. Yet schools can provide tablets when a lesson requires them, and self-control {{is easier to develop|比較容易培養}} when the temptation is not present every minute. Parents who worry about emergencies can always call the school office. This worked perfectly well for earlier generations.
+@ 結論
+> In conclusion, …
+In conclusion, the benefits of phones in school can be obtained {{in other ways|用別的方式}}, while the harm they cause is difficult to avoid. A clear rule that applies to everyone, including teachers, is fair and simple to follow.
+
+# city | 2 | 環境 | deciduous-tree | 市區空地該蓋公園還是房子
+Some people think that empty land in cities should be used for parks, while others believe it should be used for housing.
+Discuss both views and give your own opinion.
+@ 開頭
+> Land in cities is limited, so …
+{{Land in cities is limited|都市土地有限}}, so every empty site raises the same question. Parks improve health and housing gives people a home. I believe that the choice should {{vary from district to district|因地區而異}}, with some green space included in every new project.
+@ 看法一：公園
+> Supporters of parks stress that …
+Supporters of parks {{stress that|強調}} green space cannot easily be created later. Once a tower has been built, it stays for decades. Trees cool the surrounding streets in summer, absorb rain and offer residents {{a place to relax|放鬆的地方}} at no cost. They bring neighbours together as well. For children in small flats, the local park may be the only garden they have.
+@ 看法二：住宅
+> On the other side, …
+{{On the other side|另一邊}}, many citizens spend a large part of their income on rent. For them, a new block of flats {{is far more urgent than|比⋯迫切得多}} another lawn. Building inside the city also protects the countryside, since people who cannot find a home in the centre move to new suburbs and drive long distances to work.
+@ 自己的看法
+> In my view, …
+In my view, the decision should {{follow the needs of|依照⋯的需要}} the area. A crowded district without a single park needs trees more than towers, whereas a site beside a large park is ideal for housing. In many cases {{both aims can be met|兩個目的都能達成}}. Taller buildings take up less ground, and the space between them can be opened to the public.
+@ 結論
+> In conclusion, …
+In conclusion, parks and homes are {{equally necessary|同樣必要}}. Instead of choosing one for the whole city, planners should look at what each neighbourhood lacks and insist that every new development leaves room for trees.
+
+# commute | 1 | 環境 | bus | 通勤方式的變化（表格）
+The table shows how people in one city travelled to work in 2005, 2015 and 2025 (% of workers).
+Summarise the information by selecting and reporting the main features, and make comparisons where relevant.
+
+            2005   2015   2025
+Car           58     47     35
+Bus           22     20     17
+Train         12     19     28
+Bicycle        3      8     14
+On foot        5      6      6
+@ 開頭：改寫題目，不寫看法
+> The table compares … between … and …
+{{The table compares|這張表比較}} the methods of travel that workers in one city used to reach their workplace in 2005, 2015 and 2025. The figures {{are given as percentages|以百分比表示}}.
+@ 總覽：先講最大的趨勢
+> Overall, …
+{{Overall|整體來看}}, the car remained the most common choice throughout the period, but it lost a large part of its share. Trains and bicycles, by contrast, {{became much more popular|變得普遍得多}}.
+@ 細節一：下降的
+> In 2005, … By 2025, …
+In 2005, 58% of workers travelled by car, more than all the other methods {{put together|加起來}}. This figure fell to 47% ten years later and to 35% in 2025, {{a drop of 23 percentage points|下降 23 個百分點}}. Bus use also declined, though far more slowly, from 22% to 17%.
+@ 細節二：上升和不變的
+> The opposite trend can be seen in …
+{{The opposite trend can be seen in|相反的趨勢出現在}} rail travel. The proportion of train passengers rose from 12% to 28%, overtaking the bus {{by the end of the period|到期末}}. Cycling started from a low base of 3% but increased more than fourfold, reaching 14%. Walking {{hardly changed|幾乎沒變}}, at 5% in 2005 and 6% in both later years.
+
+# glass | 1 | 環境 | recycling-symbol | 玻璃瓶怎麼回收（流程）
+The steps show how glass bottles are recycled.
+Summarise the information by selecting and reporting the main features.
+
+1  Used bottles are left at collection points
+2  Lorries take them to a cleaning plant
+3  Bottles are washed and sorted by colour
+4  Glass is crushed into small pieces
+5  Pieces are melted in a furnace at 1,500 °C
+6  Liquid glass is shaped into new bottles
+7  New bottles are filled and sent to shops
+@ 開頭
+> The steps illustrate how …
+{{The steps illustrate how|這些步驟說明如何}} used glass bottles are turned into new ones that can be sold again.
+@ 總覽：幾個階段、從哪到哪
+> Overall, the process consists of … stages, beginning with … and ending with …
+Overall, {{the process consists of|這個過程包含}} seven stages, beginning with the collection of empty bottles and ending with their return to the shops. It can be divided into three parts: collecting and cleaning, melting, and producing new goods. {{Because the final stage leads back to the first|因為最後一步又接回第一步}}, the cycle can be repeated.
+@ 細節一：前半
+> In the first stage, … After that, …
+{{In the first stage|第一階段}}, members of the public leave their used bottles at collection points, from which lorries transport them to a cleaning plant. There, the bottles {{are washed and sorted|被清洗並分類}} according to their colour.
+@ 細節二：後半
+> Once …, … Finally, …
+{{Once they have been sorted|分類之後}}, the bottles are crushed into small pieces. These pieces are then placed in a furnace and heated to 1,500 °C until they melt. The resulting liquid glass is shaped into new bottles. {{Finally|最後}}, these are filled and delivered to shops, where customers can buy them and later return them to a collection point.
+
+# energy | 1 | 環境 | high-voltage | 發電來源的變化（表格）
+The table shows the sources of electricity in one country in 1995 and 2025 (% of total).
+Summarise the information by selecting and reporting the main features, and make comparisons where relevant.
+
+            1995   2025
+Coal          52     18
+Gas           24     27
+Nuclear       18     15
+Wind           1     24
+Solar          0     12
+Other          5      4
+@ 開頭
+> The table gives information about …
+{{The table gives information about|這張表提供⋯的資料}} the sources used to generate electricity in one country in 1995 and in 2025.
+@ 總覽
+> Overall, the most striking change is …
+Overall, {{the most striking change is|最明顯的變化是}} the fall in coal, which was replaced mainly by wind and solar power. As a result, electricity {{came from a wider range of sources|來源變得更多元}} at the end of the period than at the beginning.
+@ 細節一：1995
+> In 1995, … accounted for …
+In 1995, coal {{accounted for|占了}} just over half of all electricity, at 52%. Gas and nuclear power supplied 24% and 18% {{respectively|分別}}, while wind provided only 1% and solar power had not yet been introduced.
+@ 細節二：2025
+> Thirty years later, …
+{{Thirty years later|三十年後}}, the share of coal had dropped to 18%, about a third of its original level. Gas had become the largest single source, although its share had grown by only three percentage points, to 27%. Wind {{was close behind|緊追在後}} at 24%, and solar power reached 12%. Nuclear energy and other sources {{changed very little|變化很小}}, falling by three points and one point.
+
+# library | 1 | 文化 | books | 圖書館使用方式（表格）
+The table shows how many visits a town library received in one year, by age group and reason for visiting (thousands of visits).
+Summarise the information by selecting and reporting the main features, and make comparisons where relevant.
+
+              Under 18   18-60   Over 60
+Borrow books        24      15        21
+Study               30      12         2
+Use computers        6      14         9
+Attend events       10       5        13
+@ 開頭
+> The table shows …, broken down by … and …
+The table shows the number of visits to a town library over one year, {{broken down by|依⋯細分}} age group and purpose.
+@ 總覽
+> Overall, … It is also clear that …
+Overall, young people used the library more than any other group, mainly as a place to study. {{It is also clear that|也看得出來}} borrowing books was the most common reason for visiting {{across the three groups combined|三組合計}}.
+@ 細節一：年輕人和成人
+> Under-18s made … visits …
+Under-18s made 70,000 visits in total. Of these, 30,000 were for study, {{the highest figure in the table|表中最高的數字}}, and 24,000 were to borrow books. Adults aged 18 to 60 made 46,000 visits, {{spread fairly evenly|分布相當平均}} between borrowing, computers and study, at 15,000, 14,000 and 12,000. Events attracted them least, with 5,000 visits.
+@ 細節二：年長者
+> The pattern for … was different. …
+{{The pattern for the over-60s was different|60 歲以上的情況不同}}. They made 45,000 visits, almost half of which were to borrow books. They were also {{the most frequent visitors to events|最常參加活動}}, with 13,000 visits, but they hardly ever came to study, at only 2,000.

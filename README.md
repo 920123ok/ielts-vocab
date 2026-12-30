@@ -89,7 +89,7 @@ cd ../.. && node scripts/listen/index.ts <同一個資料夾> <清單 json>
 - 會同步：單字卡和進度、複習紀錄、學習時間、考題和聽力成績。
 - 不會同步：書、文章、作文、PDF、音檔、設定、Gemini 金鑰。
 - 權限只有 `drive.appdata`，看不到硬碟裡其他檔案。沒有伺服器，資料只在裝置和 Google 之間傳。
-- 識別碼填在 `src/sync/google.ts` 的 `CLIENT`，可以公開；空的時候設定裡不會出現同步。
+- 識別碼填在 `src/sync/google.ts` 的 `CLIENT`，可以公開，但只能登入申請它的那個 Google 帳號。自己架一份的人要換成自己的；清空的話，設定裡不會出現同步。
 
 ## 從考題網站帶進題本
 

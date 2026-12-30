@@ -110,10 +110,11 @@ test('硬碟權限沒打開時說清楚；關掉就不再連 Google', async ({ c
   expect(google.asked.length).toBe(before);
 });
 
-test('別人給的登入網址不收；沒有識別碼時看不到同步', async ({ page }) => {
+test('別人給的登入網址不收', async ({ page }) => {
   await page.goto('./#state=evil&access_token=stolen&expires_in=3600&scope=https://www.googleapis.com/auth/drive.appdata');
   await expect(page.getByRole('heading', { name: '備份' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('google-token'))).toBeNull();
   expect(page.url()).not.toContain('stolen');
-  await expect(section(page)).toHaveCount(0);
+  await expect(section(page).getByRole('switch')).not.toBeChecked();
+  await expect(section(page).getByRole('alert')).toContainText('沒有登入成功');
 });

@@ -10,7 +10,7 @@ export interface SyncState {
   busy: boolean;
   /** 上次同步完成的時間。 */
   at: number;
-  problem: '' | 'login' | 'api' | 'newer' | 'failed';
+  problem: '' | 'login' | 'refused' | 'api' | 'newer' | 'failed';
   /** 併進別台的紀錄就加一，統計和題本要重讀。 */
   version: number;
 }
@@ -55,7 +55,7 @@ export function signedIn(back: Back): void {
   if (back === 'in') {
     keep({ on: true, device: read().device || crypto.randomUUID() });
     set({ on: true, problem: '' });
-  } else if (back === 'refused') set({ problem: 'login' });
+  } else if (back === 'refused') set({ problem: 'refused' });
 }
 
 const PREFIX = 'records-';

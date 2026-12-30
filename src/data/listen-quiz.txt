@@ -322,3 +322,166 @@ Many fish now contain a small amount of [mercury @ amount of mercury]
 - It is easier for businesses.
 = gap | In schools
 Beeswax wraps can replace plastic [bags @ replacement of plastic bags]
+
+# coffee-bean
+= gap | Decaffeinated coffee
+Coffee is the world's most popular drink after [water @ drink after water]
+Decaf has been available since [1903 @ Since 1903]
+Decaf and regular coffee have a similar [taste @ similar taste]
+Avoids side effects such as anxiety, tension and [headaches/headache @ tension and headaches]
+Benzene is also used to make [weapons @ to make weapons]
+= pick
+? What happens first in all the modern processes? @ swelling the green beans
+- The beans are roasted.
+* The beans are swollen with water or steam.
+- The beans are ground.
+? What do scientists hope to do? @ hoping to breed these
+* breed a caffeine-free plant that tastes good
+- find a safer form of benzene
+- grow coffee without water
+
+# ginger-root
+= pick
+? Which part of the plant is the group there to discuss? @ distinctive rhizome
+- the leaves
+* the root
+- the flowers
+= gap | The chemistry of ginger
+Ginger is used in food, tea and even [beer @ even beer]
+Here "organic" means containing carbon and [hydrogen @ carbon and hydrogen]
+The most important molecules for the taste: [phenols/phenol @ are called phenols]
+When ginger is cooked, gingerol loses [water @ water is lost]
+= match | gingerol | shogaol | zingerone
+the parent molecule > gingerol @ is called gingerol
+much hotter than the original > shogaol @ hotter molecule called shogaol
+similar to vanillin > zingerone @ molecule called zingerone
+
+# caramel-tree
+= gap | The katsura tree
+Leaves are shaped like a [heart @ heart-shaped leaves]
+Found in Japan and [China @ found in China]
+In autumn the leaves turn [red @ leaves turn red]
+They smell of caramel, burnt [sugar @ burnt sugar] or biscuits
+= pick
+? What is gas chromatography used for? @ separate individual compounds
+* separating compounds taken from the leaves
+- measuring the age of the leaves
+- making the smell stronger
+? Why do scientists need to know the structure of a molecule? @ have the same structure
+- Large molecules break too easily.
+* Molecules with the same elements can be built differently.
+- Some molecules contain no carbon.
+? What does the speaker say about why the tree has these molecules? @ don't know the answer to yet
+- They attract insects.
+- They protect the leaves.
+* No one knows yet.
+
+# hottest-plant
+= pick
+? What is unusual about Euphorbia resinifera in this room? @ one of the smallest plants
+* It is one of the smallest plants.
+- It is the oldest plant.
+- It only grows in the palm house.
+= gap | Why chilies burn
+Capsaicin sends the brain a warning of [pain @ warning of pain]
+This normally happens at temperatures above [43 @ above 43] degrees
+Jalapeno: about [5,000/5000 @ around 5,000] on the Scoville scale
+Habanero: about [200,000/200000 @ around 200,000]
+= pick
+? How strong is resiniferatoxin compared with capsaicin? @ around 1,000 times
+- 16 times stronger
+- 100 times stronger
+* 1,000 times stronger
+? What is resiniferatoxin being tested for? @ chronic pain relief
+- making food hotter
+* reducing pain in cancer patients
+- treating burned skin
+
+# world-green
+= gap | Two questions
+In the oceans, primary productivity comes from [algae @ different kinds of algae]
+Much of it is eaten by [herbivores @ mouths of herbivores]
+= pick
+? What does the speaker say about ecologists? @ don't have full answers
+* They cannot fully explain why land plants keep their leaves.
+- They have ignored the question.
+- They disagree about ocean plants.
+? Which light is slowed down most by the glass? @ slowed down more
+- red
+- green
+* blue
+= gap | Inside the leaf
+Sunlight is absorbed by a molecule called [chlorophyll @ molecule called chlorophyll]
+Leaves reflect [green @ reflect that green light] light
+The energy is used to split [water @ able to split water]
+The hydrogen is then used to make [carbohydrates @ shuttles away to make carbohydrates]
+= pick
+? Why can't plants use green light? @ Nobody knows
+- It carries too little energy.
+- It is blocked by the air.
+* The reason is unknown.
+
+# pigeon-food
+= gap | Size and food
+A wood pigeon weighs about half a [kilo/kilogram @ half a kilo]
+Large mammals such as elephants and [rhinos/rhino @ elephants and rhinos] also eat low quality food
+Cells in large animals need less [energy @ require less energy]
+= pick
+? Why does the speaker mention a shrew? @ can die overnight
+- It eats the same food as pigeons.
+* It shows that small animals need food constantly.
+- It is hunted by large animals.
+= match | crop | first stomach | gizzard
+stores food eaten quickly > crop @ storage place
+produces acid > first stomach @ secretes hydrochloric acid
+contains stones and sand > gizzard @ gravel and grit and sand
+= gap | Feeding the young
+Nestlings need plenty of protein and [fat @ lots of fat]
+Both parents produce a special food called crop [milk @ crop milk]
+Young pigeons are called [squabs/squab @ all the squabs]
+
+# blue-tit
+= gap | Building the nest
+Blue tits start looking for a site in about [February @ about February]
+The female builds the nest from [moss @ she collects moss]
+The top is covered with [feathers @ fond of feathers]
+Building the nest takes about two [weeks @ about two weeks, and she]
+= pick
+? How many eggs does the female lay each day? @ one egg every day
+* one
+- two
+- up to five
+? Why does she remove some of her own feathers? @ press her bare skin
+- to line the nest
+* to keep the eggs warm
+- to cool down
+= gap | Raising the chicks
+Each chick eats up to 100 [caterpillars @ 100 caterpillars] a day
+The parents work as hard as a Tour de France [cyclist @ de France cyclist]
+Birds near windows are looking for [spiders @ looking for spiders]
+= pick
+? What effect did the supplement have on the chicks? @ bolder and more inquisitive
+- They grew larger.
+* They became braver and more curious.
+- They left the nest earlier.
+
+# winter-trees
+= gap | Trees in winter
+Without leaves, you can see the trunk, branches and [twigs @ branches and the twigs]
+The oak may be 100 or [150 @ 150 years old] years old
+= pick
+? Where does most of a tree's mass come from? @ pulled itself out of thin air
+- the soil
+* the air
+- its leaves
+? Where does the tree get its hydrogen? @ gets from water
+* from water
+- from sunlight
+- from the bark
+= match | oak | ash
+twisted, S-shaped branches > oak @ incredibly twisted branches
+tall and straight > ash @ very tall and straight
+two main branches > ash @ two major branches
+keys that stay on all winter > ash @ keys with single wings
+= gap | How ash spreads
+The keys can travel far and produce many [seedlings @ popping up seedlings]

@@ -3,10 +3,6 @@ mk-L-uAGc6g | 教育 | Learning a Foreign Language Is Simple | 會多國語言�
 DzGtjeDRA1U | 教育 | The Challenges, Joys and Heartbreak of Giving Presentations | 上台報告的難處與樂趣
 DhTWePoVZtE | 教育 | Introduction to the World of Scientific Publishing | 科學論文怎麼出版
 UwL4zm8qpp8 | 環境 | Fossil Coral Reefs as a Window into the History of Sea Level | 從珊瑚化石看海平面
-yUjwxPMhvrg | 環境 | CO2 and Plastic Waste Utilization | 把二氧化碳和塑膠垃圾變有用
-iKqaxmdOTIE | 科技 | Automated Delivery Robots as a Service | 送貨機器人：從研究到創業
-GSiz7oC3fP8 | 科技 | Visible Light Communication for Cars | 讓車子用燈光溝通
-EHxeogAaBz8 | 科技 | Hidden Mathematics in Our Daily Life | 藏在生活裡的數學
 g8GnaWJYhHw | 科技 | The Science of Shampoo | 洗髮精的科學
 Gz6FYDOiCmI | 科技 | What's the Smell? A Scent of a Molecule | 氣味從哪裡來
 d_jqTEkBpNg | 科技 | Adventures in the Nanoworld | 奈米世界
@@ -85,9 +81,7 @@ KZfYC80jK9I | 科技 | Water and Life on Mars | 火星上的水與生命
 QM2U4MD8pyQ | 科技 | Searching for Earth 2.0 | 尋找第二個地球
 toh9kTvc4_A | 健康 | DNA, RNA and Cancer | DNA、RNA 與癌症
 # cmu
-tvU0TvoWVNQ | 科技 | Principles of Computing: Programming Basics | 寫程式的基礎（2026）
 sRIhdyKNyuk | 科技 | AI Agents: What Are They and How Do They Work? | 什麼是 AI 代理人（2026）
-vFJCgzuEkmY | 科技 | Machine Learning in Production: Correctness and Risk | AI 產品的正確與風險（2026）
 # sydney
 GQevAjFqCXg | 健康 | Women's Health for Sale | 健康檢測廣告可信嗎 | 2026/womens-health
 PxeYplIPA60 | 健康 | Unravelling Addiction and the Mind | 人為什麼會上癮 | 2026/addiction-and-the-mind

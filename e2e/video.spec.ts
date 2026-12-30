@@ -37,7 +37,8 @@ async function open(page: Page) {
   await room.getByRole('button', { name: '完成' }).click();
   return room;
 }
-const calls = (page: Page) => page.frames().find((frame) => frame.url().includes('nocookie'))!.evaluate(() => (window as unknown as { calls: [string, ...unknown[]][] }).calls);
+/** 播放器還沒掛上頁面時是 undefined，等它的地方會再問。 */
+const calls = async (page: Page) => page.frames().find((frame) => frame.url().includes('nocookie'))?.evaluate(() => (window as unknown as { calls: [string, ...unknown[]][] }).calls);
 /** 這一句：手機和電腦都放大在中間。 */
 const now = (room: Locator) => room.locator('.now');
 /** 逐字稿：電腦一直在右邊，手機要按才蓋上來。 */
@@ -68,7 +69,7 @@ test('點一句就從那句播，字幕跟著往下走，片名自動帶入', as
 test('重複：播完一句回到開頭，不會跑到下一句', async ({ page }) => {
   const room = await open(page);
   await room.getByRole('button', { name: '重複' }).click();
-  await expect.poll(async () => (await calls(page)).filter(([name, at]) => name === 'seekTo' && at === 0).length).toBeGreaterThan(2);
+  await expect.poll(async () => (await calls(page))?.filter(([name, at]) => name === 'seekTo' && at === 0).length ?? 0).toBeGreaterThan(2);
   await expect(now(room)).toContainText('The sea was calm.');
 });
 
@@ -77,7 +78,7 @@ test('聽寫：看不到字幕，寫對的字馬上出現，看答案標出聽�
   await room.getByText('聽寫', { exact: true }).click();
   await expect(room.getByText('The sea was calm.')).toHaveCount(0);
   await room.getByRole('button', { name: '重聽' }).click();
-  await expect.poll(async () => (await calls(page)).at(-1)).toEqual(['pauseVideo']);
+  await expect.poll(async () => (await calls(page))?.at(-1)).toEqual(['pauseVideo']);
   const input = room.getByRole('textbox', { name: '寫下聽到的句子' });
   await input.fill('the see was');
   await expect(room.locator('.slots > span')).toHaveText(['The', 'was']);
@@ -126,9 +127,9 @@ test('手機左右滑換句，電腦用鍵盤', async ({ page }, { project }) =>
   }
   await expect(room.getByRole('region', { name: '逐字稿' })).toBeVisible();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(async () => (await calls(page))[0]).toEqual(['seekTo', 3, true]);
+  await expect.poll(async () => (await calls(page))?.[0]).toEqual(['seekTo', 3, true]);
   await page.keyboard.press(' ');
-  await expect.poll(async () => (await calls(page)).at(-1)).toEqual(['pauseVideo']);
+  await expect.poll(async () => (await calls(page))?.at(-1)).toEqual(['pauseVideo']);
   await page.keyboard.press('h');
   await expect(now(room)).toHaveAttribute('data-veiled', 'true');
 });
@@ -263,4 +264,11 @@ test('選主題時，大學影片也只剩那個主題', async ({ page }) => {
   const list = page.getByRole('list', { name: '大學影片' });
   await expect(list).toContainText('Law and Literature in Japan');
   await expect(list).not.toContainText('The Science of Shampoo');
+});
+
+test('有官方文字稿的影片，可以直接打開文字稿', async ({ page }) => {
+  await shelf(page);
+  await page.getByText('大學影片', { exact: true }).click();
+  await page.getByRole('list', { name: '大學影片' }).getByRole('button', { name: /Unlocking the Housing Crisis/ }).click();
+  await expect(page.getByRole('dialog', { name: '聽力' }).getByRole('link', { name: '官方文字稿' })).toHaveAttribute('href', /housing-crisis/);
 });

@@ -22,7 +22,7 @@ const RATES = [1, 0.75, 0.5, 1.25];
 const clock = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 
 /** 電腦：左邊影片，右邊逐字稿，全程用鍵盤。手機：像歌詞一樣只放大這一句，拇指操作，左右滑換句。 */
-export function VideoRoom({ library, video: opened, quiz, onClose }: { library: ReadyLibrary; video: Video; quiz?: readonly Group[] | undefined; onClose: () => void }) {
+export function VideoRoom({ library, video: opened, quiz, script, onClose }: { library: ReadyLibrary; video: Video; quiz?: readonly Group[] | undefined; script?: string | undefined; onClose: () => void }) {
   const { db } = library;
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -181,7 +181,7 @@ export function VideoRoom({ library, video: opened, quiz, onClose }: { library: 
         }}
       >
         {message && <p class="problem" role="alert">{message}</p>}
-        {(!line || video.heardTo !== undefined || lost) && <GetLines key={video.from} db={db} video={video} lost={lost} onFile={async (file) => {
+        {(!line || video.heardTo !== undefined || lost) && <GetLines key={video.from} db={db} video={video} lost={lost} script={script} onFile={async (file) => {
           const next: Video = { ...latest.current, from: 'file' };
           await saveVideo(db, next, file);
           setMessage('');

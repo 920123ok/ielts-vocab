@@ -1257,7 +1257,8 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 .quiz button.slot[aria-pressed='true'] { border-color: var(--accent); outline: 1px solid var(--accent); }
 .quiz button.slot:disabled { opacity: 1; }
 .quiz [data-right='true']:is(input, .slot) { border: 2px solid var(--quiz-right); }
-.quiz [data-right='false']:is(input, .slot) { border: 2px solid var(--quiz-wrong); text-decoration: line-through; }
+.quiz [data-right='false']:is(input, .slot) { border: 2px solid var(--quiz-wrong); }
+.quiz [data-right='false'][data-empty='false'] { text-decoration: line-through; }
 .quiz { --quiz-right: light-dark(#1f7a44, #7fd6a0); --quiz-wrong: light-dark(#b3261e, #ff9e95); }
 .quiz .scroller { overflow-x: auto; margin-top: 0.75rem; }
 .quiz table { width: 100%; min-width: 34rem; border-collapse: collapse; }

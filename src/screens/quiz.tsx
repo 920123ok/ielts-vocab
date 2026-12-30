@@ -46,7 +46,7 @@ export function Quiz({ part, groups, lines, saved, onSave, onHear }: { part?: nu
     if (group.options.length > 0) {
       return (
         <button
-          type="button" class="slot" data-q={index} data-right={state(index)} aria-label={value ? `${name}：${value}` : name} aria-pressed={gap === index} disabled={done}
+          type="button" class="slot" data-q={index} data-right={state(index)} data-empty={!value} aria-label={value ? `${name}：${value}` : name} aria-pressed={!done && gap === index} disabled={done}
           onClick={() => { if (value) save({ [index]: '' }); setGap(index); }}
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => { event.preventDefault(); const word = event.dataTransfer?.getData('text/plain') ?? ''; if (group.options.includes(word)) save({ [index]: word }); }}
@@ -55,7 +55,7 @@ export function Quiz({ part, groups, lines, saved, onSave, onHear }: { part?: nu
         </button>
       );
     }
-    return <input type="text" data-q={index} data-right={state(index)} aria-label={name} placeholder={`${index + 1}`} lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck={false} enterkeyhint="next" readOnly={done} value={value} onInput={({ currentTarget }) => save({ [index]: currentTarget.value })} />;
+    return <input type="text" data-q={index} data-right={state(index)} data-empty={!value} aria-label={name} placeholder={`${index + 1}`} lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck={false} enterkeyhint="next" readOnly={done} value={value} onInput={({ currentTarget }) => save({ [index]: currentTarget.value })} />;
   };
   const cell = ({ text, question }: Group['rows'][number]['cells'][number], group: Group) => (question ? <>{question.text}{field(question, group)}{question.after}</> : text);
 

@@ -1287,6 +1287,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 .quiz label[data-key='true'] { background: var(--marker); color: var(--ink); }
 .quiz .keys { display: grid; gap: 0.25rem; margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: 0.25rem; background: var(--raised); list-style: none; }
 .quiz .keys li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); }
+.quiz .keys s { margin-left: 0.75rem; color: var(--muted); }
 .quiz .keys li[data-right='true'] > b { color: var(--quiz-right); }
 .quiz .keys li[data-right='false'] > b { color: var(--quiz-wrong); }
 .quiz .keys li[data-right='true'] > b::after { content: ' ✓'; }

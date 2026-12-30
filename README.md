@@ -62,6 +62,13 @@ Part 1 到 4 的題目由 `tests/quiz.test.ts` 照下面的規矩檢查。規矩
 - 選項庫、配對、選兩個都多給幾個用不到的選項。
 - 字數限制照答案算，寫法跟考卷一樣。
 
+2026 年 12 月起的新稿子再加兩條，數字是把官方題目逐題數出來的：
+
+- 稿子至少 500 個字。官方 2023 樣題集 44 題配 3,105 個字，平均一題 71 個字。
+- 填空至少一半有陷阱，寫成 `[答案 @ 錄音片段 ~ 陷阱]`，也就是答案附近出現的同類字。雅思官方樣題 28 格裡有 7 格這樣出，劍橋 [B1](https://www.cambridgeenglish.org/images/168150-b1-preliminary-teachers-handbook.pdf)、[B2](https://www.cambridgeenglish.org/images/167791-b2-first-handbook.pdf)、[C1](https://www.cambridgeenglish.org/images/167804-c1-advanced-handbook.pdf)、[C2](https://www.cambridgeenglish.org/Images/168194-c2-proficiency-teachers-handbook.pdf) （含 B1 校園版）的公開樣卷 57 格裡有 45 格，所以這裡比官方樣題難一點。
+
+先寫題目，再寫稿子。[Green 和 Hawkey (2010)](https://ielts.org/cdn/Research/investigation-of-process-of-writing-academic-reading-test-items-for-ielts-green-et-al-2010.pdf) 引用的研究發現，有經驗的命題老師這樣做，還會往稿子裡加干擾的資訊。
+
 題目和錄音稿都是自己寫的，官方題目只放連結。
 
 UBC、牛津、MIT、耶魯錄音的稿子在 `scripts/listen/ubc.txt`、`oxford.txt`、`mit.txt`、`yale.txt`。

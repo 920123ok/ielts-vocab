@@ -12,6 +12,8 @@ export interface Question {
   options?: string[];
   /** 錯的選項在錄音裡提到的地方；官方的錯誤選項都聽得到。 */
   echoes?: string[];
+  /** 填空：錄音裡在答案附近出現、容易寫錯的同類字。 */
+  traps?: string[];
 }
 /** 一格：文字，或文字裡挖一個空。 */
 export interface Cell {
@@ -47,8 +49,9 @@ function toCell(raw: string): Cell {
   const text = raw.trim();
   const found = GAP.exec(text);
   if (!found) return { text };
-  const [, before, key, at, after] = found;
-  return { text, question: { text: before!, key: key!, at: at!, after: after! } };
+  const [, before, key, hook, after] = found;
+  const [at, traps] = hook!.split(' ~ ') as [string, string?];
+  return { text, question: { text: before!, key: key!, at, after: after!, ...(traps && { traps: traps.split(', ') }) } };
 }
 function open(row: string): Group {
   const [kind, ...rest] = row.slice(2).split(' | ') as [Group['kind'], ...string[]];
@@ -61,7 +64,7 @@ function open(row: string): Group {
 
 /**
  * 一段一個「# 代號」，底下每組題目用「= 題型」開頭。
- * 填空：「+ 小標」「. 提示」「前面 [答案/別種寫法 @ 錄音裡的幾個字] 後面」；表格用 | 分格。
+ * 填空：「+ 小標」「. 提示」「前面 [答案/別種寫法 @ 錄音裡的幾個字 ~ 陷阱, 陷阱] 後面」；表格用 | 分格。
  */
 export function parseQuiz(text: string): Map<string, Group[]> {
   const all = new Map<string, Group[]>();

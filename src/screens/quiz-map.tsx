@@ -30,6 +30,20 @@ const MAPS: Record<string, { name: string; art: ComponentChildren; marks: readon
     marks: [['Information desk', 200, 170], ['Stairs', 345, 50], ['Door', 200, 304]],
     spots: [['A', 48, 262], ['B', 48, 155], ['C', 48, 48], ['D', 200, 48], ['E', 352, 165], ['F', 352, 262]],
   },
+  town: {
+    name: 'Penfold town centre',
+    art: (
+      <>
+        <path class="water" d="M0 46H400V76H0z" />
+        <path class="edge" d="M200 288V0M0 134H400M0 226H400" />
+        <path class="way" d="M200 288V0M0 134H400M0 226H400" />
+        <path class="dash" d="M200 288V0M0 134H400M0 226H400" />
+        <path class="thing" d="M128 8h44v32h-44zM228 8h44v32h-44zM8 84h44v36h-44zM216 84h44v36h-44zM216 156h64v48h-64zM340 150h44v36h-44zM140 162h44v36h-44zM8 242h44v36h-44zM216 242h44v36h-44zM156 290h88v28h-88z" />
+      </>
+    ),
+    marks: [['River', 330, 61], ['High Street', 150, 262], ['Mill Road', 104, 114], ['Park Lane', 84, 206], ['Town Hall', 248, 180], ['Station', 200, 304], ['N ↑', 380, 300]],
+    spots: [['A', 150, 24], ['B', 250, 24], ['C', 30, 102], ['D', 238, 102], ['E', 362, 168], ['F', 162, 180], ['G', 30, 260], ['H', 238, 260]],
+  },
 };
 
 export function QuizMap({ name }: { name: string }) {

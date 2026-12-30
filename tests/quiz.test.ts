@@ -32,7 +32,7 @@ describe('聽力題目', () => {
   });
   it('地圖題的選項就是圖上的字母', () => {
     const maps = [...QUIZZES.values()].flat().filter(({ kind }) => kind === 'map');
-    expect(maps).toHaveLength(2);
+    expect(maps).toHaveLength(3);
     for (const { map, options } of maps) expect(options).toEqual(lettersOn(map!));
   });
   it('選擇題的正確答案不會老是同一個位置', () => {
@@ -60,6 +60,26 @@ describe('聽力題目', () => {
         for (const piece of [text, after]) {
           const words = piece.toLowerCase().replace(/[^a-z0-9' ]/g, '').split(/\s+/).filter(Boolean);
           for (let at = 0; at + 5 <= words.length; at++) expect(said, piece).not.toContain(words.slice(at, at + 5).join(' '));
+        }
+      }
+    }
+  });
+  // 官方樣題平均一題配 71 個字的錄音；陷阱的比例見 README
+  it.each(['hall-booking', 'town-walk', 'walk-to-school', 'seaweed'])('%s 的錄音夠長，填空旁邊有陷阱', (id) => {
+    const said = (read(id) as [number, number, string][]).map(([, , text]) => text).join(' ');
+    expect(said.split(/\s+/).length).toBeGreaterThan(500);
+    const gaps = questionsOf(QUIZZES.get(id)!).filter(({ options }) => !options);
+    if (gaps.length > 0) expect(gaps.filter(({ traps }) => traps).length / gaps.length).toBeGreaterThanOrEqual(0.5);
+  });
+  it('陷阱就在答案附近，而且不會被算對', () => {
+    for (const [id, groups] of QUIZZES) {
+      const lines = (read(id) as [number, number, string][]).map(([at, end, text]) => ({ at, end, text }));
+      for (const question of questionsOf(groups)) {
+        for (const trap of question.traps ?? []) {
+          const place = lineOf(question, lines);
+          const near = lines.slice(Math.max(0, place - 5), place + 6).map(({ text }) => text).join(' ');
+          expect(near.toLowerCase(), `${id}：${trap}`).toContain(trap.toLowerCase());
+          expect(right(question, trap), trap).toBe(false);
         }
       }
     }

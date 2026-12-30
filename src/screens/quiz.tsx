@@ -185,6 +185,7 @@ export function Quiz({ part, groups, lines, saved, onSave, onHear }: { part?: nu
                       <b>{index + 1}</b>
                       <div>
                         <strong>{group.kind === 'match' ? `${letter(group.options.indexOf(question.key))}　${question.key}` : shownKey(question)}</strong>
+                        {question.traps?.map((trap) => <s key={trap}>{trap}</s>)}
                         {line >= 0 && <button type="button" class="evidence" aria-label={`重聽第 ${index + 1} 題的答案`} onClick={() => onHear(line)}><Icon name="play" /><span>{lines[line]!.text}</span></button>}
                       </div>
                     </li>

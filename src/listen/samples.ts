@@ -9,8 +9,8 @@ export interface Sample {
   title: string;
   zh?: string;
   part?: 1 | 2 | 3 | 4;
-  /** 真人錄音的出處：UBC 的大學英語教材、牛津大學的公開演講。 */
-  by?: 'ubc' | 'oxford';
+  /** 真人錄音的出處：UBC 的大學英語教材、牛津大學的公開演講、MIT 的公開課程。 */
+  by?: 'ubc' | 'oxford' | 'mit';
   topic: Topic;
   pic: string;
   tier: Tier;

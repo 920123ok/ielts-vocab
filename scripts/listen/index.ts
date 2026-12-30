@@ -1,5 +1,5 @@
 // 做出聽力示範的目錄和 VOA 的逐句稿。
-// UBC 和牛津的錄音和聽寫放在同一個資料夾的 ubc/、oxford/ 裡。
+// UBC、牛津、MIT 的錄音和聽寫放在同一個資料夾的 ubc/、oxford/、mit/ 裡。
 //   node scripts/listen/index.ts <hear.mjs 用的資料夾> <VOA 清單 json：[{ id, mp3, sec }]>
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { align, type Heard, type Row } from './align.ts';
@@ -25,7 +25,7 @@ for (const part of readFileSync(new URL('talks.txt', import.meta.url), 'utf8').s
   const rows = read(at(`public/listen/${id}.json`)) as Row[];
   samples.push({ id, title, zh, part: Number(section), topic, pic, tier: Number(tier), seconds: Math.round(rows.at(-1)![1]) });
 }
-for (const by of ['ubc', 'oxford']) for (const part of readFileSync(new URL(`${by}.txt`, import.meta.url), 'utf8').split(/^# /m).slice(1)) {
+for (const by of ['ubc', 'oxford', 'mit']) for (const part of readFileSync(new URL(`${by}.txt`, import.meta.url), 'utf8').split(/^# /m).slice(1)) {
   const [head = '', ...text] = part.trim().split('\n');
   const [id, tier, topic, pic, title, zh] = head.split('|').map((cell) => cell.trim());
   const { rows, covered } = align(text.flatMap(pieces), read(`${folder}/${by}/${id}.json`) as Heard[]);

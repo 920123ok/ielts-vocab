@@ -52,7 +52,7 @@ node generate.mjs bm_george    # 英式男聲
 
 ## 重做聽力示範
 
-聽力題目在 `src/data/listen-quiz.txt`，每題都記下答案出自哪一句。UBC 和牛津錄音的稿子在 `scripts/listen/ubc.txt`、`scripts/listen/oxford.txt`。
+聽力題目在 `src/data/listen-quiz.txt`，每題都記下答案出自哪一句。UBC、牛津、MIT 錄音的稿子在 `scripts/listen/ubc.txt`、`oxford.txt`、`mit.txt`。
 
 雅思題型的稿子在 `scripts/listen/talks.txt`，自己寫的，用同一套 Kokoro 錄音。VOA 的音檔直接從 VOA 播放，這裡只存每句的時間：先聽寫出每個字的時間，再對回官方稿子，對不上 85% 的不收。
 
@@ -94,6 +94,7 @@ repo 改名時，要同步修改 `vite.config.ts` 和 `playwright.config.ts` 裡
 - 聽力示範：[VOA Learning English](https://learningenglish.voanews.com/)，公有領域
 - 聽力的大學教材：[UBC Okanagan School of Education](https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/)（Ronan Scott 等），[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。剪出八段、調整音量、照錄音修正稿子，並加上題目；`public/listen/` 裡這八段和它們的題目同樣以 CC BY-NC-SA 4.0 釋出
 - 聽力的牛津大學演講：[Oxford Podcasts](https://podcasts.ox.ac.uk/creative-commons-episodes)，[CC BY-NC-SA 2.0 UK](https://creativecommons.org/licenses/by-nc-sa/2.0/uk/)。Lindsay Turnbull《Back Garden Biology》四段（[Why is the world green?](https://podcasts.ox.ac.uk/why-world-green)、[Stop the pigeon? Never!](https://podcasts.ox.ac.uk/stop-pigeon-never)、[Three little birds](https://podcasts.ox.ac.uk/three-little-birds)、[Seeing the Wood for the Trees](https://podcasts.ox.ac.uk/seeing-wood-trees)）；《Botanic Garden Chemistry Audio Tour》四段（[Gem Toes](https://podcasts.ox.ac.uk/08-chemistry-decaffeination)、[Ed Anderson](https://podcasts.ox.ac.uk/07-many-tastes-ginger)、[Ed Anderson](https://podcasts.ox.ac.uk/09-hottest-plant-world)、[James McCullagh](https://podcasts.ox.ac.uk/14-caramel-tree)）。剪接、調整音量、整理稿子，並加上題目；這八段和它們的題目以同樣條款釋出
+- 聽力的 MIT 公開課：[MIT OpenCourseWare](https://ocw.mit.edu/)，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。Thomas Kochan 等《Shaping the Future of Work》四段（[Early Childhood Education for All](https://ocw.mit.edu/courses/res-15-003-shaping-the-future-of-work-15-662x-spring-2016/resources/video-early-childhood-education-for-all/)、[What Occupations are Growing?](https://ocw.mit.edu/courses/res-15-003-shaping-the-future-of-work-15-662x-spring-2016/resources/video-what-occupations-are-growing-0/)、[History of Work](https://ocw.mit.edu/courses/res-15-003-shaping-the-future-of-work-15-662x-spring-2016/resources/video-history-of-work/)、[Emerging Forms of Work](https://ocw.mit.edu/courses/res-15-003-shaping-the-future-of-work-15-662x-spring-2016/resources/video-emerging-forms-of-work-0/)）；Amit Gandhi《Exploring Fairness in Machine Learning》一段（[Background](https://ocw.mit.edu/courses/res-ec-001-exploring-fairness-in-machine-learning-for-international-development-spring-2020/resources/exploring-fairness-in-machine-learning-background/)）；Patrick Winston《How to Speak》一段（[How to Speak](https://ocw.mit.edu/courses/res-tll-005-how-to-speak-january-iap-2018/resources/how-to-speak-1/)）。剪接、只取聲音、調整音量，並加上題目；這六段和它們的題目以同樣條款釋出
 - 照片認字：[Tesseract.js](https://github.com/naptha/tesseract.js)，Apache 2.0。Word 檔：[mammoth.js](https://github.com/mwilliamson/mammoth.js)，BSD-2-Clause
 
 - 發音：[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache 2.0

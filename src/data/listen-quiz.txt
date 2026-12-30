@@ -485,3 +485,126 @@ two main branches > ash @ two major branches
 keys that stay on all winter > ash @ keys with single wings
 = gap | How ash spreads
 The keys can travel far and produce many [seedlings @ popping up seedlings]
+
+# early-school
+= gap | Starting school early
+Our education model was built for the farming and the [industrial @ maybe the industrial] economy
+Age at which one mother's children started school: [three/3 @ at age three]
+Usual starting age in the United States: [five/5 @ kindergarten at age five]
+Return for society for each year: 7% to [10%/10/10 percent @ 7% to 10%]
+= pick
+? What did the two mothers at the lunch have in common? @ mid-career students
+- They taught at MIT.
+* They were international students.
+- They came from the same country.
+? Who gains even more from early education? @ children who are at risk
+* children from poor city areas
+- children with private teachers
+- children of mid-career students
+? What is the main difficulty? @ it's very expensive
+- There are too few teachers.
+- Parents are not interested.
+* It costs a lot of money.
+? Who is starting to take the lead? @ mayors take the lead
+- university professors
+* city mayors
+- large companies
+
+# job-growth
+= gap | Jobs over the next ten years
+The projections also show what [wages/pay @ what kind of wages] jobs will have
+Health sector: strong growth, particularly for [nurses/nurse @ particularly nurses]
+Business services: jobs in auditing and as an [accountant @ like accountant jobs]
+= pick
+? Why will many carpenters and electricians be needed? @ hitting retirement age
+- More houses are being built.
+* Older workers are retiring.
+- Wages have fallen.
+? What does research show about apprenticeships? @ highest rate of return
+* They are the investment in workers that pays off most.
+- They take too long to finish.
+- They suit only young people.
+= match | high end | middle | lower end
+software engineering > high end @ software engineering
+welders > middle @ utility workers, welders
+child care workers > lower end @ child care workers
+
+# work-history
+= gap | The first civilizations
+Once people had tamed plants and animals, larger [settlements/settlement @ larger and larger settlements] were possible
+In some cultures, slaves, servants and [serfs/serf @ servants, and serfs] did the hard work
+In other places, hard work was seen as a [virtue @ seen as a virtue]
+= match | family farm | craft stage | industrial revolution
+Work gave people a sense of community. > family farm @ sense of community
+Shoemakers and carpenters were highly skilled. > craft stage @ like shoemakers and carpenters
+Goods were produced in large numbers. > industrial revolution @ mass production
+= pick
+? What did some workers fight for? @ 40-hour workweek
+- higher taxes on companies
+* shorter working hours
+- the right to use computers
+? What does the speaker say about globalization? @ leaving other workers behind
+* It has not helped everyone.
+- It has ended factory work.
+- It has made all workers richer.
+
+# freelance-work
+= pick
+? What was a drawback of a stable career after the war? @ risk of boredom
+- low pay
+* dull, repetitive work
+- frequent job changes
+? What were corporations like in the 1950s? @ very hierarchical and conformist
+* They did not encourage new ideas.
+- They hired people of many backgrounds.
+- They had few levels of management.
+? What did the speaker use a freelance site for? @ learn a new coding language
+- to build a website
+- to find a pet sitter
+* to get help with learning to code
+= gap | Freelance work
+The word "freelance" goes back to [medieval @ to medieval times] times
+Advantages: individual expression and [flexibility @ in terms of flexibility]
+Disadvantages: insecurity and high levels of [uncertainty @ levels of uncertainty]
+Global competition can push down [wages/pay @ pressure on wages]
+Workers have to pay for their own [education/training @ finance the education]
+
+# fair-machines
+= gap | Machine learning
+Software learns a task from [experience @ based on experience], without being directly programmed
+It helps health workers carry out tests far from [hospitals/hospital @ away from hospitals] and clinics
+In India, managers care more about credentials than [skills/skill @ credentials than skills]
+= match | medicine | workforce | finance
+finding patterns in how disease spreads > medicine @ patterns of disease spread
+a computer test of what applicants are good at > workforce @ determines applicants' strengths
+deciding who can be given a loan > finance @ to access loans
+= pick
+? What is the danger of careless use? @ existing patterns of social inequity
+- It makes software too expensive.
+* It can make existing inequality worse.
+- It takes jobs from researchers.
+? Why do some women find it hard to get a loan? @ the lack of data
+* There is little data about them.
+- They often fail to repay.
+- They live too far from a bank.
+
+# start-a-talk
+= pick
+? Why should a talk not begin with a joke? @ not ready for a joke
+- Jokes can offend people.
+* The audience has not settled in yet.
+- Jokes take too much time.
+? What should come first instead? @ start with empowerment promise
+* what people will know by the end
+- a story about the speaker
+- a question about laptops
+= gap | Four habits of a good speaker
+At any moment, about [20%/20/20 percent @ about 20% of you] of the audience is not following
+So an important idea should be said [three/3 @ say it three times] times
+Build a [fence @ build a fence] around your idea so it is not confused with others
+Verbal [punctuation @ idea of verbal punctuation] tells people when to get back on
+= pick
+? How does the speaker show that a new part is starting? @ enumerating and providing numbers
+- He speaks more loudly.
+- He stops for a break.
+* He numbers his points.

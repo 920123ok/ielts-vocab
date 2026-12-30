@@ -61,10 +61,11 @@ export const getAudio = async (db: Db, paperId: string): Promise<PaperFile[]> =>
 export const listAttempts = async (db: Db, paperId: string): Promise<Attempt[]> =>
   (await db.getAllFromIndex('attempts', 'paper', paperId)).sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
 
-export async function updatePaper(db: Db, id: string, more: Partial<Pick<Paper, 'page' | 'second' | 'ink'>>): Promise<void> {
+/** 整份直接寫，不先讀：剛畫完就關掉 app 也寫得進去。 */
+export async function savePaper(db: Db, paper: Paper): Promise<void> {
   const tx = db.transaction('papers', 'readwrite');
-  const paper = await tx.store.get(id);
-  if (paper) void tx.store.put({ ...paper, ...more });
+  void tx.store.put(paper);
+  tx.commit();
   await tx.done;
 }
 

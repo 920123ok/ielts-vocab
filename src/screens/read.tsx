@@ -92,7 +92,7 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
               </span>
             </button>
             {!text.author && <a class="source" href={sourceSearch(text.title)} target="_blank" rel="noreferrer" aria-label={`查 ${text.title} 的出處`}>出處</a>}
-            <select class="topic" aria-label={`${text.title} 的主題`} data-empty={!text.topic} value={text.topic} onChange={(event) => void setTopic(db, text.id, event.currentTarget.value).then(refresh)}>
+            <select class="topic" aria-label={`${text.title} 的主題`} data-empty={!text.topic} value={text.topic} onChange={(event) => void setTopic(db, text, event.currentTarget.value).then(refresh)}>
               <option value="">主題</option>
               {TOPICS.map((topic) => <option key={topic}>{topic}</option>)}
             </select>

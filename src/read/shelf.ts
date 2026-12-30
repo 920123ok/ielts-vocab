@@ -74,7 +74,13 @@ async function update(db: Db, id: string, change: Partial<TextInfo>): Promise<vo
 
 export const savePlace = (db: Db, id: string, place: Place) => update(db, id, { place });
 export const finish = (db: Db, id: string, finished: Date) => update(db, id, { finished });
-export const setTopic = (db: Db, id: string, topic: string) => update(db, id, { topic });
+/** 整筆直接寫，不先讀：剛選完就關掉 app 也寫得進去。 */
+export async function setTopic(db: Db, text: TextInfo, topic: string): Promise<void> {
+  const tx = db.transaction('texts', 'readwrite');
+  void tx.store.put({ ...text, topic });
+  tx.commit();
+  await tx.done;
+}
 export const giveConsent = (db: Db, id: string) => update(db, id, { consent: true });
 
 export const saveNote = async (db: Db, id: string, chapter: number, block: number, note: Annotation): Promise<void> =>
@@ -97,7 +103,7 @@ export async function listTagged(db: Db): Promise<TextInfo[]> {
     let body = '';
     for (let chapter = 0; chapter < text.chapterTitles.length && body.length < SAMPLE; chapter++) body += (await getChapter(db, text.id, chapter))?.blocks.map((block) => block.text).join('\n') ?? '';
     const topic = guessTopic(text.title, body.slice(0, SAMPLE)) ?? '';
-    await setTopic(db, text.id, topic);
+    await update(db, text.id, { topic });
     return { ...text, topic };
   }));
 }

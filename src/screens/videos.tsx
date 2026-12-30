@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
 import { episodesOf, findShows, showId, type Episode, type Show } from '../listen/podcasts';
+import type { Lecture } from '../listen/lectures';
 import { isSample, loadSamples, openSample, sampleId, type Sample } from '../listen/samples';
 import { parseTranscript, videoId } from '../listen/transcript';
 import { fromFile, fromLink, fromYouTube, isCaptions, isMedia, listVideos, removeVideo, saveVideo, type Video } from '../listen/videos';
 import { takeShared } from '../lib/shared';
-import { TOPICS } from '../types';
+import { TOPICS, type Topic } from '../types';
 import { Chips } from './chips';
 import { Picture } from './picture';
 import { VideoRoom } from './video-room';
@@ -13,6 +14,7 @@ import { VideoRoom } from './video-room';
 const ACCENT = { 1: '生活對話', 2: '生活獨白', 3: '課業討論', 4: '學術演講' } as const;
 const FROM = { ubc: '加拿大大學教材', oxford: '牛津大學演講　英國', mit: 'MIT 公開課　美國', yale: '耶魯公開課　美國' } as const;
 type Quizzes = typeof import('../listen/quiz');
+const SUBJECT: Record<Topic, string> = { 教育: 'graduation-cap', 環境: 'seedling', 科技: 'robot', 健康: 'stethoscope', 社會: 'houses', 經濟: 'money-bag', 文化: 'globe-showing-asia-australia' };
 const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
 
 export function Videos({ library }: { library: ReadyLibrary }) {
@@ -27,6 +29,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   const [problem, setProblem] = useState('');
   const [samples, setSamples] = useState<Sample[]>([]);
   const [quizzes, setQuizzes] = useState<Quizzes | null>(null);
+  const [lectures, setLectures] = useState<Lecture[]>([]);
   const [group, setGroup] = useState('');
   const form = useRef<HTMLDialogElement>(null);
   const refresh = async () => setVideos(await listVideos(db));
@@ -95,10 +98,12 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   };
   const own = videos?.filter((video) => !isSample(video)) ?? [];
   const practised = new Map(videos?.map((video) => [video.id, video]));
+  const films = lectures.filter(({ topic }) => group === 'film' || topic === group);
   const shown = samples.filter(({ id, topic }) => !group || (group === 'ielts' ? quizzes?.QUIZZES.has(id) : topic === group));
 
   useEffect(() => {
     void refresh();
+    import('../listen/lectures').then(({ LECTURES }) => setLectures(LECTURES), console.error);
     Promise.all([loadSamples(), import('../listen/quiz')]).then(([list, quiz]) => {
       setQuizzes(quiz);
       setSamples(list);
@@ -150,8 +155,8 @@ export function Videos({ library }: { library: ReadyLibrary }) {
         ))}
       </ul>}
       <p class="official">官方樣題：<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noreferrer">8 種聽力題型</a><a href="https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/listening" target="_blank" rel="noreferrer">完整模擬測驗</a></p>
-      <Chips label="示範" name="listen-group" value={group} onPick={setGroup} options={[{ id: '', text: '全部' }, { id: 'ielts', text: '雅思題型' }, ...TOPICS.map((id) => ({ id, text: id }))]} />
-      <ul class="entries examples" aria-label="聽力示範">
+      <Chips label="示範" name="listen-group" value={group} onPick={setGroup} options={[{ id: '', text: '全部' }, { id: 'ielts', text: '雅思題型' }, { id: 'film', text: '大學影片' }, ...TOPICS.map((id) => ({ id, text: id }))]} />
+      {shown.length > 0 && <ul class="entries examples" aria-label="聽力示範">
         {shown.map((sample) => {
           const before = practised.get(sampleId(sample));
           const quiz = quizzes?.QUIZZES.get(sample.id);
@@ -170,8 +175,22 @@ export function Videos({ library }: { library: ReadyLibrary }) {
             </li>
           );
         })}
-      </ul>
-      {samples.length > 0 && <p class="gloss">題目由 AI 撰寫。Section 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。牛津大學演講取自 <a href="https://podcasts.ox.ac.uk/creative-commons-episodes" target="_blank" rel="noreferrer">Oxford Podcasts</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/2.0/uk/" target="_blank" rel="noreferrer">CC BY-NC-SA 2.0 UK</a>，剪接並加上題目）。MIT 公開課取自 <a href="https://ocw.mit.edu/" target="_blank" rel="noreferrer">MIT OpenCourseWare</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。耶魯公開課取自 <a href="https://oyc.yale.edu/" target="_blank" rel="noreferrer">Open Yale Courses</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0 US</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
+      </ul>}
+      {films.length > 0 && <ul class="entries examples" aria-label="大學影片">
+        {films.map((film) => (
+          <li key={film.id} class="entry">
+            <button type="button" class="row article-row" onClick={() => void add(practised.get(film.id) ?? fromYouTube(film.id, film.title))}>
+              <Picture name={SUBJECT[film.topic]} size={44} />
+              <span>
+                <span class="word" lang="en">{film.title}</span>
+                <span>{film.zh}</span>
+                <span class="gloss">{film.school}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>}
+      {shown.length > 0 && <p class="gloss">題目由 AI 撰寫。Section 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。牛津大學演講取自 <a href="https://podcasts.ox.ac.uk/creative-commons-episodes" target="_blank" rel="noreferrer">Oxford Podcasts</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/2.0/uk/" target="_blank" rel="noreferrer">CC BY-NC-SA 2.0 UK</a>，剪接並加上題目）。MIT 公開課取自 <a href="https://ocw.mit.edu/" target="_blank" rel="noreferrer">MIT OpenCourseWare</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。耶魯公開課取自 <a href="https://oyc.yale.edu/" target="_blank" rel="noreferrer">Open Yale Courses</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0 US</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
 
       <dialog ref={form} class="quick source" aria-label="加入素材">
         <form class="quick-body" onSubmit={(event) => { event.preventDefault(); setShow(null); if (link.trim()) void go(link); }}>

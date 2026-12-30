@@ -1,0 +1,90 @@
+# nagoya
+mk-L-uAGc6g | 教育 | Learning a Foreign Language Is Simple | 會多國語言的生物學家談學語言
+DzGtjeDRA1U | 教育 | The Challenges, Joys and Heartbreak of Giving Presentations | 上台報告的難處與樂趣
+DhTWePoVZtE | 教育 | Introduction to the World of Scientific Publishing | 科學論文怎麼出版
+UwL4zm8qpp8 | 環境 | Fossil Coral Reefs as a Window into the History of Sea Level | 從珊瑚化石看海平面
+yUjwxPMhvrg | 環境 | CO2 and Plastic Waste Utilization | 把二氧化碳和塑膠垃圾變有用
+iKqaxmdOTIE | 科技 | Automated Delivery Robots as a Service | 送貨機器人：從研究到創業
+GSiz7oC3fP8 | 科技 | Visible Light Communication for Cars | 讓車子用燈光溝通
+EHxeogAaBz8 | 科技 | Hidden Mathematics in Our Daily Life | 藏在生活裡的數學
+g8GnaWJYhHw | 科技 | The Science of Shampoo | 洗髮精的科學
+Gz6FYDOiCmI | 科技 | What's the Smell? A Scent of a Molecule | 氣味從哪裡來
+d_jqTEkBpNg | 科技 | Adventures in the Nanoworld | 奈米世界
+koSNNkfyI4I | 科技 | Science Communication and Public Relations | 科學家怎麼向大眾說明
+vMv1o0zvQTE | 健康 | Understanding and Managing Stress | 認識壓力、處理壓力
+uILXKVfacug | 健康 | Perceived Stress and Sleep Quality Among University Students | 大學生的壓力與睡眠
+rcLc5Al-J2c | 健康 | Is Pessimism Actually Shortening Your Life? | 悲觀會讓人短命嗎
+SRMQph7I0v0 | 健康 | Plants and Insects Help Us Understand Human Infertility | 植物和昆蟲幫人了解不孕
+Xv74pmvnk48 | 社會 | Attachment Theory and Primates | 從猴子看人的依附關係
+DdhJ9UJ_Zl8 | 社會 | Labour Migration and Development | 移工與發展
+E-I2fKPaEjA | 社會 | Working in International Organizations | 在國際組織工作
+n-3iECJ4eJ0 | 經濟 | Corporate Law and Economic Inequality | 公司法與貧富差距
+VwhTXLanON4 | 文化 | Talking to People from Other Countries: Five Things to Consider | 和外國人聊天要注意的五件事
+qC11oVTZFbg | 文化 | Law and Literature in Japan | 從文學看日本的法律
+4ymFB-7kteU | 文化 | Connecting Maine and Aomori | 緬因州與青森的淵源
+# delft
+t2znnbeCggg | 環境 | Urban Water Management in China: Sponge City | 中國的海綿城市
+2rSS801p288 | 環境 | Urban Heat Island Effect | 都市熱島
+B9m1j78JL8E | 環境 | Pluvial Flooding | 暴雨淹水
+ASiH8D970qk | 環境 | River Interventions | 治理河川
+wYM1e2ANUFU | 環境 | Case Study: The Waal River | 還地於河：荷蘭瓦爾河
+XySRIdM6zUo | 環境 | Case Study: River Aire | 還河流自然的樣子：瑞士艾爾河
+Czu3BC7SrFQ | 環境 | E-Waste, a Growing Problem | 越來越多的電子垃圾
+pTYin7jnWos | 環境 | Introduction to Plastic Recycling | 塑膠怎麼回收
+QWFPiDK_ZHw | 環境 | The Design of Reusable Packaging | 可重複使用的包裝
+ptc1q-YtXBg | 環境 | Textile to Textile Recycling | 舊衣變新衣
+U9yz6KKSS4M | 環境 | Citizen and Consumer: The Role of Individual Action | 個人行動有沒有用
+87AE54fLxG0 | 環境 | Citizens and Air Quality in Beijing | 北京市民與空氣品質
+hsMMXXFUn6k | 環境 | Energy Efficiency and Future Energy Use | 節能是關鍵
+MQHhEmxWsOQ | 環境 | The Road Towards Sustainable Airlines | 航空業怎麼減碳
+dF5n0EhKpqI | 科技 | Robots in Society | 社會中的機器人
+RMC-F76BNtg | 科技 | Empathy in Robots | 機器人有同理心嗎
+9fb_MENUfS4 | 科技 | Life-Saving Robots | 救命的機器人
+unVVta3jFnY | 科技 | Ethics of Robots in Retail | 商店機器人的倫理
+MvVCvboCBiM | 科技 | What Is an Exoskeleton? | 什麼是外骨骼
+yQldm8Rjw6g | 科技 | Case Study: Self-Driving Vehicles | 自駕車
+KXDTSCQsM5U | 科技 | History of Solar Energy | 太陽能的歷史
+1dbsBqA5EGw | 健康 | AI and Robotics in Healthcare | 醫療用的人工智慧與機器人
+jZl2rs16UKE | 健康 | Ageing as an Emergency in Slow Motion | 高齡化：慢動作的危機
+szbeTHZmY_s | 健康 | The Climate Proof City and Healthy Ageing | 熱島與長者健康
+C3CXhwJjnk4 | 健康 | Affordable Health Care in India | 印度的平價醫療
+d7wnkorkgms | 健康 | Co-creation for Healthy Food | 一起做出健康飲食
+IvraLeDW6-8 | 社會 | Drinking Water and Sanitation in Kampala | 坎帕拉的飲水與衛生
+CrFK7SW2hhc | 社會 | Inclusive Cities: Chicago | 芝加哥的居住隔離
+nv8ure2CVlw | 社會 | Inclusive Cities: Hong Kong | 香港的居住隔離
+s01Ke_jqxA0 | 社會 | Inclusive Cities: Johannesburg | 約翰尼斯堡的居住隔離
+Zg4Cq2pVjBk | 社會 | Social Housing in Chile | 智利的社會住宅
+i5-6rbqaASk | 社會 | Affordable Housing in China | 中國的平價住宅
+FfL-TEmv1Kw | 社會 | A Co-housing Project in Delft | 台夫特的共居社區
+AH2zsnH9RxA | 社會 | Smart Citizens in Smart Cities? | 智慧城市的市民
+zCRKvDyyHmI | 經濟 | The Principles of Circular Economy | 循環經濟的原則
+SkI5njLkpbI | 經濟 | Planned Obsolescence in a Circular Economy? | 故意做得不耐用
+mbFpgp7mPbM | 經濟 | Fairphone Case Study | 可以自己修的手機
+js88uJqfiDM | 經濟 | Frugal Innovation: A Business Perspective | 用很少資源做創新
+YzERoOCbZ1Y | 經濟 | Case Study: A CEO in Salary Negotiations | 談薪水
+uf8JEdfqrJs | 經濟 | EV Policy in the Netherlands | 荷蘭的電動車政策
+0FcXwXCi-YY | 文化 | The Food System of Hanoi | 河內的食物從哪裡來
+cyQjxmJTh84 | 文化 | Water in Our Lives | 生活中的水
+OQVvHo_iU04 | 文化 | The Role of Heritage in Water Development | 文化遺產與水
+# uci
+0ioMIKHZO0E | 環境 | What Is Air Pollution? | 什麼是空氣汙染
+nUHRobf6qJo | 環境 | Atmospheric Particles | 空氣中的懸浮微粒
+5aV4QoxRXH8 | 環境 | Stratospheric Ozone Depletion | 臭氧層破洞
+kxLtbWHeqy4 | 環境 | Anthropogenic Climate Change | 人類造成的氣候變遷
+aSdAW6VguKk | 環境 | Future Climate Change | 未來的氣候
+Fz5iWbcpEHY | 環境 | Permafrost | 永凍土
+xABK9J1tfi8 | 環境 | Implications of an Ice-Free Arctic Summer | 北極夏天沒有冰會怎樣
+yY4ZfPb6xP0 | 環境 | Earthquakes | 地震
+h65K1hAQG84 | 環境 | Volcanoes | 火山
+CuNgGhtCND8 | 環境 | Winds and Extreme Weather | 風與極端天氣
+seq-Wuxwba8 | 環境 | Freshwater | 淡水
+doDgL2wUg48 | 科技 | Steam Engines and Internal Combustion Engines | 蒸汽機與內燃機
+0VKRkASwdZ8 | 科技 | The Dawn of Science | 科學的開端
+FnWnRS8u4NU | 科技 | Telescopes: Extending Our Senses | 望遠鏡
+KZfYC80jK9I | 科技 | Water and Life on Mars | 火星上的水與生命
+QM2U4MD8pyQ | 科技 | Searching for Earth 2.0 | 尋找第二個地球
+toh9kTvc4_A | 健康 | DNA, RNA and Cancer | DNA、RNA 與癌症
+# cmu
+tvU0TvoWVNQ | 科技 | Principles of Computing: Programming Basics | 寫程式的基礎（2026）
+sRIhdyKNyuk | 科技 | AI Agents: What Are They and How Do They Work? | 什麼是 AI 代理人（2026）
+vFJCgzuEkmY | 科技 | Machine Learning in Production: Correctness and Risk | AI 產品的正確與風險（2026）

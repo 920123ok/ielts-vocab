@@ -1,165 +1,180 @@
 # flat
-= gap | Harbour Lettings: flat on Mill Road
+= gap | Harbour Lettings: flat to rent
+. Address: Mill Road
+. Size: one bedroom
 Floor: [second/2nd @ on the second floor]
-Rent: £[640/six hundred and forty @ rent is six hundred] a month
-Included in the rent: [water @ Water is included]
-Not provided: a [washing machine @ isn't a washing machine]
-Bus number: [18/eighteen @ number eighteen bus]
-Available from: [1 April/1st April/April 1/April 1st/first of April/1st of April/the first of April @ first of April]
-Day of the viewing: [Saturday @ Let's say Saturday]
++ Costs
+Rent: £[640/six hundred and forty @ rent is six hundred] per month
+Bills included: [water @ Water is included] only
+. Electricity and internet: about £70 per month
++ Inside the flat
+. Bed, wardrobe and cooker
+Tenants do not have their own washing [machine @ isn't a washing machine]
++ Transport
+Bus number [18/eighteen @ number eighteen bus] goes to the hospital
++ Next steps
+Free from: 1 [April @ first of April]
+Viewing: [Saturday @ Let's say Saturday] at 10 a.m.
 Name: Daniel [Whitlock @ W, H, I, T]
-Bring: photo identification and proof of [address/his address/your address @ proof of your address]
-Deposit: one month's [rent @ deposit is one month]
+Bring: photo identification and proof of [address @ proof of your address]
+Deposit: equal to one month's [rent @ deposit is one month]
 
 # course
 = gap | Riverside College: evening classes
-Course wanted: [photography @ join the photography course]
-Class day: [Tuesday/Tuesdays @ Tuesday would suit you best]
-Length of the course: [8/eight @ lasts for eight weeks] weeks
+Subject: [photography @ join the photography course]
++ Class details
+. Level: beginner
+Day: [Tuesday/Tuesdays @ Tuesday would suit you best], 7–9 p.m.
+Length: [8/eight @ lasts for eight weeks] weeks
 First class: 14 [September @ fourteenth of September]
-Price for local residents: £[95/ninety five @ it's ninety-five]
-Proof of address: for example a [bank letter @ such as a bank letter]
-Equipment: a camera with [manual controls @ camera with manual controls]
-Meeting place: room 12, behind the [library @ behind the library]
-Place kept without payment for: [3/three @ keep your place for three] days
-Places left: [3/three @ we have eleven]
+Maximum number of students: [14/fourteen @ Yes, fourteen people]
+= table | What to pay and what to bring | Topic | Details | Notes
+Fee | £[95/ninety five/ninety-five @ it's ninety-five] | for people who live in the town
+Proof of address | for example, a letter from a [bank @ such as a bank letter] | show it when joining
+Equipment | a [camera @ camera with manual controls] with manual controls | the college lends tripods
+Third class | wear comfortable [shoes @ Comfortable shoes are a good idea] | it takes place outdoors
+Meeting place | room 12, behind the [library @ behind the library] | parking is free after 6 p.m.
 
 # museum
 = pick
-? What was the building first used as? @ tram depot
-- a railway station
-* a tram depot
-- a bus factory
-? Who saved the building? @ local volunteers saved it
-- the city council
-- a transport company
-* a group of volunteers
-? What should visitors not touch? @ don't touch the red one
-- the electric bus
-* the red tram
-- the green tram
-= match | café | toilets | workers' gallery | family gallery
-On the left of the entrance hall > café @ café is on your left
-At the far end, past the shop > toilets @ café is on your left
-Upstairs on the right > workers' gallery @ about the people who worked here
-Upstairs on the left > family gallery @ gallery on the left is for families
+? What was the building used for when it first opened? @ tram depot
+- as a bus station @ first electric bus in the city
+* as a place to keep trams
+- as a railway station @ drive a train
+? The museum was saved by @ local volunteers saved it
+- the drivers who used to work there. @ listen to drivers and ticket sellers
+* local people who worked for free.
+- families who lived nearby. @ gallery on the left is for families
+? Why must visitors not touch the red tram? @ don't touch the red one
+* It has recently been painted.
+- It was the first electric vehicle in the city. @ first electric bus in the city
+- It is only for children. @ Children can try on a uniform
+= match | café | drivers' stories | dressing up | shop | toilets
+entrance hall, on the left > café @ café is on your left
+upstairs, on the right > drivers' stories @ listen to drivers and ticket sellers
+upstairs, on the left > dressing up @ try on a uniform
 = gap | Today's events
-Film at 11 o'clock: about the future of [city travel @ future of city travel]
-Bus ride: leaves from the [back gate @ back gate at noon] at noon
-Number of seats on the bus: [30/thirty @ only thirty seats]
++ 11 a.m.
+A short [film @ there's a short film] about travel in the future
++ 12 noon (only if the weather is dry)
+Bus ride along the [river @ goes along the river]
+The bus leaves from the back [gate @ back gate at noon]
+Ask at the desk for a free [ticket @ ask for a free ticket]
 
 # volunteers
-= gap | Oakfield Park volunteers
-Trees planted each autumn: about [400/four hundred @ four hundred young trees]
-Most planting is on the [northern/north @ northern edge] edge, after a storm
-Wildlife watchers write down birds and [butterflies @ birds and butterflies]
-Weekend helpers work at the information [hut @ information hut]
+= table | Volunteer work at Oakfield Park | Work | What volunteers do | Notes
+Planting | put in about [400/four hundred @ four hundred young trees] trees every autumn | the northern edge was damaged by a [storm @ where a storm did]
+Wildlife watching | record birds and [butterflies @ birds and butterflies] they see | they follow the same route once a week
+Helping visitors | give directions and lend [maps @ lend out maps] | only needed at weekends
 = pick
-? What matters most to Helen in a volunteer? @ Only that you're reliable
-- having a lot of free time
-* being reliable
-- knowing about wildlife
-? What will the training morning include? @ a little first aid
-* first aid
-- how to use maps
-- tree names
-? What do volunteers have to bring? @ wear strong boots
-- gloves
-- a waterproof jacket
-* strong boots
-= gap | What volunteers get
-Free [parking @ free parking]
-[20/twenty @ discount of twenty] % off in the café
-A reply within a [week @ reply within a week]
+? What does Helen say is most important? @ Only that you're reliable
+- giving two whole days a month @ promise of two days
+* doing what you have promised
+- knowing a lot about nature @ need to be an expert
+? What will be taught on the training morning? @ a little first aid
+* how to help somebody who is hurt
+- how to recognise different birds @ birds and butterflies you see
+- how to plant young trees @ four hundred young trees
+? What do volunteers have to provide themselves? @ wear strong boots
+- gloves @ We provide gloves
+- a waterproof jacket @ waterproof jackets
+* suitable footwear
+= gap | Benefits
+. Free parking
+20% off in the [café/cafe @ twenty per cent in the café]
+An invitation to a summer [party @ our summer party]
+Many volunteers say that they [sleep @ they sleep better] better
 
 # project
 = pick
-? What was wrong with the first idea for the topic? @ topic is too wide
-* It was too wide.
-- Another group had chosen it.
-- There was no data on it.
-? Why do they choose the area near the paper mill? @ easy to reach
-- The mill is still working.
-- Doctor Patel lives there.
-* It is easy to get to.
-? How will they collect the samples? @ five points along the bank
-- three points, five visits
-* five points, three visits
-- five points, one visit
-? Why won't they interview local people? @ double the amount of work
-- Nobody would agree to talk.
-- The interviews would not be useful.
-* It would take too much work.
-= match | Tom | the woman | both
-Introduction and maps > Tom @ introduction and the maps
-Method and results > the woman @ take the method and the results
-Conclusion > both @ write the conclusion together
+? What problem did the students have with their first idea? @ topic is too wide
+* It covered too much.
+- The place was hard to get to. @ easy to reach
+- There was no information about it. @ already some data
+? One reason for choosing the area near the paper mill is that @ easy to reach
+- the mill is still open. @ closed fifteen years ago
+- Doctor Patel knows people there. @ interview people who live nearby
+* it is not difficult to get to.
+? Why will they visit the river three times? @ single day of heavy rain
+- They can only borrow the kit for a week. @ book it a week ahead
+* The weather on one day could affect the results.
+- There are too many places to test in one day. @ five points along the bank
+= two | Which TWO things do the students decide about the interviews? | They will ask Doctor Patel to do them. | They will not do any themselves. | They will pay to read them online. | They will speak to people who live nearby. | They will use ones that have been published.
+They will not do any themselves. @ double the amount of work
+They will use ones that have been published. @ history society has already published
+= match | Tom | the woman | both students | Doctor Patel
+introduction and maps > Tom @ introduction and the maps
+method and results > the woman @ take the method and the results
+conclusion > both students @ write the conclusion together
 = gap | Dates
-First draft ready by 20 [November @ twentieth of November]
-Doctor Patel needs it by the [10th/10/tenth @ needs it by the tenth]
-First day of sampling: this [Saturday @ start sampling this Saturday]
+Final date for the first draft: 20 [November @ twentieth of November]
+Collect the first samples on [Saturday @ start sampling this Saturday]
 
 # feedback
 = pick
-? Which part of the report is the strongest? @ method is the strongest
-- the discussion
-* the method
-- the introduction
-? What is the professor's main concern? @ My main concern is the discussion
-- There were too few students.
-* Maya's data does not prove a cause.
-- The sleep records are not accurate.
-? What does the professor suggest for a future study? @ leave their phones outside
-* Half of the students keep phones out of the bedroom.
-- All of the students stop using phones.
-- The study should last for a year.
-= gap | Changes to make
-Number of students in the study: [40/forty @ chose the forty students]
-Second graph: turn it into a [table/simple table @ simple table]
-References: add some more [recent @ few more recent ones] ones
+? What does the tutor think of Maya's method section? @ method is the strongest
+- It should say how students were chosen. @ how you chose the forty students
+* It is the best part of the report.
+- It repeats some ideas. @ I repeat myself
+? What is wrong with Maya's discussion? @ My main concern is the discussion
+- It leaves out students who slept badly. @ students who can't sleep
+* It claims more than the data can show.
+- It says too little about phones. @ using a phone at night
+? What could a future study do? @ leave their phones outside
+* keep some students away from their phones at night
+- ask the same students the questions again @ the forty students
+- compare students now and fifteen years ago @ more than fifteen years old
+= two | Which TWO things does the tutor say about the graphs? | Both have too many colours. | One is difficult to read. | One should become a table. | One should be larger. | One should be moved.
+One is difficult to read. @ too many colours
+One should become a table. @ simple table
+= gap | Before the next meeting
++ References
+Add sources that are more [recent @ few more recent ones]
 Search the library [database @ library database]
-Length: about [300/three hundred @ three hundred words over] words too long
++ Length
+Cut about [300/three hundred @ three hundred words over] words
 Shorten the [introduction @ shorten the introduction]
++ Deadline
 Send the new version by [Friday @ new version by Friday]
 
 # bees
-= gap | How bees find their way
-Bees use the position of the [sun @ use the position of the sun]
-They also need a sense of [time @ sense of time]
-On cloudy days they need only a small patch of [blue sky @ patch of blue sky]
-A young bee learns what its [home/hive @ what its home looks like] looks like
-Later it remembers trees, buildings and the edges of [fields @ edges of fields]
-Bees judge distance by how fast the [ground @ ground seems to pass] passes
-In a narrow [tunnel @ narrow tunnel], bees thought they had flown further
-The [angle @ angle of the dance] of the dance shows direction
-= pick
-? What can some farm chemicals do to bees? @ damage a bee's memory
-- change their dance
-- stop them seeing colours
-* harm their memory
-? Why are engineers interested in bees? @ so little computing power
-* Bees find their way with very little brain power.
-- Bees can carry heavy loads.
-- Bees send signals to satellites.
+= gap | How honeybees find their way home
++ The sun
+. Bees use the position of the sun, as sailors did
+Bees also need a sense of [time @ sense of time], because the sun moves
+In cloudy weather, they can see a [pattern @ detect a pattern] in the light
++ Memory
+On its first flight, a young bee stays close to the [entrance @ in front of the entrance] of the hive
+Other things it recognises later: trees, buildings and field [edges @ edges of fields]
++ Distance
+Bees judge distance by how fast the [ground @ ground seems to pass] passes below them
+. Scientists tested this in a narrow tunnel with a busy pattern on its walls
++ Sharing information
+On returning to the hive, a bee performs a [dance @ performs a kind of dance]
+The [angle @ angle of the dance] shows the direction; the length shows the distance
++ Why this matters
+About a third of [crops @ third of the crops] depend partly on insects
+Some farm [chemicals @ Some farm chemicals] harm a bee's memory
+A machine like a bee could work where there are no [satellite @ satellite signals] signals
 
 # concrete
-= gap | The story of concrete
-The Romans mixed lime, pieces of stone and volcanic [ash @ volcanic ash]
-Some Roman [harbour walls/harbor walls @ harbour walls] still stand today
-A new cement appeared in England in the [1820s/eighteen twenties @ eighteen twenties]
-It was named after the [stone @ named after the stone] of Portland
-A French [gardener @ French gardener] put steel inside concrete
-Making cement: limestone is heated to about [1450/1,450/fourteen hundred and fifty @ fourteen hundred and fifty] degrees
-Share of the world's emissions: about [8/eight @ eight per cent] %
-= pick
-? How can buildings use less concrete? @ easier to design a thick
-- by making them lower
-* by using thin, curved floors
-- by using more timber
-? What did recent studies of Roman concrete find? @ small lumps of lime
-- It contains steel.
-- It is waterproof.
-* It can repair its own cracks.
+= gap | Concrete: past, present and future
++ The Romans
+Mixed lime and stone with volcanic [ash @ volcanic ash]
+. Some harbour walls are still standing after 2,000 years
+A famous dome in Rome contains no [steel @ built without any steel]
++ Later history
+. Builders in northern Europe went back to stone and timber
+1820s: a bricklayer in England made a new type of [cement @ new kind of cement]
+A French [gardener @ French gardener] had the idea of putting steel bars inside
++ Problems today
+Cement is made by heating [limestone @ limestone has to be heated]
+This process needs a large amount of [energy @ great deal of energy] and produces carbon dioxide
++ Possible solutions
+Use [waste @ waste from other industries] from other industries
+Store the [gas @ capture the gas] inside the concrete
+Design floors that are thin and [curved @ a thin, curved one]
+Copy the Roman mixture, which can repair its own [cracks @ allow cracks to repair]
 
 # wine
 = gap | Hit a Note Winery
@@ -1123,3 +1138,196 @@ Trade protection reached a peak in the [1930s/1930's @ the 1930s]
 * new technology
 - a race between countries
 - a kind of tax
+
+# hotel
+= form | Cliff View Hotel: room booking
+. Month of visit: June
+Day of arrival: [Saturday @ get away until Saturday]
+Length of stay: [3/three @ staying for three nights] nights
+. Guests: two adults, one child (aged 6)
++ Room
+. Type: family room
+View of the [sea @ with a sea view]
+Price: £[115/a hundred and fifteen/one hundred and fifteen @ sea view at a hundred and fifteen] per night
+Meal included: [breakfast @ Breakfast is included]
+Food allergy: [nuts @ allergic to nuts]
++ Information for guests
+Car park: behind the [church @ behind the church] (£8 per day)
+If it rains: hotel pool, or walk to the [aquarium @ there's an aquarium]
+Luggage: leave at [reception @ leave your bags at reception] if arriving before 3 p.m.
+Name: Peter [Hanley @ H, A, N, L]
+
+# lost-bag
+= form | Lost property report
++ Journey
+From: [Bristol @ from Bristol to London]
+. To: London
+Departure time: [6.20/6:20/18.20/18:20/twenty past six/6 20/18 20 @ twenty past six] p.m.
+Seat: in coach [C @ In coach C]
++ Item
+. Type: small backpack
+Colour: dark green, with a [leather @ brown leather strap] strap
+Contents: glasses, a library book and a [camera @ there was a camera]
+Label: has a picture of a [fox @ picture of a fox]
+Left on: the [shelf @ on the shelf above] above the seat
++ Contact and collection
+Surname: [Moreno @ M, O, R, E]
+. Telephone: 077 419 285
+Items are kept for [28/twenty-eight/twenty eight @ keep it for twenty-eight] days
+Office: next to platform [9/nine @ next to platform nine]
+. Closed on Sundays
+
+# gym
+= table | Westfield Sports Centre: membership | Type | Cost per month | When you can come
+Full | $42 | any time
+Off-peak | $[27/twenty-seven/twenty seven @ off-peak membership is twenty-seven] | [weekdays @ come on weekdays before] before 4 p.m.
+= form | New member
+Job: [nurse @ I'm a nurse]
+Health problem: injured [knee @ hurt my knee]
+. Usual exercise: swimming
++ First visit
+Meeting with a [trainer @ meet one of our trainers]
+Day: [Thursday @ on Thursday at two] at 2 p.m.
+Bring: sports shoes, water and a [coin @ need a coin] for the locker
++ Classes
+. Included: yoga
+Costs $5 extra: [dance/dancing @ For dance classes] classes
+Would like to try: [water @ like to try the water exercise] exercise
+Before leaving: take a [photo/photograph @ need a photo] for the card
+
+# country-park
+= pick
+? What was the land used for before 1974? @ private farm until
+- providing water for the town @ to provide water
+* farming
+- growing trees @ nine thousand trees
+? What does Helen say about the lake? @ dug by hand
+* It was made by people.
+- It is a natural lake. @ It looks natural
+- It is warm enough for swimming. @ Swimming isn't allowed
+= map | park | A | B | C | D | E | F | G
+picnic area > A @ just inside the entrance
+café > C @ turn left, and keep going
+bicycle hire > E @ turn right at the crossroads
+playground > D @ immediately on your left
+bird hide > F @ far side of the lake
+= sentence
+Dogs must be kept on a lead because of the [birds @ birds are nesting there].
+Swimming is dangerous here because of the very [cold @ much colder than it looks] water.
+If you are locked in, there is a phone number on the [gate @ ring the number on the gate].
+
+# library-tour
+= map | library | A | B | C | D | E | F
+quiet study room > A @ corner nearest to the door
+group study rooms > C @ in the far corner
+computers > D @ directly behind the information desk
+café > F @ there's a small café
+printers > E @ halfway along the wall
+= pick
+? What happens when nobody else wants a book you have borrowed? @ we renew it automatically
+- You must renew it yourself. @ don't have to do anything
+- You must return it after three weeks. @ keep them for three weeks
+* You are given more time without asking.
+? What will the library do if you keep a book that somebody is waiting for? @ block your card
+- charge you a fine @ stopped charging fines
+* stop you from borrowing
+- ask you to see a librarian @ has its own librarian
+= gap | Help from the library
+Each [subject @ Every subject has its own] has its own librarian
+Meetings last half an [hour @ book half an hour]
+Librarians help students to find [articles @ how to find articles] for their essays
+
+# food-festival
+= gap | The Harbour Food Festival
+Started as a small [fish @ small fish market] market
+. Expected number of visitors: 20,000
+This year's location: the old [shipyard @ in the old shipyard]
++ Getting there
+Free bus from the [railway/train @ from the railway station] station
+. Guarded parking for bicycles
++ Tickets
+Adults pay £[9/nine @ adult tickets are nine pounds] at the weekend
+= match | bread-making | clean-up | cooking competition | fish market | live music
+Friday > live music @ there's live music
+Saturday > cooking competition @ highlight is the cooking competition
+Sunday daytime > bread-making @ learn to make bread
+= short
+What must visitors pay £2 for? [cup @ for a proper cup]
+Who will receive the food that is not sold? [charity @ go to a charity]
+How should people contact the festival if they want to help? [email/e-mail @ send us an email]
+
+# choose-module
+= match | A lot of time is needed outside class. | Employers value it. | It includes group work. | One test decides the result. | The class is early in the day.
+Business Law > A lot of time is needed outside class. @ awful lot of reading
+Data Analysis > Employers value it. @ Lots of employers ask
+Consumer Psychology > One test decides the result. @ depends on one exam
+Business Ethics > The class is early in the day. @ eight o'clock on Monday
+= pick
+? What did James find out about Data Analysis? @ learning to use the software
+- It is mostly mathematics. @ all mathematics
+* It is mainly about using computer programs.
+- It is too hard for beginners. @ beginners are welcome
+= two | Which TWO courses does James choose? | Business Ethics | Business Law | Consumer Psychology | Data Analysis | Marketing
+Data Analysis @ definitely take that one
+Business Ethics @ rather lose some sleep
+= sentence
+James has to get a [signature @ needs a signature] from his tutor.
+His tutor is in her office on [Wednesday/Wednesdays @ only in her office on Wednesdays].
+He can still move to another course during the first two [weeks @ in the first two weeks] of term.
+
+# food-waste
+= pick
+? What surprised the students about their results? @ most of the waste happened in the kitchen
+- how much food students left on their plates @ food left on plates
+* how much was wasted before meals were served
+- that the manager blamed the students @ always blamed the students
+? Why will they show their method as a chart? @ nobody could follow it
+- The canteen manager wants to see it. @ canteen manager was surprised
+- It will get everybody's attention. @ make people listen
+* People found their last explanation confusing.
+= flow | How the study was done | bins | cooks | interviews | permission | portions | prices | spreadsheet | students
+The canteen staff gave their [permission @ asked the canteen staff].
+Food waste was collected in different coloured [bins @ put out three bins].
+. The waste was weighed every evening for ten days.
+The numbers were put in a [spreadsheet @ in a spreadsheet].
+The researchers talked to the [cooks @ interviewed the cooks] about the reasons.
+The canteen tried smaller [portions @ smaller portions] for a week.
+= pick
+? According to the cooks, why is so much food wasted? @ how many students are coming
+* They cannot tell how many people will eat.
+- Students order more than they can eat. @ students order their lunch
+- The portions are too large. @ smaller portions
+? What will the students recommend? @ last year's sales
+* studying the sales from last year
+- building an app for ordering lunch @ an app where students
+- serving smaller meals @ smaller portions
+? What weakness of the study will they mention? @ only studied one canteen
+- It lasted for only ten days. @ for ten days
+* It took place in a single canteen.
+- It did not include the cooks. @ interviewed the cooks
+
+# museum-work
+= pick
+? What did Ben enjoy most about his time at the museum? @ part that I enjoyed the most
+- taking care of old objects @ looking after old objects
+* speaking with the public
+- writing labels @ rewrote five of the labels
+? Why did visitors leave the harbour room so quickly? @ labels were hung too low
+- They were not interested in the subject. @ bored by the subject
+- The labels were too long. @ in larger letters
+* The labels were hard to read.
+? What does the tutor criticise in Ben's report? @ hardly mention what other researchers
+* It says little about other people's studies.
+- It does not explain clearly what he did. @ describe what you did very well
+- It contains too many photographs. @ keep the photographs
+= two | Which TWO changes did Ben make to the labels? | He added photographs. | He began each one with a question. | He made the text bigger. | He put them in a different order. | He translated them.
+He made the text bigger. @ in larger letters
+He began each one with a question. @ each one with a question
+= gap | Improving the report
+Read a [book @ Start with the book] about museum labels
+Write less about the museum's [history @ section on the history of the museum]
+Keep the [photographs/photos @ keep the photographs]
+Check that the museum has [permission @ you have permission] from visitors
++ Final part
+Mention that Ben may become a [teacher @ training as a teacher]
+

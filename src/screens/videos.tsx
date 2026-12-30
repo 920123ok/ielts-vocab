@@ -6,15 +6,14 @@ import { isSample, loadSamples, openSample, sampleId, type Sample } from '../lis
 import { parseTranscript, videoId } from '../listen/transcript';
 import { fromFile, fromLink, fromYouTube, isCaptions, isMedia, listVideos, removeVideo, saveVideo, type Video } from '../listen/videos';
 import { takeShared } from '../lib/shared';
-import { TOPICS, type Topic } from '../types';
-import { Chips } from './chips';
+import { ListenIndex } from './listen-index';
+import { kindOf, narrow, SUBJECT, usePath, type Item } from '../listen/index-path';
 import { Picture } from './picture';
 import { VideoRoom } from './video-room';
 
 const ACCENT = { 1: '生活對話', 2: '生活獨白', 3: '課業討論', 4: '學術演講' } as const;
 const FROM = { ubc: '加拿大大學教材', oxford: '牛津大學演講　英國', mit: 'MIT 公開課　美國', yale: '耶魯公開課　美國' } as const;
 type Quizzes = typeof import('../listen/quiz');
-const SUBJECT: Record<Topic, string> = { 教育: 'graduation-cap', 環境: 'seedling', 科技: 'robot', 健康: 'stethoscope', 社會: 'houses', 經濟: 'money-bag', 文化: 'globe-showing-asia-australia' };
 const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
 
 export function Videos({ library }: { library: ReadyLibrary }) {
@@ -30,7 +29,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [quizzes, setQuizzes] = useState<Quizzes | null>(null);
   const [lectures, setLectures] = useState<Lecture[]>([]);
-  const [group, setGroup] = useState('');
+  const [path, enter] = usePath();
   const form = useRef<HTMLDialogElement>(null);
   const refresh = async () => setVideos(await listVideos(db));
 
@@ -98,8 +97,15 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   };
   const own = videos?.filter((video) => !isSample(video)) ?? [];
   const practised = new Map(videos?.map((video) => [video.id, video]));
-  const films = lectures.filter(({ topic }) => group === 'film' || topic === group);
-  const shown = samples.filter(({ id, topic }) => !group || (group === 'ielts' ? quizzes?.QUIZZES.has(id) : topic === group));
+  const items: Item[] = [
+    ...samples.map((sample): Item => ({ kind: kindOf(sample), topic: sample.topic, done: practised.has(sampleId(sample)), sample })),
+    ...lectures.map((film): Item => ({ kind: 'film', topic: film.topic, sub: film.sub, done: practised.has(film.id), film })),
+  ];
+  const { shown, next } = narrow(items, path);
+  const listed = next ? [] : shown;
+  const films = listed.flatMap(({ film }) => film ?? []);
+  const heard = listed.flatMap(({ sample }) => sample ?? []);
+  const home = !Object.keys(path).length;
 
   useEffect(() => {
     void refresh();
@@ -132,7 +138,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
     >
       <button type="button" class="button" onClick={() => { setProblem(''); form.current?.showModal(); }}>加入素材</button>
       {problem && !form.current?.open && <p class="problem" role="alert">{problem}</p>}
-      {own.length > 0 && <ul class="entries" aria-label="我的素材">
+      {home && own.length > 0 && <ul class="entries" aria-label="我的素材">
         {own.map((video) => (
           <li key={video.id} class="entry">
             <button type="button" class="row" onClick={() => setOpen(video)}>
@@ -154,10 +160,10 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           </li>
         ))}
       </ul>}
-      <p class="official">官方樣題：<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noreferrer">8 種聽力題型</a><a href="https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/listening" target="_blank" rel="noreferrer">完整模擬測驗</a></p>
-      <Chips label="示範" name="listen-group" value={group} onPick={setGroup} options={[{ id: '', text: '全部' }, { id: 'ielts', text: '雅思題型' }, { id: 'film', text: '大學影片' }, ...TOPICS.map((id) => ({ id, text: id }))]} />
-      {shown.length > 0 && <ul class="entries examples" aria-label="聽力示範">
-        {shown.map((sample) => {
+      {home && <p class="official">官方樣題：<a href="https://demo-ielts.inspera.com/player/?assessmentRunId=131012334&context=exam" target="_blank" rel="noreferrer">完整 40 題</a><a href="https://assets.ctfassets.net/unrdeg6se4ke/3FAYhbYOQElb7L6r4Rv8DR/8331f2b5f2d50b7489b4c14affb75544/IELTS_familiarisation_test_Listening_answers.pdf" target="_blank" rel="noreferrer">解答</a><a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noreferrer">8 種聽力題型</a><a href="https://ielts.org/cdn/Sample-tests/ielts-listening-sample-tasks-2023.pdf" target="_blank" rel="noreferrer">題目和稿子</a><a href="https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/listening" target="_blank" rel="noreferrer">模擬測驗</a></p>}
+      <ListenIndex items={items} path={path} onEnter={enter} />
+      {heard.length > 0 && <ul class="entries examples" aria-label="聽力示範">
+        {heard.map((sample) => {
           const before = practised.get(sampleId(sample));
           const quiz = quizzes?.QUIZZES.get(sample.id);
           const total = quiz && quizzes!.questionsOf(quiz).length;
@@ -168,7 +174,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
                 <span>
                   <span class="word" lang="en">{sample.title}</span>
                   {sample.zh && <span>{sample.zh}</span>}
-                  <span class="gloss">{sample.part ? `Section ${sample.part} ${ACCENT[sample.part]}　英國` : sample.by ? FROM[sample.by] : 'VOA　美國，慢速'}　{Math.max(1, Math.round(sample.seconds / 60))} 分鐘{total ? `　${total}\u00a0題` : ''}</span>
+                  <span class="gloss">{sample.part ? `Part ${sample.part} ${ACCENT[sample.part]}` : sample.by ? FROM[sample.by] : 'VOA　美國，慢速'}　{Math.max(1, Math.round(sample.seconds / 60))} 分鐘{total ? `　${total}\u00a0題` : ''}</span>
                   {before?.quiz?.done ? <span class="tags"><span data-done="true">答對 {quizzes!.scoreOf(quiz!, before.quiz.answers)} / {total}</span></span> : before && <span class="tags"><span data-done={before.line >= before.lines.length - 1}>{before.line >= before.lines.length - 1 ? '練完了' : `練到第 ${before.line + 1} 句，共 ${before.lines.length} 句`}</span></span>}
                 </span>
               </button>
@@ -190,7 +196,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           </li>
         ))}
       </ul>}
-      {shown.length > 0 && <p class="gloss">題目由 AI 撰寫。Section 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。牛津大學演講取自 <a href="https://podcasts.ox.ac.uk/creative-commons-episodes" target="_blank" rel="noreferrer">Oxford Podcasts</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/2.0/uk/" target="_blank" rel="noreferrer">CC BY-NC-SA 2.0 UK</a>，剪接並加上題目）。MIT 公開課取自 <a href="https://ocw.mit.edu/" target="_blank" rel="noreferrer">MIT OpenCourseWare</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。耶魯公開課取自 <a href="https://oyc.yale.edu/" target="_blank" rel="noreferrer">Open Yale Courses</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0 US</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
+      {heard.length > 0 && <p class="gloss">題目由 AI 撰寫。Part 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。牛津大學演講取自 <a href="https://podcasts.ox.ac.uk/creative-commons-episodes" target="_blank" rel="noreferrer">Oxford Podcasts</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/2.0/uk/" target="_blank" rel="noreferrer">CC BY-NC-SA 2.0 UK</a>，剪接並加上題目）。MIT 公開課取自 <a href="https://ocw.mit.edu/" target="_blank" rel="noreferrer">MIT OpenCourseWare</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。耶魯公開課取自 <a href="https://oyc.yale.edu/" target="_blank" rel="noreferrer">Open Yale Courses</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0 US</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
 
       <dialog ref={form} class="quick source" aria-label="加入素材">
         <form class="quick-body" onSubmit={(event) => { event.preventDefault(); setShow(null); if (link.trim()) void go(link); }}>
@@ -231,6 +237,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           video={open}
           script={lectures.find(({ id }) => id === open.id)?.script}
           quiz={isSample(open) ? quizzes?.QUIZZES.get(open.id.replace('sample-', '')) : undefined}
+          part={samples.find(({ id }) => `sample-${id}` === open.id)?.part}
           onClose={() => {
             setOpen(null);
             void refresh();

@@ -22,7 +22,7 @@ const RATES = [1, 0.75, 0.5, 1.25];
 const clock = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 
 /** 電腦：左邊影片，右邊逐字稿，全程用鍵盤。手機：像歌詞一樣只放大這一句，拇指操作，左右滑換句。 */
-export function VideoRoom({ library, video: opened, quiz, script, onClose }: { library: ReadyLibrary; video: Video; quiz?: readonly Group[] | undefined; script?: string | undefined; onClose: () => void }) {
+export function VideoRoom({ library, video: opened, quiz, part, script, onClose }: { library: ReadyLibrary; video: Video; quiz?: readonly Group[] | undefined; part?: number | undefined; script?: string | undefined; onClose: () => void }) {
   const { db } = library;
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -189,7 +189,7 @@ export function VideoRoom({ library, video: opened, quiz, script, onClose }: { l
           setVideo(next);
         }} onLines={(lines, heardTo) => save({ lines, ...(heardTo === undefined ? {} : { heardTo }) }, heardTo === undefined)} />}
         {!line ? null : mode === 'quiz' ? (
-          <Quiz groups={quiz!} lines={lines} saved={video.quiz} onSave={(next) => save({ quiz: next })} onHear={(at) => play(at, true)} />
+          <Quiz part={part} groups={quiz!} lines={lines} saved={video.quiz} onSave={(next) => save({ quiz: next })} onHear={(at) => play(at, true)} />
         ) : mode === 'dictate' ? (
           <Dictation key={index} text={line.text} last={last} onReplay={() => play(index)} onDone={() => setDone(new Set([...done, index]))} onNext={() => step(1)} />
         ) : mode === 'shadow' ? (

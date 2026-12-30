@@ -70,10 +70,12 @@ test('別人的作文拿來改，改過才留下來', async ({ page }) => {
 test('聽力一打開就有示範，點了就能播，回來看得到練到哪', async ({ page }) => {
   await shelf(page, '聽力');
   const list = page.getByRole('list', { name: '聽力示範' });
-  await expect(list.getByRole('button').first()).toBeVisible();
-  expect(await list.getByRole('listitem').count()).toBeGreaterThan(20);
-  await page.getByText('雅思題型', { exact: true }).click();
-  await expect(list.getByRole('listitem')).toHaveCount(52);
+  // 先看到分類，沒有一長串
+  await expect(page.getByRole('region', { name: '題型' }).getByRole('button')).toHaveCount(8);
+  await expect(page.getByRole('region', { name: '主題' }).getByRole('button')).toHaveCount(7);
+  await expect(list).toHaveCount(0);
+  await page.getByRole('button', { name: /生活對話/ }).click();
+  await expect(list.getByRole('listitem')).toHaveCount(5);
   await list.getByRole('button', { name: /Renting a Flat/ }).click();
   const room = page.getByRole('dialog', { name: '聽力' });
   await expect(room.getByRole('button', { name: '對答案' })).toBeVisible();
@@ -82,7 +84,48 @@ test('聽力一打開就有示範，點了就能播，回來看得到練到哪',
   await expect.poll(() => room.locator('video').evaluate((audio: HTMLVideoElement) => audio.duration)).toBeGreaterThan(90);
   await room.getByRole('button', { name: '關閉' }).click();
   await expect(list.getByRole('button', { name: /Renting a Flat/ })).toContainText('練到第 1 句');
+  await page.getByRole('button', { name: '返回' }).click();
+  await expect(page.getByRole('button', { name: /生活對話/ })).toContainText('1 / 5');
   await expect(page.getByRole('list', { name: '我的素材' })).toHaveCount(0);
+});
+
+test('分類一層一層進去，手機返回鍵退一層', async ({ page }) => {
+  await shelf(page, '聽力');
+  await page.getByRole('button', { name: /大學影片/ }).click();
+  await page.getByRole('region', { name: '主題' }).getByRole('button', { name: /環境/ }).click();
+  await page.getByRole('region', { name: '內容' }).getByRole('button', { name: /地球與天災/ }).click();
+  await expect(page.getByRole('heading', { name: '大學影片　環境　地球與天災' })).toBeVisible();
+  await expect(page.getByRole('list', { name: '大學影片' })).toContainText('An Ocean of Air');
+  await page.goBack();
+  await expect(page.getByRole('region', { name: '內容' })).toBeVisible();
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole('region', { name: '題型' })).toBeVisible();
+});
+
+test('地圖題看圖選字母，流程圖照順序填', async ({ page }) => {
+  await shelf(page, '聽力');
+  await page.getByRole('button', { name: /生活獨白/ }).click();
+  await page.getByRole('button', { name: /A Visit to Elmwood/ }).click();
+  const room = page.getByRole('dialog', { name: '聽力' });
+  await expect(room.getByRole('img', { name: 'Elmwood Country Park' })).toBeVisible();
+  await room.getByRole('group', { name: /^第 3 題/ }).getByRole('radio', { name: 'A' }).check();
+  await room.getByRole('group', { name: /^第 7 題/ }).getByRole('radio', { name: 'F' }).check();
+  await room.getByRole('button', { name: '對答案' }).click();
+  await expect(room.getByRole('status')).toHaveText('2 / 10 答對');
+  await room.getByRole('button', { name: '關閉' }).click();
+  await page.getByRole('button', { name: '返回' }).click();
+  await page.getByRole('button', { name: /課業討論/ }).click();
+  await page.getByRole('button', { name: /A Study of Food Waste/ }).click();
+  // 先點一格再點字；填錯了點一下就放回去
+  const bank = room.getByRole('group', { name: '選項' });
+  await bank.getByRole('button', { name: 'permission' }).click();
+  await bank.getByRole('button', { name: 'cooks' }).click();
+  await expect(bank.getByRole('button', { name: 'cooks' })).toHaveCount(0);
+  await room.getByRole('button', { name: '第 4 題：cooks' }).click();
+  await bank.getByRole('button', { name: 'bins' }).click();
+  await room.getByRole('button', { name: '對答案' }).click();
+  await expect(room.getByRole('status')).toHaveText('2 / 10 答對');
 });
 
 test('填空可以按數字鍵作答', async ({ page }) => {
@@ -98,31 +141,46 @@ test('填空可以按數字鍵作答', async ({ page }) => {
 
 test('聽力可以作答、對答案、重聽有答案的那一句，關掉再開還在', async ({ page }) => {
   await shelf(page, '聽力');
-  await page.getByText('雅思題型', { exact: true }).click();
+  await page.getByRole('button', { name: /生活獨白/ }).click();
   const item = page.getByRole('list', { name: '聽力示範' }).getByRole('button', { name: /Welcome to the Transport Museum/ });
   await expect(item).toContainText('10 題');
   await item.click();
   const room = page.getByRole('dialog', { name: '聽力' });
   // 作答時看不到逐字稿
   await expect(room).not.toContainText('Good morning, everyone');
-  await room.getByText('a tram depot').click();
-  await room.getByText('the green tram').click();
-  await room.getByLabel('第 4 題').selectOption('café');
-  await room.getByLabel('第 8 題').fill('City travel.');
+  await room.getByLabel('as a place to keep trams').check();
+  await room.getByLabel('It is only for children.').check();
+  await room.getByRole('group', { name: /^第 4 題/ }).getByRole('radio', { name: 'A café' }).check();
+  await room.getByLabel('第 7 題', { exact: true }).fill('Film.');
   // Enter 跳下一格，不會交卷
   await page.keyboard.press('Enter');
-  await expect(room.getByLabel('第 9 題')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(room.getByLabel('第 9 題', { exact: true })).toBeFocused();
   await page.keyboard.type('front gate');
   await room.getByRole('button', { name: '關閉' }).click();
   await page.reload();
   await page.getByText('聽力', { exact: true }).click();
   await item.click();
-  await expect(room.getByLabel('第 9 題')).toHaveValue('front gate');
+  await expect(room.getByLabel('第 9 題', { exact: true })).toHaveValue('front gate');
   await room.getByRole('button', { name: '對答案' }).click();
   await expect(room.getByRole('status')).toHaveText('3 / 10 答對');
-  await expect(room).toContainText('back gate');
+  await expect(room).toContainText('It leaves from the back gate');
   await room.getByRole('button', { name: '重聽第 9 題的答案' }).click();
   await expect.poll(() => room.locator('video').evaluate((audio: HTMLVideoElement) => audio.currentTime)).toBeGreaterThan(60);
   await room.getByRole('button', { name: '關閉' }).click();
   await expect(item).toContainText('答對 3 / 10');
+});
+
+test('選兩個的題目選滿就鎖住，題號列跳得過去', async ({ page }) => {
+  await shelf(page, '聽力');
+  await page.getByRole('button', { name: /課業討論/ }).click();
+  await page.getByRole('button', { name: /Choosing a Course for Next Year/ }).click();
+  const room = page.getByRole('dialog', { name: '聽力' });
+  await room.getByRole('button', { name: '到第 6–7 題' }).click();
+  await expect(room.getByRole('checkbox', { name: 'Business Ethics' })).toBeFocused();
+  await room.getByRole('checkbox', { name: 'Business Ethics' }).check();
+  await room.getByRole('checkbox', { name: 'Data Analysis' }).check();
+  await expect(room.getByRole('checkbox', { name: 'Marketing' })).toBeDisabled();
+  await room.getByRole('button', { name: '對答案' }).click();
+  await expect(room.getByRole('status')).toHaveText('2 / 10 答對');
 });

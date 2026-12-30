@@ -7,6 +7,8 @@ export interface Lecture {
   id: string;
   school: string;
   topic: Topic;
+  /** 主題底下再分一層，例如環境的「水與河川」。 */
+  sub?: string;
   title: string;
   zh: string;
   /** 學校自己放文字稿的網頁。 */
@@ -23,8 +25,9 @@ function read(text: string): Lecture[] {
       school = SCHOOLS[line.slice(2).trim()] ?? '';
       return [];
     }
-    const [id = '', topic = '', title = '', zh = '', script] = line.split(' | ').map((part) => part.trim());
-    return [{ id, school, topic: topic as Topic, title, zh, ...(script && { script: scriptUrl(school, script) }) }];
+    const [id = '', subject = '', title = '', zh = '', script] = line.split(' | ').map((part) => part.trim());
+    const [topic, sub] = subject.split('／');
+    return [{ id, school, topic: topic as Topic, ...(sub && { sub }), title, zh, ...(script && { script: scriptUrl(school, script) }) }];
   });
 }
 export const LECTURES = read(source);

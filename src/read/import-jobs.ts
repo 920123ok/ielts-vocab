@@ -39,9 +39,20 @@ async function keep(db: Db, job: ImportJob): Promise<void> {
   tx.commit();
   await tx.done;
 }
+/** 正在刪的，背景工作不能再寫回來。 */
+const dropping = new Set<string>();
+/** 真的刪掉了畫面才消失，馬上重開也不會再冒出來。 */
 export async function dropImport(db: Db, id: string): Promise<void> {
-  store.set(store.get().filter((job) => job.id !== id));
-  await db.delete('imports', id);
+  dropping.add(id);
+  try {
+    const tx = db.transaction('imports', 'readwrite');
+    void tx.store.delete(id);
+    tx.commit();
+    await tx.done;
+    store.set(store.get().filter((job) => job.id !== id));
+  } finally {
+    dropping.delete(id);
+  }
 }
 export const editImport = (db: Db, job: ImportJob, text: string) => keep(db, { ...job, text });
 
@@ -53,7 +64,7 @@ class Cancelled extends Error {}
 async function work(db: Db, id: string): Promise<ImportJob | undefined> {
   let job = await db.get('imports', id);
   if (!job || job.status !== 'working') return job;
-  const alive = () => store.get().some((one) => one.id === id);
+  const alive = () => !dropping.has(id) && store.get().some((one) => one.id === id);
   if (!alive()) return undefined;
   const save = async (change: Partial<ImportJob>) => {
     if (!alive()) throw new Cancelled();

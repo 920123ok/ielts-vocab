@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 const loaded = await import(pathToFileURL(createRequire(`${process.cwd()}/`).resolve('@huggingface/transformers')).href);
 const pipeline = loaded.pipeline ?? loaded.default.pipeline;
 const [folder, part = 0, of = 1] = process.argv.slice(2);
-const hear = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base.en_timestamped', { dtype: 'q8', device: 'cpu', session_options: { intraOpNumThreads: 2 } });
+const hear = await pipeline('automatic-speech-recognition', process.env.HEAR ?? 'onnx-community/whisper-base.en_timestamped', { dtype: 'q8', device: 'cpu', session_options: { intraOpNumThreads: 2 } });
 const RATE = 16_000;
 /** 整段丟進去會漏掉幾十秒，所以先在 18 到 27 秒之間最安靜的地方切開，一段一段聽。 */
 function cuts(samples) {

@@ -49,3 +49,17 @@ test('每一頁都不會比螢幕寬', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), tab).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
 });
+
+test('剛打開就換頁，畫面跟得上', async ({ page }) => {
+  // 第一次畫出選單的那一刻就換頁
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector('nav')) return;
+      observer.disconnect();
+      location.hash = '#/read';
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('./#/stats');
+  await expect(page).toHaveURL(/#\/read$/);
+  await expect(page.getByRole('link', { name: '讀寫' })).toHaveAttribute('aria-current', 'page');
+});

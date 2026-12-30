@@ -5,6 +5,7 @@ import { Switch } from './switch';
 
 const PROBLEMS = {
   login: 'Google 登入過期了。',
+  refused: '沒有登入成功，請再試一次。',
   api: 'Google 雲端硬碟的權限還沒打開。',
   newer: '另一台的 app 比較新。請先更新這台。',
   failed: '沒有同步成功，請再試一次。',
@@ -33,7 +34,7 @@ export function SyncSettings() {
       <Switch on={on} onFlip={(next) => (next ? login() : turnOff())}>手機和電腦同步</Switch>
       {on && (
         <div class="import">
-          {problem === 'login'
+          {problem === 'login' || problem === 'refused'
             ? <button type="button" onClick={login}>登入 Google</button>
             : <button type="button" disabled={busy} onClick={() => void syncNow(true)}>{busy ? '同步中' : '立即同步'}</button>}
         </div>

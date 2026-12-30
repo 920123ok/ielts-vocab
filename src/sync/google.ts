@@ -4,8 +4,8 @@
  * https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow
  */
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-/** Google 發的識別碼，可以公開。還沒申請前是空的，同步的畫面不會出現。 */
-const CLIENT = '';
+/** Google 發的識別碼，可以公開；只能登入申請它的那個帳號。空的時候同步的畫面不會出現。 */
+const CLIENT = '57616284157-d1v98epd6c7rn6ls2ge8gh4m2gml1788.apps.googleusercontent.com';
 
 const read = (key: string) => {
   try {

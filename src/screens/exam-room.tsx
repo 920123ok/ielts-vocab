@@ -142,7 +142,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
 
   const start = (section: Section) => {
     setNow(Date.now());
-    change(startAttempt(paper.id, section, page, new Date()));
+    change(startAttempt(paper.id, section, page, new Date(), paper.key));
     setSheet(false);
     setAt(0);
     setSplit(section === 'reading');
@@ -238,11 +238,11 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
               <h2>作答</h2>
               <p class="gloss">時間到自動交卷，中途關掉時間照走。</p>
               <div class="import">
-                {(Object.keys(SECTIONS) as Section[]).map((section) => (
+                {(paper.section ? [paper.section] : Object.keys(SECTIONS) as Section[]).map((section) => (
                   <button key={section} type="button" disabled={!pdf} onClick={() => start(section)}>{SECTIONS[section].name}（{SECTIONS[section].minutes} 分鐘）</button>
                 ))}
               </div>
-              <label class="button plain">
+              {paper.section !== 'reading' && <label class="button plain">
                 {audio.length > 0 ? `聽力音檔 ${audio.length} 個` : '加入聽力音檔'}
                 <input
                   type="file"
@@ -256,7 +256,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
                       .finally(() => (input.value = ''));
                   }}
                 />
-              </label>
+              </label>}
               {attempts.length > 0 && (
                 <>
                   <h2>作答紀錄</h2>

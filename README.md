@@ -88,6 +88,7 @@ cd ../.. && node scripts/listen/index.ts <同一個資料夾> <清單 json>
 
 - 內容只留白名單裡的標籤，屬性全部重寫，網頁的程式進不來。
 - 目前看得懂 ieltsonlinetests.com。要加別的網站，在 `readTest` 認它的寫法，書籤不用重裝。
+- 官方考題只在 `src/exam/official.ts` 記網址，按了才從 IDP 下載到那台裝置。
 - 考題是別人的，不放進這個 repo。`e2e/fixtures/site.html` 是自己編的。
 
 ## 重做小圖

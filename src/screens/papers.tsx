@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
 import { bandFor, mark, QUESTIONS, SECTIONS } from '../exam/answers';
 import { addPaper, addWeb, listAttempts, listPapers, removePaper, type Attempt, type Paper } from '../exam/papers';
+import { download, OFFICIAL, type Official } from '../exam/official';
 import { grabber, readTest, unpack } from '../exam/web';
 import { takeGrabbed } from '../lib/shared';
 import { useWide } from '../lib/wide';
@@ -104,6 +105,24 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
     }
   };
 
+  const get = async (official: Official) => {
+    setBusy(true);
+    setProblem('');
+    try {
+      const { file, key } = await download(official);
+      const [page, second] = official.open;
+      const paper = await addPaper(db, file, new Date(), { from: official.pdf, section: official.section, key, page, second });
+      await refresh();
+      await enter(paper);
+    } catch (error) {
+      console.error(error);
+      setProblem('下載不到。連上網路後再試一次。');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const fresh = papers ? OFFICIAL.filter(({ pdf }) => !papers.some(({ paper }) => paper.from === pdf)) : [];
+
   const bring = async (files: readonly File[]) => {
     if (!files.every(isPicture)) return add(files[0]!);
     setProblem('');
@@ -160,7 +179,22 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
           </li>
         ))}
       </ul>
-      <p class="gloss">官方免費試題：<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions" target="_blank" rel="noreferrer">ielts.org</a></p>
+      <h2>官方考題</h2>
+      {fresh.length > 0 && (
+        <ul class="entries">
+          {fresh.map((official) => (
+            <li key={official.pdf} class="entry">
+              <button type="button" class="row" disabled={busy} onClick={() => void get(official)}>
+                <span class="word">{official.title}</span>
+                <span class="gloss">40 題，附解答</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="gloss links-line">
+        {([['ielts.org', 'https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test'], ['英國文化協會', 'https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests'], ['IDP', 'https://ielts.idp.com/prepare/all-test-types/all-skills/practice-test']] as const).map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a>)}
+      </p>
       {open && (
         <open.Room
           db={db}

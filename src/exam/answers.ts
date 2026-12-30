@@ -85,21 +85,28 @@ const SHORT: Record<string, string> = { t: 'true', f: 'false', ng: 'not given', 
 const plain = (text: string) =>
   text.toLowerCase().replace(/[‘’]/g, "'").replace(/(\d),(?=\d{3})/g, '$1').replace(/[-–]/g, ' ').replace(/[.,;]+$/, '').replace(/\s+/g, ' ').trim();
 
-/** 解答裡用斜線隔開的都算對，括號裡的可寫可不寫。 */
+/** 解答裡用斜線隔開的都算對，每個括號裡的都可寫可不寫。T、NG 這種簡寫等於全寫。 */
 function accepted(key: string): Set<string> {
   const all = new Set<string>();
   for (const option of key.split(/\s*\/\s*|\s+or\s+/i)) {
-    all.add(plain(option.replace(/\([^)]*\)/g, '')));
-    all.add(plain(option.replace(/[()]/g, '')));
+    let ways = [option];
+    for (let count = 0; count < 4 && ways[0]!.includes('('); count++) ways = ways.flatMap((way) => [way.replace(/\(([^)]*)\)?/, ''), way.replace(/\(([^)]*)\)?/, '$1')]);
+    for (const way of ways) all.add(plain(way));
   }
   all.delete('');
+  for (const [short, full] of Object.entries(SHORT)) if (all.has(short)) all.add(full);
   return all;
 }
+
+const listed = (text: string) => text.split(/[,\s]+/).filter((word) => word && word !== 'and').sort().join(' ');
 
 export function isRight(answer: string, key: string): boolean {
   const own = plain(answer);
   const good = accepted(key);
-  return own !== '' && (good.has(own) || (SHORT[own] !== undefined && good.has(SHORT[own])));
+  if (own === '') return false;
+  if (good.has(own) || (SHORT[own] !== undefined && good.has(SHORT[own]))) return true;
+  // 解答用逗號列了好幾個詞，全部寫到就算對，順序不拘
+  return [...good].some((way) => way.includes(',') && listed(way) === listed(own));
 }
 
 /** 每題對不對；沒有解答是 null。changed 是自己改判的。 */

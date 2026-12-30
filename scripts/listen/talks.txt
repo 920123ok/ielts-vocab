@@ -331,3 +331,98 @@ B: I hadn't thought of that. I'll ask the museum.
 A: One more thing. Have you thought about what you'd like to do after your degree?
 B: I used to want to do research. But now I'm thinking of training as a teacher. The school groups were wonderful.
 A: Then mention that at the end. It shows what you've learned about yourself.
+
+# hall-booking | 1 | 1 | 社會 | party-popper | Booking a Room for a Reunion | 電話租借活動中心
+A bm_george
+B bf_emma
+A: Good morning, Northgate Community Centre, Martin speaking.
+B: Oh, good morning. I'd like to book one of your rooms for a party in June, if that's possible.
+A: I'm sure we can help. Let me just open a new form. Is it a birthday party? We get a lot of those in the summer.
+B: Not this time. I had my fiftieth here two years ago, actually, and it went really well. No, this one's a reunion. It's for people who all worked at the same hospital back in the nineties.
+A: How lovely. And could I take your name?
+B: It's Helen Marlowe.
+A: Is that spelled M, A, R, L, O, W?
+B: Nearly. There's an E on the end. So it's M, A, R, L, O, W, E.
+A: Thank you. Now, which day did you have in mind?
+B: Ideally Saturday the sixteenth of June.
+A: Let me see. Ah, I'm afraid there's a dance competition here all that weekend. I could offer you the Friday before, or the following Saturday, which is the twenty-third.
+B: A Friday is no good, because people are travelling from all over the country. Let's go for the twenty-third, then.
+A: Right. And how many people are you expecting?
+B: Well, I sent out sixty invitations, but most of them want to bring a husband or wife. So far eighty-five have said yes, and I don't think that will change much now.
+A: That's helpful, because it affects which room you can have. The Main Hall is our largest, but it holds two hundred, so it might feel rather empty. The Studio is cosy, but that's only for fifty. I'd suggest the Garden Room. It takes a hundred, and the doors open onto the lawn.
+B: That sounds perfect. How much would it be?
+A: For a Saturday evening, the normal charge is a hundred and eighty pounds. Do you live locally?
+B: Yes, just round the corner, on Park Street.
+A: Then you'd pay the residents' rate, which is a hundred and forty-five. We ask for fifty of that now, and the rest a week before.
+B: That's very reasonable. Now, what about equipment? I've got hundreds of old photographs that I'd like to show on the wall.
+A: There's a projector fixed to the ceiling in there, and you're welcome to use it free of charge. You'd need to bring your own laptop, though. We used to lend out a microphone as well, but I'm afraid it's broken at the moment.
+B: Oh, nobody will be making speeches. And is there a kitchen?
+A: There is, with plenty of plates and glasses, so you won't have to hire any. The one thing we don't supply is tablecloths. People kept spilling coffee on them, so now we ask everyone to bring their own.
+B: That's fine. My sister runs a café, so I can borrow some. We'd like a bit of music too. Is that allowed?
+A: Of course. The bar stays open until eleven, but any music has to finish by half past ten, because of the neighbours.
+B: That's all right. We're not as young as we were! One last thing. I'd like to come in early to decorate. How do I get in?
+A: The office is closed at weekends, I'm afraid, so there won't be anyone at reception. But the caretaker lives next door, at number four, and he'll have a key ready for you from two o'clock.
+B: Wonderful. Thank you so much for your help.
+A: You're welcome. I'll send you an email to confirm it all.
+
+# town-walk | 2 | 2 | 文化 | footprints | A Walk Around Penfold | 小鎮步行導覽
+A bf_isabella
+A: Good morning, everyone, and welcome to Penfold. My name's Carol, and I'm from the local history society. I'll be taking you round the town this morning, but first, a few practical points.
+A: People often assume that we run these walks for the tourists, but the town has never been short of visitors. In fact they began six years ago, when the roof of the old theatre was about to fall in, and somebody had to find forty thousand pounds. The roof is safe now, I'm glad to say. These days some of our guides are students from the local college, who come along to practise speaking in public.
+A: Now, I can see one or two faces from last year, so let me explain what's different. The price is still six pounds, although everything else seems to have gone up. We did think about setting off at nine o'clock, before the streets get busy, but nobody liked the idea of getting up so early. What we have done is leave out the castle, because that hill was too much for some people. So we'll be finished in an hour and a half, and last year it took well over two.
+A: You won't need much with you. The forecast was for heavy rain, but as you can see it's turned into a beautiful day, so do leave your coats on the coach. There are taps along the way where you can get drinking water. The only thing I'd say is that some of the stalls in the market don't take cards, so make sure you've got a few coins or notes.
+A: Your ticket gets you ten per cent off hot drinks at the station café, which is open until five. It also includes this little guidebook, which normally costs four pounds, so there's nothing to pay for that. And at the end you'll have a chance to buy postcards made by local artists.
+A: One more thing, about cameras. Years ago you had to buy a permit, if you can believe it, but those days are gone. You're free to take pictures wherever you like, even inside the museum, as long as the flash is off. But if you'd like a photo of somebody at work, please check with them first. Not everyone enjoys it.
+A: Right, let's look at the map. We're standing outside the station, at the bottom, and High Street runs north from here, straight up to the river. We'll stop first at the pottery workshop. Go up High Street, and you'll find it on the right, just before you reach the first junction, which is Park Lane. If you look left along Park Lane, all you'll see at the far end is a car park, so there's no need to go down there.
+A: Carry on up High Street, and you'll come to the Town Hall on your right. Directly opposite that, on the other side of the street, is the toy museum. It's a small place, but the children always love it.
+A: From there we go up to the next junction, which is Mill Road. The building on the corner by the river used to be the covered market, but it was turned into flats ten years ago. To find the market today, turn right and walk to the end of Mill Road. It's on the south side, some way behind the Town Hall.
+A: Then we'll come back and cross over High Street, staying on Mill Road. Keep going west until the road ends, and the old theatre is on your right, with its back to the river. That's the one with the new roof.
+A: Finally, we'll return to High Street and go over the bridge. On the right there's a sailing club, but that's for members only. If you'd like to hire a boat, turn left as you come off the bridge, and you'll see the office beside the water.
+A: Right. If everyone's ready, let's go.
+
+# walk-to-school | 3 | 2 | 教育 | school | Research into Walking to School | 討論走路上學的研究
+A bf_emma
+B am_michael
+A: So, Adam, we've got our presentation on Thursday. Shall we go through it from the beginning?
+B: Good idea. When people ask why we chose to look at how children get to school, what do we say? Dr Lowe did give us a list of topics.
+A: Yes, but this wasn't on it. And we can't pretend it was the easy option. It took us a month just to get permission from the schools.
+B: For me, it was that nearly everything I read was based on what the parents said. Nobody seemed to have talked to the kids themselves.
+A: Exactly. That's what we should tell them. Then we move on to the questionnaire. I was worried it would be too long.
+B: Me too, but they all finished it in ten minutes. And we got nearly every copy back.
+A: The real trouble was the language. Half of them didn't know what frequently meant.
+B: Yes, we should have tested it on a few children first. OK, results. I couldn't believe how few of them ever walk on their own.
+A: Really? That's just what I expected. My little sister's never been allowed to. And the weather hardly made any difference.
+B: Well, I'd read that already, so I saw it coming. What I hadn't expected was what they said about their friends. If your best friend goes by car, you want to go by car.
+A: Me neither. I was sure it would be something practical. Now, this chart. I have to say, it's a bit of a mess. There are too many slices.
+B: Shall we take it out, then?
+A: No, we need those numbers. I could make the colours a bit brighter.
+B: The colours are fine. I just think it would be clearer with bars than as a circle.
+A: OK, I'll change it tonight. Then there's the last slide, on what schools should do. Most reports end by asking the council for wider pavements.
+B: Which cost a fortune. Some schools have tried closing the road in the morning.
+A: And all the traffic just moved to the next street. But if it's friends that matter, then it makes sense for children to walk in groups, with a parent at the front.
+B: And it's free. Great, let's finish with that. Now, we also have to comment on our sources. Where shall we start?
+A: With Harper's book, I suppose. Everybody quotes it, and it's beautifully written.
+B: It is, but it came out in nineteen eighty-eight. Hardly any families had two cars then, so I don't think it tells us much about today.
+A: No, fair enough. What about the Danish study? You can't complain about the numbers there. They followed nine thousand children.
+B: True, but did you manage to follow it? It's only twelve pages, and I had to read it three times.
+A: Same here. All those formulas! Then there's the council report. Nice maps.
+B: Lovely maps. But it says that distance is what counts, and that's the exact opposite of what we found.
+A: We'll have to explain that, then. And there's that magazine article you sent me, about school buses.
+B: Oh, yes. I liked it, until I saw who had paid for the research. It was a firm that makes buses.
+A: No! Well, we'd better mention that. And the last one's the online survey. They were hoping to compare several countries, weren't they?
+B: That was the plan, but in the end only forty families replied, and all of them lived in the same city.
+A: So we can't build much on that. Right, I think we're nearly there.
+
+# seaweed | 4 | 3 | 環境 | water-wave | Seaweed: A Crop from the Sea | 演講：海藻養殖
+A bm_lewis
+A: Today I'd like to look at a crop that most of us never think of as a crop at all, and that's seaweed. The world now produces more than thirty million tonnes of it every year, and nearly all of that is farmed, rather than collected from the wild.
+A: Let's start with the basics. Although we call it a weed, seaweed isn't really a plant. It's a kind of algae. What look like roots are only there to hold it onto the rock. They don't feed it. Instead, it takes in everything it needs from the sea through its whole surface, and that's one reason why some kinds can grow so fast.
+A: People have made use of it for a very long time. On some Scottish islands you can still see sheep eating it on the beach, but for farmers its real value was in the fields. The ground there was thin and sandy, so they carried seaweed up from the shore in baskets and dug it in. After many years of that, they had good soil, and they could grow potatoes.
+A: Then, in the eighteenth century, it became an industrial material. It was dried and burned in long pits, and the ash was sold to the cities. Some of it went to soap makers. The rest was used for glass, which was in great demand as the towns were growing.
+A: The big change came much later, and from an unexpected direction. In Japan, the seaweed that's used for sushi had been grown along the coast for centuries, but nobody knew where the young plants came from, so in a bad year there was nothing anyone could do. The answer was published in nineteen forty-nine by a British scientist, Kathleen Drew-Baker, who had never even been to Japan. She found that this seaweed spends the first part of its life not on the rocks, as you might expect, but inside old shells. Once farmers knew that, they could raise it themselves.
+A: So how is it grown today? Well, it depends on the type. The thin kind that goes into sushi is grown on nets. But the larger brown seaweeds, such as kelp, need something stronger. The tiny plants are started indoors, in tanks, and then wound onto ropes, which hang in the sea between floating barrels. In Europe they usually go into the water in the autumn. They grow through the winter, when there's little else for a fishing boat to do, and they're ready to cut in the spring.
+A: Now, why is there so much excitement about it? Think about what a field of wheat needs. Seaweed takes up no land, and it doesn't use a drop of fresh water. It doesn't need any fertiliser, either. In fact, it removes some of the chemicals that wash into the sea from farms.
+A: There's another possible benefit, and this one has been in the news. When animals such as cattle digest their food, they produce methane, which is a powerful greenhouse gas. Researchers have found that mixing a small amount of one red seaweed into the feed given to cows can cut that gas, in some trials by more than half. Similar work is going on with sheep. The question now is whether enough of it can be grown.
+A: But I don't want to give you too rosy a picture. Seaweed is mostly water, and it goes bad within days, so it has to be dealt with quickly. New growers tend to worry about the price of boats, or about finding workers. Ask anyone with experience, though, and they'll tell you that what really eats up the money is drying. It takes a great deal of energy.
+A: And there are questions about the environment, too. Small farms seem to do very little harm. They're quiet, and there's no machinery to make noise. But if they become very large, they could block out light, and that would affect everything that lives on the sea floor below. So before the industry grows any further, we need to understand much more about that.
+A: Next week, we'll look at a case study from Norway.

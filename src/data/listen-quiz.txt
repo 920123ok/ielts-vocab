@@ -1331,3 +1331,96 @@ Check that the museum has [permission @ you have permission] from visitors
 + Final part
 Mention that Ben may become a [teacher @ training as a teacher]
 
+# hall-booking
+= form | Northgate Community Centre: room booking
++ Customer
+Type of event: a [reunion @ this one's a reunion ~ birthday]
+Name: Helen [Marlowe @ So it's M, A, R, L, O, W, E]
++ Booking
+Day: Saturday [23/23rd/twenty-third/twenty third @ Let's go for the twenty-third ~ sixteenth] June
+Number of guests: [85/eighty-five/eighty five @ eighty-five have said yes ~ sixty]
+Room: the [Garden @ suggest the Garden Room ~ Main Hall, Studio] Room
+Cost: £[145/a hundred and forty-five/one hundred and forty-five @ a hundred and forty-five ~ a hundred and eighty]
+. Pay £50 now
++ Equipment
+The room has a [projector @ There's a projector ~ microphone]
+The customer brings the [tablecloths/table cloths @ supply is tablecloths ~ plates]
++ On the day
+Music until: [10.30/10:30/half past ten @ half past ten ~ eleven] p.m.
+Get the key from the [caretaker @ the caretaker lives ~ reception]
+
+# town-walk
+= pick
+? Why did the history society start the walks? @ roof of the old theatre was about to fall
+* to pay for work on a building
+- to bring more visitors to the town @ run these walks for the tourists
+- to give students a job @ students from the local college
+? What is different about the walk this year? @ leave out the castle
+- It costs more. @ everything else seems to have gone up
+* It does not take as long.
+- It begins earlier. @ setting off at nine
+? What does the guide advise people to have with them? @ a few coins or notes
+- a raincoat @ leave your coats on the coach
+- a bottle of water @ get drinking water
+* some cash
+? What do people get free with their ticket? @ this little guidebook
+* a guidebook
+- a hot drink @ ten per cent off hot drinks
+- a postcard @ a chance to buy postcards
+? What does the guide say about taking photographs? @ please check with them first
+- You need a permit. @ had to buy a permit
+* You should ask people before you photograph them.
+- You must not do it inside the museum. @ even inside the museum
+= map | town | A | B | C | D | E | F | G | H
+pottery workshop > H @ you'll find it on the right
+toy museum > F @ on the other side of the street
+covered market > E @ walk to the end of Mill Road
+old theatre > C @ the old theatre is on your right
+boat hire > A @ turn left as you come off the bridge
+
+# walk-to-school
+= pick
+? Why did the students choose this topic? @ talked to the kids themselves
+- Their tutor suggested it. @ give us a list of topics
+- The information was simple to collect. @ pretend it was the easy option
+* Earlier studies had not asked the children.
+? What was the problem with the questionnaire? @ didn't know what frequently meant
+- It had too many questions. @ worried it would be too long
+* Some of the words were too hard.
+- Not many people returned it. @ nearly every copy back
+? Which result surprised both students? @ what they said about their friends
+* the influence of friends
+- the effect of the weather @ the weather hardly made any difference
+- the number of children who walk alone @ how few of them ever walk
+? What will they do with the chart? @ clearer with bars
+- leave it out @ Shall we take it out
+- make the colours stronger @ make the colours a bit brighter
+* present the numbers in another way
+? What will they say schools should do? @ children to walk in groups
+* organise groups of children to walk together
+- ask for more space for walkers @ wider pavements
+- keep cars out of the street @ closing the road in the morning
+= match | It is too old to be useful. | It is difficult to understand. | It does not agree with their results. | A company paid for it. | Too few people took part. | It has useful photographs. | It compares several countries.
+Harper's book > It is too old to be useful. @ it came out in nineteen eighty-eight
+the Danish study > It is difficult to understand. @ I had to read it three times
+the council report > It does not agree with their results. @ the exact opposite of what we found
+the magazine article > A company paid for it. @ a firm that makes buses
+the online survey > Too few people took part. @ only forty families replied
+
+# seaweed
+= gap | Seaweed farming
++ Early uses
+. Seaweed is a type of algae
+Food from the sea enters through the [surface @ through its whole surface ~ roots] of the seaweed
+In Scotland, it was used to improve the [soil @ they had good soil ~ sheep]
+In the 1700s, its ash was needed to make soap and [glass @ used for glass ~ soap]
++ Growing it
+1949: a scientist found that young sushi seaweed lives in [shells @ inside old shells ~ rocks]
+Larger types are now fixed to [ropes/rope @ wound onto ropes ~ nets]
+In Europe, it is collected in the [spring @ ready to cut in the spring ~ autumn]
++ Why people are interested
+Farmers do not have to buy [fertiliser/fertilizer/fertilisers/fertilizers @ need any fertiliser]
+It may reduce the gas produced by [cows/cattle/cow @ the feed given to cows ~ sheep]
++ Possible problems
+The highest cost is usually [drying @ eats up the money is drying ~ boats, workers]
+Big farms might stop [light @ block out light ~ noise] from reaching the sea floor

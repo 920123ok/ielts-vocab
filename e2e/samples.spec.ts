@@ -75,7 +75,7 @@ test('聽力一打開就有示範，點了就能播，回來看得到練到哪',
   await expect(page.getByRole('region', { name: '主題' }).getByRole('button')).toHaveCount(7);
   await expect(list).toHaveCount(0);
   await page.getByRole('button', { name: /生活對話/ }).click();
-  await expect(list.getByRole('listitem')).toHaveCount(5);
+  await expect(list.getByRole('listitem')).toHaveCount(6);
   await list.getByRole('button', { name: /Renting a Flat/ }).click();
   const room = page.getByRole('dialog', { name: '聽力' });
   await expect(room.getByRole('button', { name: '對答案' })).toBeVisible();
@@ -85,7 +85,7 @@ test('聽力一打開就有示範，點了就能播，回來看得到練到哪',
   await room.getByRole('button', { name: '關閉' }).click();
   await expect(list.getByRole('button', { name: /Renting a Flat/ })).toContainText('練到第 1 句');
   await page.getByRole('button', { name: '返回' }).click();
-  await expect(page.getByRole('button', { name: /生活對話/ })).toContainText('1 / 5');
+  await expect(page.getByRole('button', { name: /生活對話/ })).toContainText('1 / 6');
   await expect(page.getByRole('list', { name: '我的素材' })).toHaveCount(0);
 });
 
@@ -183,4 +183,17 @@ test('選兩個的題目選滿就鎖住，題號列跳得過去', async ({ page 
   await expect(room.getByRole('checkbox', { name: 'Marketing' })).toBeDisabled();
   await room.getByRole('button', { name: '對答案' }).click();
   await expect(room.getByRole('status')).toHaveText('2 / 10 答對');
+});
+
+test('對完答案，看得到錄音裡的陷阱', async ({ page }) => {
+  await shelf(page, '聽力');
+  await page.getByRole('button', { name: /生活對話/ }).click();
+  await page.getByRole('button', { name: /Booking a Room for a Reunion/ }).click();
+  const room = page.getByRole('dialog', { name: '聽力' });
+  await room.getByLabel('第 1 題', { exact: true }).fill('birthday');
+  await room.getByLabel('第 2 題', { exact: true }).fill('marlowe');
+  await room.getByRole('button', { name: '對答案' }).click();
+  await expect(room.getByRole('status')).toHaveText('1 / 10 答對');
+  await expect(room.locator('.keys li').first()).toContainText('reunion');
+  await expect(room.locator('.keys li').first().locator('s')).toHaveText('birthday');
 });

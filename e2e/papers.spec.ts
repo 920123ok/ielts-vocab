@@ -6,7 +6,7 @@ const PDF = fileURLToPath(new URL('fixtures/paper.pdf', import.meta.url)); // �
 async function open(page: Page) {
   await page.goto('./#/read');
   await page.getByText('題本', { exact: true }).click();
-  await page.getByLabel('匯入題本 PDF').setInputFiles(PDF);
+  await page.getByLabel(/匯入題本/).setInputFiles(PDF);
   const room = page.getByRole('dialog', { name: '題本' });
   await expect(room.getByText('/ 3')).toBeVisible();
   return room;
@@ -71,7 +71,7 @@ test('不是 PDF 的檔案說清楚，題本可以刪除', async ({ page }) => {
   page.on('dialog', (dialog) => void dialog.accept());
   const room = await open(page);
   await room.getByRole('button', { name: '關閉' }).click();
-  await page.getByLabel('匯入題本 PDF').setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('hello') });
+  await page.getByLabel(/匯入題本/).setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('hello') });
   await expect(page.getByRole('alert')).toContainText('不是 PDF');
   await page.getByRole('button', { name: '刪除 paper' }).click();
   await expect(page.getByRole('button', { name: /^paper/ })).toHaveCount(0);

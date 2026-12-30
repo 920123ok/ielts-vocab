@@ -16,7 +16,7 @@ export interface Book {
   chapters: Chapter[];
 }
 
-export type ImportFailure = 'invalid' | 'locked' | 'empty';
+export type ImportFailure = 'invalid' | 'kind' | 'locked' | 'password' | 'photo' | 'empty' | 'offline';
 
 export class ImportError extends Error {
   readonly reason: ImportFailure;
@@ -118,6 +118,9 @@ function readBlocks(page: Document, toc: readonly TocEntry[]): { blocks: Block[]
   visit(body);
   return { blocks, starts };
 }
+
+/** Word 和網頁檔用同一套規則分段。 */
+export const htmlBlocks = (html: string): Block[] => readBlocks(new DOMParser().parseFromString(html, 'text/html'), []).blocks;
 
 export function parseEpub(data: Uint8Array): Book {
   let files: Record<string, Uint8Array>;

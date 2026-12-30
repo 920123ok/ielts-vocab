@@ -1,0 +1,147 @@
+# flat | 1 | 1 | 社會 | house | Renting a Flat | 租房電話
+A bf_emma
+B bm_george
+A: Good morning, Harbour Lettings, Sarah speaking. How can I help?
+B: Oh, hello. I'm calling about a flat I saw on your website. The one on Mill Road.
+A: Let me find that for you. Mill Road. Yes, it's a one-bedroom flat on the second floor. Is that the one?
+B: That's right. Is it still available?
+A: It is, but we've had quite a lot of interest. The rent is six hundred and forty pounds a month.
+B: I see. Does that include bills?
+A: Water is included, but you'd pay for electricity and the internet yourself. Most tenants spend about seventy pounds a month on those.
+B: All right. And is it furnished?
+A: Partly. There's a bed, a wardrobe and a cooker. There isn't a washing machine, but there's a launderette just across the street.
+B: That's fine. What about transport? I'll be working near the hospital.
+A: The number eighteen bus stops outside the building and goes directly there. It takes about twelve minutes.
+B: Perfect. When could I move in?
+A: The current tenant leaves on the twenty-eighth of March, so any time from the first of April.
+B: Great. Could I come and see it this week?
+A: I have Thursday at half past five, or Saturday morning at ten.
+B: I finish work at five, so Thursday might be a bit tight. Let's say Saturday.
+A: Saturday at ten it is. Can I take your name?
+B: It's Daniel Whitlock. That's W, H, I, T, L, O, C, K.
+A: Thank you, Daniel. Please bring some photo identification with you, and proof of your address if you have it.
+B: No problem. Do I need to pay a deposit on the day?
+A: Not on the day, no. If you decide to take it, the deposit is one month's rent.
+B: That's clear. Thank you very much. See you on Saturday.
+
+# course | 1 | 1 | 教育 | artist-palette | Joining an Evening Class | 報名夜間課程
+A bf_isabella
+B bm_lewis
+A: Hello, Riverside College. Are you calling about our evening classes?
+B: Yes, I am. I'd like to join the photography course, if there are any places left.
+A: Let me check. We run two courses. There's one for beginners on Tuesdays, and an intermediate one on Thursdays.
+B: I've had a camera for years, but I only ever use the automatic setting. So I suppose I'm a beginner.
+A: Then Tuesday would suit you best. It runs from seven until nine, and it lasts for eight weeks.
+B: When does it start?
+A: The first class is on the fourteenth of September.
+B: Good. And how much is it?
+A: The full price is a hundred and twenty pounds, but there's a discount if you live in the town. In that case it's ninety-five.
+B: I do live in the town, on Castle Street.
+A: Lovely. You'll need to bring something that shows your address, such as a bank letter.
+B: Do I need any special equipment?
+A: Just a camera with manual controls. You don't need to buy a tripod, because the college has plenty. Comfortable shoes are a good idea too, since the third class is outdoors.
+B: Where exactly do you meet?
+A: In room twelve, which is on the ground floor behind the library. The car park is free after six.
+B: That's helpful. Can I pay online?
+A: You can, or you can pay by card at reception. We keep your place for three days without payment.
+B: I'll do it tonight. Is there a limit on numbers?
+A: Yes, fourteen people. At the moment we have eleven, so there's still some room.
+B: Excellent. Thanks for your help.
+
+# museum | 2 | 1 | 文化 | classical-building | Welcome to the Transport Museum | 交通博物館導覽
+A bm_daniel
+A: Good morning, everyone, and welcome to the City Transport Museum. My name is Martin, and I'll be your guide this morning.
+A: Before we start, let me tell you a little about the building. It was opened in eighteen ninety-two as a tram depot. The trams stopped running in the nineteen fifties, and for twenty years the place stood empty.
+A: A group of local volunteers saved it. They repaired the roof, cleaned the old vehicles, and opened the museum to the public in nineteen seventy-eight.
+A: Now, a few practical points. You're standing in the entrance hall. The café is on your left, and the toilets are at the far end, past the shop.
+A: The ground floor is where you'll find the largest vehicles, including the trams and the first electric bus in the city. You're welcome to climb inside the green tram, but please don't touch the red one, because the paint has just been restored.
+A: Upstairs, there are two galleries. The one on the right is about the people who worked here. You can listen to drivers and ticket sellers describe a normal day in their own words.
+A: The gallery on the left is for families. Children can try on a uniform, sell a ticket, or drive a train on a large screen.
+A: At eleven o'clock, there's a short film about the future of city travel. It lasts fifteen minutes and it's included in your ticket.
+A: If the weather stays dry, we also run a ride on a nineteen thirties bus. It leaves from the back gate at noon and goes along the river. There are only thirty seats, so please ask for a free ticket at the desk.
+A: You may take photographs, but not with a flash. And finally, the museum closes at five, with last entry at half past four.
+A: Are there any questions? No? Then let's begin with the trams. Please follow me.
+
+# volunteers | 2 | 2 | 環境 | deciduous-tree | Volunteering in the Park | 公園志工說明會
+A bf_alice
+A: Thank you all for coming this evening. It's wonderful to see so many new faces. I'm Helen Marsh, and I look after volunteers at Oakfield Park.
+A: I'd like to explain what our volunteers do, what we ask of you, and what you'll get in return.
+A: There are three main kinds of work. The first is planting. Every autumn we plant around four hundred young trees, mostly along the northern edge of the park, where a storm did a lot of damage two years ago.
+A: The second is wildlife watching. You'll walk a fixed route once a week and write down the birds and butterflies you see. You don't need to be an expert. We'll give you a small book with pictures, and after a month most people know the common species.
+A: The third is helping visitors. At weekends we need people at the information hut to give directions, lend out maps and answer questions about events.
+A: What do we ask of you? Only that you're reliable. We'd rather have two hours a month that we can count on than a promise of two days that never happens.
+A: You'll also need to attend one training morning. The next one is on the ninth of October, and it covers safety, tools and a little first aid.
+A: Please wear strong boots. We provide gloves and waterproof jackets, so there's no need to buy those.
+A: In return, you'll get free parking, a discount of twenty per cent in the café, and an invitation to our summer party. More importantly, many of our volunteers tell us that they sleep better and feel less stressed.
+A: If you're interested, there's a form on the table by the door. Tick the kind of work you prefer, and leave an email address that you check often.
+A: We'll reply within a week. Thank you, and do help yourselves to tea and biscuits.
+
+# project | 3 | 2 | 教育 | clipboard | Planning a Group Project | 討論小組報告
+A bf_lily
+B bm_fable
+A: Hi, Tom. Have you had a chance to look at the notes I sent you about our geography project?
+B: I have, yes. I like the idea of studying the river, but I'm worried that the topic is too wide.
+A: That's what Doctor Patel said as well. She suggested that we choose one stretch of the river rather than the whole valley.
+B: That makes sense. What about the part near the old paper mill? It's easy to reach, and there's already some data on water quality.
+A: Good thinking. We could compare the results from above the mill with those from below it.
+B: Exactly. Then the question would be whether the mill still affects the water, even though it closed fifteen years ago.
+A: I really like that. So how shall we collect the samples?
+B: I'd suggest five points along the bank, and three visits, one every two weeks. That way, a single day of heavy rain won't spoil everything.
+A: Fine. I can borrow the testing kit from the laboratory, as long as we book it a week ahead.
+B: Great. And should we interview people who live nearby?
+A: I'm not sure. It would be interesting, but it would double the amount of work. We only have ten pages.
+B: You're right. Perhaps we could use the interviews that the local history society has already published.
+A: Oh, that's a much better idea. They're free online.
+B: What about dividing up the writing? I'm happy to do the introduction and the maps.
+A: Then I'll take the method and the results. We should write the conclusion together, because that's where most marks are lost.
+B: Agreed. When does the first draft have to be ready?
+A: The twentieth of November. But Doctor Patel is away the week before, so if we want her comments, she needs it by the tenth.
+B: That's earlier than I thought. Let's start sampling this Saturday, then.
+A: Perfect. I'll book the kit this afternoon.
+
+# feedback | 3 | 2 | 健康 | sleeping-face | Feedback on a Sleep Study | 和教授討論睡眠研究
+A bm_george
+B bf_emma
+A: Come in, Maya. I've read the draft of your report on student sleep. Overall, I think it's very promising.
+B: Thank you. I was a bit nervous about the method section.
+A: Actually, the method is the strongest part. You explain clearly how you chose the forty students and how they recorded their sleep.
+B: Oh, that's a relief.
+A: My main concern is the discussion. You say that using a phone at night causes poor sleep. Can you really prove that from your data?
+B: Well, the students who used their phones the most slept the least.
+A: True, but that only shows that the two things go together. Perhaps students who can't sleep pick up the phone because they're bored.
+B: I hadn't thought of it that way round. So I should say that there's a link, but not that one causes the other.
+A: Precisely. You might add a sentence about how a future study could test it. For example, you could ask half of the group to leave their phones outside the bedroom.
+B: That's a good idea. What did you think of the graphs?
+A: The first one is excellent. The second one has too many colours, and I found it hard to read. I'd turn it into a simple table.
+B: All right. And the references?
+A: You need a few more recent ones. Several of your sources are more than fifteen years old, and phones have changed a great deal since then.
+B: I'll search the library database tonight. Is the length all right?
+A: You're about three hundred words over the limit, so you'll have to cut something. I'd shorten the introduction.
+B: That's fine. I repeat myself a little there anyway.
+A: Send me the new version by Friday and I'll have another look before you submit it.
+B: Thank you so much. This has been really useful.
+
+# bees | 4 | 3 | 環境 | honeybee | How Bees Find Their Way | 演講：蜜蜂怎麼認路
+A bf_isabella
+A: In today's lecture, I'd like to look at a small animal with a remarkable ability. A honeybee can fly several kilometres from its hive, visit hundreds of flowers, and then return in almost a straight line. How does it do that with a brain smaller than a grain of rice?
+A: Let's begin with the sun. Bees use the position of the sun in much the same way that sailors once did. Of course, the sun moves across the sky, so a bee must also have a sense of time. Experiments have shown that bees do adjust their direction as the day goes on.
+A: But what happens on a cloudy day? Here, bees have an advantage over us. As long as a small patch of blue sky is visible, they can detect a pattern in the light which our own eyes cannot see. That pattern tells them where the sun is, even when it is hidden.
+A: The second tool is memory. When a young bee leaves the hive for the first time, it doesn't go far. It turns round and flies backwards and forwards in front of the entrance. Researchers believe that it is learning what its home looks like. Later, it remembers trees, buildings and the edges of fields.
+A: The third tool is perhaps the most surprising. Bees estimate distance by how quickly the ground seems to pass beneath them. When scientists trained bees to fly through a narrow tunnel with a busy pattern on the walls, the bees behaved as if they had travelled much further than they really had.
+A: Finally, bees share what they know. A bee that has found good flowers returns to the hive and performs a kind of dance. The angle of the dance shows the direction, and its length shows the distance. Other bees follow the movements closely and then set off to find the same flowers.
+A: Why does all this matter to us? About a third of the crops we eat depend, at least partly, on insects that carry pollen. Some farm chemicals seem to damage a bee's memory, so that it leaves the hive and never finds its way back.
+A: Engineers are interested too. A machine that could find its way with so little computing power would be extremely useful, for example in places where satellite signals don't reach.
+A: Next week, we'll look at birds, which travel much further and face a rather different set of problems. Please read chapter six before then.
+
+# concrete | 4 | 3 | 科技 | building-construction | The Story of Concrete | 演講：混凝土的故事
+A bm_lewis
+A: Good afternoon. This is the third lecture in our series on building materials, and today's subject is concrete. It may not sound exciting, but apart from water, no other substance is used in greater quantities by human beings.
+A: Let me start with the Romans. They mixed lime with volcanic ash and pieces of stone, and the result was so strong that some of their harbour walls are still standing after two thousand years. The dome of the Pantheon in Rome, which was built without any steel, is still one of the largest of its kind.
+A: After the fall of Rome, this knowledge was largely lost. Builders in northern Europe went back to stone and timber for many centuries. It was only in the eighteen twenties that an English bricklayer produced a new kind of cement, which he named after the stone of Portland.
+A: Concrete is excellent when it is pressed, but weak when it is pulled or bent. The solution was to place steel bars inside it. This idea came, rather surprisingly, from a French gardener, who wanted stronger pots for his plants.
+A: With steel inside, concrete could be used for bridges, tall buildings and dams. It is cheap, it doesn't burn, and it can be poured into almost any shape.
+A: However, there is a serious problem. To make cement, limestone has to be heated to around fourteen hundred and fifty degrees. This requires a great deal of energy, and the stone itself releases carbon dioxide as it changes. Together, these two sources produce roughly eight per cent of the world's emissions.
+A: So what can be done? One approach is to replace part of the cement with waste from other industries, such as ash from power stations. Another is to capture the gas and store it inside the concrete as it hardens.
+A: A third approach is simply to use less. Many buildings contain far more concrete than they need, because it is easier to design a thick, flat floor than a thin, curved one. Computer models are beginning to change that.
+A: And some researchers are returning to the Romans. Recent studies suggest that small lumps of lime in the old mixture allow cracks to repair themselves when water enters. If we can copy that effect, our buildings might last much longer.
+A: To sum up, concrete made the modern city possible, and changing the way we make it will be one of the great engineering tasks of this century.

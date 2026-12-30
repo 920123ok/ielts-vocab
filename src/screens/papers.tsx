@@ -2,6 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
 import { bandFor, mark, SECTIONS } from '../exam/answers';
 import { addPaper, listAttempts, listPapers, removePaper, type Attempt, type Paper } from '../exam/papers';
+import { isPicture } from '../read/open-file';
+import { importProblem } from './import-problem';
 
 type Room = typeof import('./exam-room').ExamRoom;
 
@@ -53,19 +55,34 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
     }
   };
 
+  const bring = async (files: readonly File[]) => {
+    if (!files.every(isPicture)) return add(files[0]!);
+    setProblem('');
+    setBusy(true);
+    try {
+      const { photosToPdf } = await import('../exam/photos');
+      await add(await photosToPdf(files));
+    } catch (error) {
+      setProblem(importProblem(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <>
       <label class="button" data-busy={busy}>
-        {busy ? '開啟中' : '匯入題本 PDF'}
+        {busy ? '開啟中' : '匯入題本 PDF 或照片'}
         <input
           type="file"
           class="hidden"
-          accept=".pdf,application/pdf"
+          multiple
+          accept=".pdf,application/pdf,image/*"
           disabled={busy}
           onChange={(event) => {
             const input = event.currentTarget;
-            const file = input.files?.[0];
-            if (file) void add(file).finally(() => (input.value = ''));
+            const files = [...(input.files ?? [])];
+            if (files.length) void bring(files).finally(() => (input.value = ''));
           }}
         />
       </label>

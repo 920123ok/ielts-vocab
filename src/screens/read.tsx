@@ -2,38 +2,23 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLibrary, type ReadyLibrary } from '../db/library';
 import { sourceSearch } from '../lib/outside';
 import { setPrefs, usePrefs } from '../lib/prefs';
-import { ImportError, parseEpub, type Book, type ImportFailure } from '../read/epub';
+import type { Book } from '../read/epub';
+import { fromText, isPicture, READABLE, readFile, readPictures } from '../read/open-file';
 import { addText, isArticle, listTagged, removeText, setTopic, type TextInfo } from '../read/shelf';
-import { parsePasted } from '../read/text';
 import { TOPICS } from '../types';
 import { Essays } from './essays';
+import { importProblem } from './import-problem';
 import { ArticleLibrary } from './library';
 import { Papers } from './papers';
 import { Reader } from './reader';
 import { Videos } from './videos';
-
-const PROBLEM: Record<ImportFailure, string> = {
-  invalid: '這個檔案不是 EPUB，或檔案壞了。',
-  locked: '這本書有防拷，只能用原本的閱讀軟體打開。',
-  empty: '這本書裡找不到文字，內頁可能都是圖片。',
-};
-
-function fromText(input: string): Book {
-  const { title, blocks } = parsePasted(input);
-  if (blocks.length === 0) throw new ImportError('empty');
-  return { title, author: '', chapters: [{ title, blocks }] };
-}
-
-async function readFile(file: File): Promise<Book> {
-  if (/\.txt$/i.test(file.name) || file.type === 'text/plain') return fromText(await file.text());
-  return parseEpub(new Uint8Array(await file.arrayBuffer()));
-}
 
 function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: number; onOpen: (text: TextInfo) => void }) {
   const { db } = library;
   const [texts, setTexts] = useState<TextInfo[]>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const [page, setPage] = useState('');
   const [pasted, setPasted] = useState('');
   const paste = useRef<HTMLDialogElement>(null);
 
@@ -53,11 +38,26 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
       if (added) onOpen(added);
       return true;
     } catch (error) {
-      if (!(error instanceof ImportError)) console.error(error);
-      setProblem(error instanceof ImportError ? PROBLEM[error.reason] : '沒有存下來，裝置的儲存空間可能不夠。');
+      setProblem(importProblem(error));
       return false;
     } finally {
       setBusy(false);
+      setPage('');
+    }
+  };
+  const progress = (done: number, total: number) => setPage(total > 1 ? `認字中，第 ${done} 頁，共 ${total} 頁` : '認字中');
+  /** 照片認出來的字先給人看過、改過，再開始讀。 */
+  const look = async (files: readonly File[]) => {
+    setBusy(true);
+    setProblem('');
+    try {
+      setPasted(await readPictures(files, progress));
+      paste.current?.showModal();
+    } catch (error) {
+      setProblem(importProblem(error));
+    } finally {
+      setBusy(false);
+      setPage('');
     }
   };
 
@@ -65,16 +65,18 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
     <>
       <div class="import">
         <label class="button" data-busy={busy}>
-          {busy ? '匯入中' : '匯入 EPUB'}
+          {busy ? page || '匯入中' : '匯入檔案或照片'}
           <input
             type="file"
             class="hidden"
-            accept=".epub,application/epub+zip,.txt,text/plain"
+            multiple
+            accept={READABLE}
             disabled={busy}
             onChange={(event) => {
               const input = event.currentTarget;
-              const file = input.files?.[0];
-              if (file) void add(() => readFile(file)).finally(() => (input.value = ''));
+              const files = [...(input.files ?? [])];
+              const [file] = files;
+              if (file) void (files.every(isPicture) ? look(files) : add(() => readFile(file, progress))).finally(() => (input.value = ''));
             }}
           />
         </label>
@@ -111,7 +113,7 @@ function Shelf({ library, closed, onOpen }: { library: ReadyLibrary; closed: num
           </li>
         ))}
       </ul>
-      <p class="gloss">書和文章只存在這台裝置。</p>
+      <p class="gloss">EPUB、PDF、Word、簡報、網頁檔、照片都能讀，只存在這台裝置。</p>
 
       <dialog ref={paste} class="quick" aria-label="貼上文章">
         <form

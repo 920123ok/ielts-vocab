@@ -26,13 +26,16 @@
     "fflate": "^0.8.4",
     "harper.js": "^3.2.0",
     "idb": "^8.0.4",
+    "mammoth": "^1.13.1",
     "pdfjs-dist": "6.5.438",
     "preact": "^11.3.0",
+    "tesseract.js": "^7.0.0",
     "ts-fsrs": "^6.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@preact/preset-vite": "^2.10.6",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/jsdom": "30.0.0",
     "@types/node": "^24.19.5",

@@ -9,6 +9,7 @@ import { setPrefs, usePrefs } from '../lib/prefs';
 import { takeWanted } from '../lib/wanted';
 import { findArticle, isArticle, listTagged, saveArticle, topicsRead, type TextInfo } from '../read/shelf';
 import { TOPICS } from '../types';
+import { Chips } from './chips';
 import { Picture } from './picture';
 
 const TIERS: Record<Tier, { name: string; about: string }> = {
@@ -106,15 +107,10 @@ export function ArticleLibrary({ library, closed, onOpen }: { library: ReadyLibr
         ))}
       </fieldset>
       <p class="gloss about">{TIERS[browse.tier].about}</p>
-      <fieldset class="topics" aria-label="主題">
-        {['', ...TOPICS].map((topic) => (
-          <label key={topic}>
-            <input type="radio" name="topic" class="hidden" checked={browse.topic === topic} onChange={() => change({ topic })} aria-label={topic ? `${topic}，讀過 ${read.get(topic) ?? 0} 篇` : '全部主題'} />
-            {topic || '全部'}
-            {read.has(topic) && <small>✓{read.get(topic)}</small>}
-          </label>
-        ))}
-      </fieldset>
+      <Chips
+        label="主題" name="topic" value={browse.topic} onPick={(topic) => change({ topic })}
+        options={['', ...TOPICS].map((topic) => ({ id: topic, text: topic || '全部', say: topic ? `${topic}，讀過 ${read.get(topic) ?? 0} 篇` : '全部主題', ...(read.has(topic) && { note: `✓${read.get(topic)}` }) }))}
+      />
       <div class="filters">
         <select aria-label="排序" value={browse.order} onChange={(event) => change({ order: event.currentTarget.value as typeof browse.order })}>
           <option value="new">最新</option>

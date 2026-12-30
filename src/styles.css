@@ -671,6 +671,40 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   .strip > button { display: grid; place-items: center; min-height: 2.75rem; padding: 0; background: none; box-shadow: none; color: var(--ink); }
 }
 
+/* 範文：讀一遍，再把好用的說法填回去 */
+.topics + .topics { margin-top: 0.5rem; }
+.examples { margin-top: 1rem; }
+.examples .gloss[lang='en'] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.model { width: 100vw; height: 100dvh; max-width: none; max-height: none; }
+.model[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.model > header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 0.25rem) 0.25rem 0.25rem 1.25rem; border-bottom: 1px solid var(--rule); }
+.model > header .segmented { width: 12rem; margin: 0; border: 0; }
+.model-body { overflow: auto; padding: 1.5rem 1.25rem 3rem; }
+.model .asked { padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+.model .asked h2 { margin: 0 0 0.75rem; font-size: 1.375rem; }
+.model .asked p { margin: 0 0 0.75rem; white-space: pre-wrap; }
+.model .asked small, .model h3 { color: var(--muted); }
+.model h3 { margin: 1.75rem 0 0.375rem; font-size: 0.875rem; font-weight: 600; }
+.model article p { margin: 0; font: 1.1875rem/1.75 var(--serif); }
+.model .phrase { background: linear-gradient(var(--marker), var(--marker)) 0 85% / 100% 0.5em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; cursor: pointer; }
+.model .phrase small { margin-inline: 0.375rem; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--ink); color: var(--paper); font: 0.875rem system-ui, 'Noto Sans TC', sans-serif; }
+.gapped { padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: var(--raised); color: var(--muted); font: 0.9375rem system-ui, 'Noto Sans TC', sans-serif; }
+.gapped[data-now] { outline: 2px solid var(--accent); color: var(--ink); }
+.gapped[data-done] { padding: 0; background: linear-gradient(var(--marker), var(--marker)) 0 85% / 100% 0.5em no-repeat; color: inherit; font: inherit; }
+.model > footer { padding: 0.75rem 1.25rem calc(env(safe-area-inset-bottom) + 0.75rem); border-top: 1px solid var(--rule); }
+.model > footer > button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; max-width: 30rem; margin-inline: auto; }
+.model > footer .icon { width: 1.25rem; }
+.model > footer [role='status'] { margin: 0 0 0.5rem; font-weight: 700; text-align: center; }
+.word-bank { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 48rem; margin-inline: auto; }
+.word-bank button { min-height: 3rem; padding: 0.375rem 0.75rem; background: var(--raised); box-shadow: none; color: var(--ink); font: 1rem/1.3 var(--serif); }
+.word-bank button:disabled { opacity: 0.4; text-decoration: line-through; }
+@media (min-width: 60rem) {
+  .model-body { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 44rem); justify-content: center; gap: 4rem; padding-top: 2.5rem; }
+  .model .asked { position: sticky; top: 0; align-self: start; border: 0; }
+  .model article section:first-child h3 { margin-top: 0; }
+  .word-bank { grid-template-columns: repeat(4, 1fr); }
+}
+
 /* 寫作：底下一層照樣排字、畫線，上面疊真正的輸入框 */
 .essay-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .row:has(.band) { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; }
@@ -955,7 +989,7 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
   --button: #ffd84d;
   --on-button: #12382a;
 }
-[data-theme='game'] button:not(.quiet, .row, .speak, .viewer footer button, .links button, .next-up button, .book section button, :is(.dock, .now, .slots, .transcript, .results, .steps, .fix li, .pill, .cells, .quick-fill, .answer-row, .strip) button) { border-radius: 1rem; }
+[data-theme='game'] button:not(.quiet, .row, .speak, .viewer footer button, .links button, .next-up button, .book section button, :is(.dock, .now, .slots, .transcript, .results, .steps, .fix li, .pill, .word-bank, .cells, .quick-fill, .answer-row, .strip) button) { border-radius: 1rem; }
 [data-theme='game'] .viewer .stage { background: light-dark(#23a06b, #0c2219); }
 [data-theme='game'] .viewer .slider { min-height: calc(100% - 1.5rem); margin: 0.75rem; border-radius: 1.5rem; background: var(--paper); }
 [data-theme='night'] {

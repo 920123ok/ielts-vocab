@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
 import { episodesOf, findShows, showId, type Episode, type Show } from '../listen/podcasts';
+import { isSample, loadSamples, openSample, sampleId, type Sample } from '../listen/samples';
 import { parseTranscript, videoId } from '../listen/transcript';
 import { fromFile, fromLink, fromYouTube, isCaptions, isMedia, listVideos, removeVideo, saveVideo, type Video } from '../listen/videos';
 import { takeShared } from '../lib/shared';
+import { TOPICS } from '../types';
+import { Chips } from './chips';
+import { Picture } from './picture';
 import { VideoRoom } from './video-room';
 
+const ACCENT = { 1: '生活對話', 2: '生活獨白', 3: '課業討論', 4: '學術演講' } as const;
 const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
 
 export function Videos({ library }: { library: ReadyLibrary }) {
@@ -18,6 +23,8 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   const [problem, setProblem] = useState('');
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [group, setGroup] = useState('');
   const form = useRef<HTMLDialogElement>(null);
   const refresh = async () => setVideos(await listVideos(db));
 
@@ -74,8 +81,25 @@ export function Videos({ library }: { library: ReadyLibrary }) {
     });
   };
 
+  const start = async (sample: Sample) => {
+    setProblem('');
+    try {
+      await add(videos?.find(({ id }) => id === sampleId(sample)) ?? (await openSample(sample)));
+    } catch (error) {
+      console.error(error);
+      setProblem('這一段還沒存到這台裝置。連上網路後再打開。');
+    }
+  };
+  const own = videos?.filter((video) => !isSample(video)) ?? [];
+  const practised = new Map(videos?.map((video) => [video.id, video]));
+  const shown = samples.filter(({ part, topic }) => !group || (group === 'ielts' ? part : topic === group));
+
   useEffect(() => {
     void refresh();
+    loadSamples().then(setSamples, (error: unknown) => {
+      console.error(error);
+      setProblem('拿不到聽力示範。連上網路後再試一次。');
+    });
     const shared = takeShared();
     if (!shared) return;
     form.current?.showModal();
@@ -97,9 +121,8 @@ export function Videos({ library }: { library: ReadyLibrary }) {
     >
       <button type="button" class="button" onClick={() => { setProblem(''); form.current?.showModal(); }}>加入素材</button>
       {problem && !form.current?.open && <p class="problem" role="alert">{problem}</p>}
-      {videos?.length === 0 && <p class="lead">YouTube、Podcast、自己的音檔和影片都能練。</p>}
-      <ul class="entries">
-        {videos?.map((video) => (
+      {own.length > 0 && <ul class="entries" aria-label="我的素材">
+        {own.map((video) => (
           <li key={video.id} class="entry">
             <button type="button" class="row" onClick={() => setOpen(video)}>
               <span class="essay-name" lang="en">{video.title}</span>
@@ -119,7 +142,27 @@ export function Videos({ library }: { library: ReadyLibrary }) {
             </button>
           </li>
         ))}
+      </ul>}
+      <Chips label="示範" name="listen-group" value={group} onPick={setGroup} options={[{ id: '', text: '全部' }, { id: 'ielts', text: '雅思題型' }, ...TOPICS.map((id) => ({ id, text: id }))]} />
+      <ul class="entries examples" aria-label="聽力示範">
+        {shown.map((sample) => {
+          const before = practised.get(sampleId(sample));
+          return (
+            <li key={sample.id} class="entry">
+              <button type="button" class="row article-row" onClick={() => void start(sample)}>
+                <Picture name={sample.pic} size={44} />
+                <span>
+                  <span class="word" lang="en">{sample.title}</span>
+                  {sample.zh && <span>{sample.zh}</span>}
+                  <span class="gloss">{sample.part ? `Section ${sample.part} ${ACCENT[sample.part]}　英國口音` : 'VOA　美國口音，慢速'}　{Math.max(1, Math.round(sample.seconds / 60))} 分鐘</span>
+                  {before && <span class="tags"><span data-done={before.line >= before.lines.length - 1}>{before.line >= before.lines.length - 1 ? '練完了' : `練到第 ${before.line + 1} 句，共 ${before.lines.length} 句`}</span></span>}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
+      {samples.length > 0 && <p class="gloss">雅思題型的稿子由 AI 撰寫、電腦合成語音。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
 
       <dialog ref={form} class="quick source" aria-label="加入素材">
         <form class="quick-body" onSubmit={(event) => { event.preventDefault(); setShow(null); if (link.trim()) void go(link); }}>

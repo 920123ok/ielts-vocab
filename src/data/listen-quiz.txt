@@ -608,3 +608,153 @@ Verbal [punctuation @ idea of verbal punctuation] tells people when to get back 
 - He speaks more loudly.
 - He stops for a break.
 * He numbers his points.
+
+# rebuild-paris
+= gap | Why Paris was rebuilt
+The disease that struck Paris in the 1830s and 1849: [cholera @ influence of epidemic cholera]
+Napoleon III wanted a [showcase/show case @ be a showcase] for his new political regime
+Workers were to be moved from the center to distant [suburbs/suburb @ to distant suburbs]
+= pick
+? Why were wide boulevards useful to the government? @ could not be defended by barricades
+- They were cheaper to build.
+* Rebels could not easily block them.
+- They made room for more housing.
+? How did the project ease social tensions? @ It would provide employment
+* It gave workers jobs.
+- It lowered their taxes.
+- It gave them a vote.
+? What was the economic aim? @ assist free trade and commerce
+- to sell land to foreign companies
+- to attract tourists
+* to help goods move around
+= gap | The man in charge
+The public [health @ the public health objective] objective: to prevent the return of epidemics
+The task was given to Georges Haussmann, [Prefect @ the Prefect of] of the Seine
+
+# baby-language
+= gap | The first year
+Age of the babies in the French study: four [days/day @ four-day-old babies]
+What babies listen to is the [rhythm @ rhythm of the language] of the language
+English-speaking babies can hear sounds used in Czech or [Hindi @ in Czech or Hindi]
+This ability goes away at around [twelve/12 @ Around twelve months of age] months
+= pick
+? Why was the study repeated in Russia? @ Maybe French just sounds better
+- The first group was too small.
+* Critics said French might simply sound nicer.
+- French parents complained.
+? What did the Russian babies do? @ Russian kids sucked harder
+* They sucked harder for Russian.
+- They preferred French.
+- They showed no difference.
+? What has research found about sign languages? @ precisely the same
+- They are harder to learn than speech.
+- They are learned later than speech.
+* They develop at the same points as speech.
+
+# plastic-numbers
+= pick
+? What does US law say about the recycling code? @ completely voluntary
+- Every product must show it.
+- Only food products must show it.
+* Companies can choose whether to use it.
+= match | number one | number two | number four | number seven
+soft drink bottles > number one @ Pepsi and Coca Cola
+milk jugs > number two @ gallon milk jugs
+carrier bags > number four @ carrier bags and bin liners
+other kinds of resin > number seven @ reserved for other kinds
+= gap | What happens to plastic
+PVC that is thrown away is either buried or [burned/burnt @ or it's burned]
+Polypropylene is found in rugs and in [margarine @ in margarine tubs] tubs
+Polycarbonate is used for car headlamps and motorcycle [helmets/helmet @ motorcycle helmet]
+PETE bottles: a recycling rate of twenty to [twenty-five/25 @ twenty to twenty-five percent] percent
+
+# ancient-diet
+= pick
+? What does the speaker say about the best diet? @ pretty controversial issue
+- Everyone agrees on low fat.
+* Experts do not agree on it.
+- It is the same in every country.
+? What did our ancestors mainly suffer from? @ infectious diseases primarily
+* infectious diseases
+- cancer
+- diabetes
+= gap | Then and now
+More of our fat now comes from [animal/animals @ more fat from animal] sources
+The one food ancient people may have used to add sugar: [honey @ Honey was the one place]
+Sugar is added to stews, soups and peanut [butter @ sugar in peanut butter]
+= pick
+? What did the small study suggest about American foods? @ the American foods were sweeter
+- They cost more than elsewhere.
+- They had more protein.
+* They were sweeter than the same foods elsewhere.
+? Why do we eat less fiber than our ancestors? @ specifically processed out
+- We cook food for longer.
+* Processing takes some of it out.
+- We eat more fruit.
+
+# mining-bees
+= gap | A hole in the lawn
+The speaker rarely digs because the soil is heavy [clay @ heavy clay soil]
+In hot, dry weather the soil turns into [concrete @ turns into concrete]
+Number of holes seen in the lawn: at least five or [six/6 @ five or six of them]
+Hairs on the mining bee's back legs collect [pollen @ collect pollen]
+= pick
+? What was unusual about the second visitor? @ She is actually a type of bee
+- It was a wasp that ate bees.
+* It looked like a wasp but was a bee.
+- It had never been seen in Britain.
+? Why does the nomad bee enter the hole? @ lay her eggs in there
+* to lay her eggs
+- to hide from birds
+- to look for water
+? How does the bee fly get its eggs into the nest? @ flicks her eggs into the mines
+- It carries them in one by one.
+- It hides them on the mining bee.
+* It throws them in from the air.
+
+# yellow-rattle
+= gap | Growing wildflowers in a lawn
+Wildflowers struggle because grass is a good [competitor @ really good competitor]
+Share of species on the planet that are parasites: about [half @ about half the species]
+Hay rattle has green leaves, but they are few and [small @ they're quite small]
+= pick
+? What does hay rattle take from the grass? @ taps off their water
+- sugar and light
+* water and minerals
+- only water
+? What is missing from hay rattle below ground? @ doesn't produce any proper roots
+* proper roots
+- seeds
+- a stem
+? What effect does hay rattle have on the grass? @ starts to weaken the grasses
+- It helps it grow thicker.
+- It changes its colour.
+* It makes it weaker.
+? Why do people sow it in some areas? @ trying to restore wildflower meadows
+* to bring back wildflower meadows
+- to feed farm animals
+- to stop the soil drying out
+
+# machine-age
+= gap | Machines and jobs
+Share of Americans whose main work is processing information: about [60%/60/60 percent @ about 60% of Americans]
+Machines are best at tasks that are repetitive and [routine @ repetitive, routine information-processing tasks]
+These people are usually in the [middle @ middle of the income distribution] of the income distribution
+Competing with machines has pushed down [wages/pay @ pushed down wages]
+= pick
+? What is true of jobs such as waiter or gardener? @ don't pay very well
+- Machines will soon do them.
+* There are more of them, but the pay is low.
+- They need a university degree.
+? What advice does the professor give workers? @ where humans have an advantage
+- Learn to work faster than machines.
+- Avoid jobs that involve data.
+* Build on what people do better than machines.
+? Why does he mention a football coach? @ You need a human to do that
+* to show that leading people needs a human
+- to show that robots can teach sport
+- to explain how teams are paid
+? Which skills does he expect to grow? @ nurturing, caring for people
+- bookkeeping and banking
+* selling, negotiating and caring
+- repairing machines

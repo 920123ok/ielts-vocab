@@ -11,7 +11,7 @@ import { Picture } from './picture';
 import { VideoRoom } from './video-room';
 
 const ACCENT = { 1: '生活對話', 2: '生活獨白', 3: '課業討論', 4: '學術演講' } as const;
-const FROM = { ubc: '加拿大大學教材', oxford: '牛津大學演講　英國', mit: 'MIT 公開課　美國' } as const;
+const FROM = { ubc: '加拿大大學教材', oxford: '牛津大學演講　英國', mit: 'MIT 公開課　美國', yale: '耶魯公開課　美國' } as const;
 type Quizzes = typeof import('../listen/quiz');
 const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
 
@@ -171,7 +171,7 @@ export function Videos({ library }: { library: ReadyLibrary }) {
           );
         })}
       </ul>
-      {samples.length > 0 && <p class="gloss">題目由 AI 撰寫。Section 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。牛津大學演講取自 <a href="https://podcasts.ox.ac.uk/creative-commons-episodes" target="_blank" rel="noreferrer">Oxford Podcasts</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/2.0/uk/" target="_blank" rel="noreferrer">CC BY-NC-SA 2.0 UK</a>，剪接並加上題目）。MIT 公開課取自 <a href="https://ocw.mit.edu/" target="_blank" rel="noreferrer">MIT OpenCourseWare</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
+      {samples.length > 0 && <p class="gloss">題目由 AI 撰寫。Section 1 到 4 的稿子也是，語音由電腦合成。大學教材取自 <a href="https://education.ok.ubc.ca/research-partnerships/english-as-an-additional-language/eal-oer/" target="_blank" rel="noreferrer">UBC Okanagan</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。牛津大學演講取自 <a href="https://podcasts.ox.ac.uk/creative-commons-episodes" target="_blank" rel="noreferrer">Oxford Podcasts</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/2.0/uk/" target="_blank" rel="noreferrer">CC BY-NC-SA 2.0 UK</a>，剪接並加上題目）。MIT 公開課取自 <a href="https://ocw.mit.edu/" target="_blank" rel="noreferrer">MIT OpenCourseWare</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>，剪接並加上題目）。耶魯公開課取自 <a href="https://oyc.yale.edu/" target="_blank" rel="noreferrer">Open Yale Courses</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/us/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0 US</a>，剪接並加上題目）。其他取自 <a href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">VOA Learning English</a>（公有領域）。</p>}
 
       <dialog ref={form} class="quick source" aria-label="加入素材">
         <form class="quick-body" onSubmit={(event) => { event.preventDefault(); setShow(null); if (link.trim()) void go(link); }}>

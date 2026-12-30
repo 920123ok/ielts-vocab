@@ -73,7 +73,7 @@ test('聽力一打開就有示範，點了就能播，回來看得到練到哪',
   await expect(list.getByRole('button').first()).toBeVisible();
   expect(await list.getByRole('listitem').count()).toBeGreaterThan(20);
   await page.getByText('雅思題型', { exact: true }).click();
-  await expect(list.getByRole('listitem')).toHaveCount(37);
+  await expect(list.getByRole('listitem')).toHaveCount(41);
   await list.getByRole('button', { name: /Renting a Flat/ }).click();
   const room = page.getByRole('dialog', { name: '聽力' });
   await expect(room.getByRole('button', { name: '對答案' })).toBeVisible();

@@ -15,6 +15,11 @@ export interface Paper {
   ink?: Record<number, string[]>;
   /** 從網站帶進來的，記原本的網址。 */
   web?: string;
+  /** 官方考題的網址。 */
+  from?: string;
+  /** 已經知道考哪一科、解答是什麼的題本。 */
+  section?: Section;
+  key?: string[];
 }
 export interface PaperFile {
   id: string;
@@ -42,8 +47,8 @@ export interface Attempt {
   flags?: number[];
 }
 
-export async function addPaper(db: Db, pdf: File, now: Date): Promise<Paper> {
-  const paper: Paper = { id: crypto.randomUUID(), title: pdf.name.replace(/\.pdf$/i, ''), addedAt: now, page: 1 };
+export async function addPaper(db: Db, pdf: File, now: Date, more: Partial<Paper> = {}): Promise<Paper> {
+  const paper: Paper = { id: crypto.randomUUID(), title: pdf.name.replace(/\.pdf$/i, ''), addedAt: now, page: 1, ...more };
   const tx = db.transaction(['papers', 'files'], 'readwrite');
   void tx.objectStore('papers').put(paper);
   void tx.objectStore('files').put({ id: paper.id, paperId: paper.id, kind: 'pdf', name: pdf.name, data: pdf });

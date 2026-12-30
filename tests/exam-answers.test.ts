@@ -43,6 +43,14 @@ describe('對答案', () => {
     ['books', 'book(s)', true],
     ['book', 'book(s)', true],
     ['boat', 'book', false],
+    ['early lunch', '(an) early lunch', true],
+    ['events', 'opportunities // challenges // events', true],
+    ['immediate past', '(likely) immediate future // immediate past', true],
+    ['its appropriate causes', '(its) appropriate cause(s)', true],
+    ['not given', 'NG', true],
+    ['true', 'T', true],
+    ['ash, lava and cinders', 'lava, ash, cinders (all required; any', true],
+    ['lava, ash', 'lava, ash, cinders (all required; any order)', false],
   ])('%s 對 %s：%s', (answer, key, right) => expect(isRight(answer, key)).toBe(right));
 
   it('順序不拘的兩題填一樣，只算對一題；沒有解答的題不算', () => {

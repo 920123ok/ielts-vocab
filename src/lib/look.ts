@@ -1,9 +1,9 @@
 /** 外觀：配色、明暗、排版、字型、螢光筆和動畫。每個選項對應 styles.css 裡 <html> 的 data- 屬性。 */
 export const THEMES = [
-  { id: 'magazine', label: '雜誌', note: '最初的版本，亮是白紙，暗是深藍' },
-  { id: 'game', label: '遊戲', note: '黃底、綠色' },
-  { id: 'night', label: '夜讀', note: '亮是白紙，暗是深紫配橘色' },
-  { id: 'indigo', label: '靛藍', note: '藍紫漸層' },
+  { id: 'magazine', label: '雜誌', note: '' },
+  { id: 'game', label: '遊戲', note: '' },
+  { id: 'night', label: '夜讀', note: '' },
+  { id: 'indigo', label: '靛藍', note: '' },
   { id: 'rose', label: '玫瑰', note: 'Rosé Pine' },
   { id: 'cat', label: '牛奶糖', note: 'Catppuccin' },
   { id: 'nord', label: '北歐', note: 'Nord' },

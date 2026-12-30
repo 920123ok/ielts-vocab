@@ -30,6 +30,7 @@ async function seed(page: Page) {
     }
     const srs = { state: 'review', dueAt: day(-9), lastReviewAt: day(2), stability: 5, stabilityFast: 5, difficulty: 5, reps: 4, scheduledDays: 5, learningStep: 0 };
     tx.objectStore('progress').put({ cardId: 'seed-mitigate', introducedAt: day(20), srs: { ...srs, lapses: 3 } });
+    tx.objectStore('progress').put({ cardId: 'seed-affluent', introducedAt: day(20), srs: { ...srs, stability: 90, stabilityFast: 90, lapses: 0 } });
     await new Promise((done) => (tx.oncomplete = done));
     db.close();
   });
@@ -66,6 +67,11 @@ test('點長期記憶的圖，顯示那天有幾張', async ({ page }) => {
   const box = (await chart.boundingBox())!;
   await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
   await expect(page.getByText('1 月 6 日：2 張')).toBeVisible();
+  await page.getByRole('button', { name: '我的字典' }).click();
+  const book = page.getByRole('dialog', { name: '我的字典' });
+  await expect(book.locator('section button')).toHaveText(['affluent']); // 還會忘的不收
+  await book.getByRole('button', { name: 'affluent' }).click();
+  await expect(page.getByRole('dialog', { name: '單字卡' })).toContainText('affluent');
 });
 
 test('第一次使用時說明之後會看到什麼', async ({ page }) => {

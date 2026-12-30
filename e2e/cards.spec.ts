@@ -87,7 +87,7 @@ test('改設定後立刻重開，設定不會遺失', async ({ page }) => {
 
 test('斷網重開後，卡片和錄音都還在', async ({ page, context }) => {
   await page.goto('./#/settings');
-  await expect(page.getByText('離線檔案已存進這台裝置')).toBeVisible();
+  await expect(page.getByText('可以離線使用')).toBeVisible();
   await context.setOffline(true);
   await page.close();
   const reopened = await context.newPage();
@@ -102,4 +102,27 @@ test('卡片畫面不會左右捲動', async ({ page }) => {
   await page.goto('./#/cards');
   await page.getByRole('button', { name: /^affluent/ }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('設定裡關掉提示、打開自動發音：卡片上沒有，一出現就唸，換張再唸；重開還在', async ({ page }) => {
+  await recordAudio(page);
+  await page.goto('./#/cards');
+  const open = () => page.getByRole('button', { name: /^affluent/ }).click();
+  const viewer = page.getByRole('dialog', { name: '單字卡' });
+  const card = viewer.locator('.slider:not(.copy)');
+  await open();
+  await expect(card.locator('.art')).toBeVisible();
+  expect(await heard(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.goto('./#/settings');
+  await page.getByRole('switch', { name: '自動發音' }).check();
+  await page.getByRole('switch', { name: '顯示提示' }).uncheck();
+  await page.goto('./#/cards');
+  await page.reload();
+  await open();
+  await expect.poll(() => heard(page)).toHaveLength(1);
+  await expect(card.locator('.art')).toHaveCount(0);
+  await viewer.getByRole('button', { name: '看解釋' }).click();
+  await viewer.getByRole('button', { name: '下一張' }).click();
+  await expect.poll(() => heard(page)).toHaveLength(2);
 });

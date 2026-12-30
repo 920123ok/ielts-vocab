@@ -4,6 +4,8 @@ export interface MyVoice {
   /** Gemini 給的編號，voice_ 開頭，綁在金鑰的專案上。 */
   id: string;
   name: string;
+  /** 在 Google AI Studio 做好、貼進來的；刪除時只從這裡拿掉，不動 Google 上的。 */
+  linked?: boolean;
 }
 const KEY = 'my-voices';
 

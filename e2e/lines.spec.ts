@@ -68,7 +68,7 @@ test('字體大小、行距、字型、上色等級會記住', async ({ page }) 
   await reader.getByText('調整').click();
   await reader.getByRole('button', { name: '字大一點' }).click();
   await reader.getByText('鬆', { exact: true }).click();
-  await reader.getByText('黑體', { exact: true }).click();
+  await reader.getByRole('switch', { name: '黑體字' }).check();
   await reader.getByRole('group', { name: '從哪一級開始' }).getByText('C1', { exact: true }).click();
   await expect(reader.locator('[data-word="B2"]')).toHaveCount(1); // 只剩「調整」裡的圖例
   await page.reload();

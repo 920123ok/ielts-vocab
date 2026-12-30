@@ -28,7 +28,7 @@ test('看答案整張翻過去：轉的時候兩面都在，停下來只剩一�
 
 test('關掉動畫和震動，就真的沒有', async ({ page }) => {
   await page.goto('./#/settings');
-  await page.getByRole('group', { name: '動畫' }).getByText('關').click();
+  await page.getByRole('switch', { name: '動畫' }).uncheck();
   await page.getByRole('switch', { name: /^震動/ }).uncheck();
   const before = await buzzes(page);
   await page.goto('./#/today');

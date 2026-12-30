@@ -85,7 +85,7 @@ export function EssayEditor({ db, essay: opened, onClose }: { db: Db; essay: Ess
     <dialog ref={dialog} class="essay" aria-label="寫作" onClose={onClose}>
       <header>
         <span class="count"><strong data-enough={words >= least}>{words}</strong> / {least} 字　<span data-late={essay.seconds > minutes * 60}>{clock(essay.seconds)}</span> / {minutes}:00</span>
-        <label class="live"><input type="checkbox" checked={liveCheck} onChange={(event) => setPrefs({ liveCheck: event.currentTarget.checked })} />邊寫邊改</label>
+        <label class="live"><input type="checkbox" role="switch" checked={liveCheck} onChange={(event) => setPrefs({ liveCheck: event.currentTarget.checked })} />邊寫邊改</label>
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
       </header>
       <div class="essay-body">

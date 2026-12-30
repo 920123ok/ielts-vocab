@@ -11,6 +11,10 @@ export const ACCENTS = [
   { id: 'ZA', label: '南非', adjective: 'South African', match: /south africa/i },
   { id: 'IN', label: '印度', adjective: 'Indian', match: /india/i },
 ] as const;
+/** 雅思會考的四種：英、澳、紐、美。 */
+export const EXAM_ACCENTS: readonly AccentId[] = ['GB', 'AU', 'NZ', 'US'];
+/** 每題換口音的兩種設定。 */
+export const MIXES: Readonly<Record<string, readonly AccentId[]>> = { exam: EXAM_ACCENTS, mix: ACCENTS.map(({ id }) => id) };
 export type AccentId = (typeof ACCENTS)[number]['id'];
 
 export const isAccent = (id: string): id is AccentId => ACCENTS.some((accent) => accent.id === id);

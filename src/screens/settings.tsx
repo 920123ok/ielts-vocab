@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useInstall } from '../lib/install';
 import { feel } from '../lib/feel';
-import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, MOTIONS, STROKES, THEMES, TURNS, WEIGHTS, type Look } from '../lib/look';
+import { applyLook, FONTS, INKS, LAYOUTS, MARKERS, STROKES, THEMES, WEIGHTS, type Look } from '../lib/look';
 import { Backup } from './backup';
 import { ImportWords } from './import-words';
 import { Sky } from './sky';
@@ -15,8 +15,9 @@ import { geminiKey, getPrefs, setGeminiKey, setPrefs, usePrefs } from '../lib/pr
 import { SEED_CARDS } from '../data/seed';
 import { CLIP_VOICES } from '../speech/clips';
 import { speak, useSpeaking, useSystemVoices, voiceProblem } from '../speech/speak';
-import { ACCENTS, byAccent } from '../speech/accents';
+import { ACCENTS, byAccent, EXAM_ACCENTS } from '../speech/accents';
 import { MyVoices } from './my-voices';
+import { Switch } from './switch';
 
 const SAMPLE = SEED_CARDS.find((card) => card.word === 'mitigate')!.example;
 
@@ -72,10 +73,9 @@ function Daily() {
   const { practice, exam } = usePrefs();
   return (
     <>
-      <h2>每日複習</h2>
-      <Limit name="newLimit" label="每天最多學幾個新字" min={0} max={200} step={5} />
-      <Limit name="reviewLimit" label="每天最多複習幾張" min={10} max={500} step={10} />
-      <p class="gloss">積太多時，超過上限的會往後延，先做比較簡單的，新字也先停。</p>
+      <h2>複習</h2>
+      <Limit name="newLimit" label="新卡上限" min={0} max={200} step={5} />
+      <Limit name="reviewLimit" label="複習上限" min={10} max={500} step={10} />
       <div class="stepper">
         <label for="exam">考試日期</label>
         <input id="exam" type="date" value={exam} onChange={(event) => setPrefs({ exam: event.currentTarget.value })} />
@@ -90,7 +90,6 @@ function Daily() {
           </label>
         ))}
       </fieldset>
-      <p class="gloss">第一次看到的字一律先看英文。</p>
     </>
   );
 }
@@ -103,12 +102,12 @@ function Gemini() {
     <>
       <h2>Gemini 註解</h2>
       <p class="lead">
-        閱讀時的單字意思和難句解析由 Google 的 Gemini 產生，要用你自己的金鑰。到{' '}
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> 建立一把，貼在這裡。
+        到{' '}
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> 建立金鑰，貼在這裡。
       </p>
       {saved ? (
         <div class="stepper">
-          <span>金鑰已存在這台裝置（結尾 {saved.slice(-4)}）</span>
+          <span>金鑰已存在這台裝置（…{saved.slice(-4)}）</span>
           <button type="button" class="wide" onClick={() => setGeminiKey('')}>移除</button>
         </div>
       ) : (
@@ -133,22 +132,9 @@ function Gemini() {
         </label>
       ))}
       <h3>速度和用量</h3>
-      <fieldset class="choices">
-        <legend>註解哪些字</legend>
-        {([['all', '每個字', '最完整'], ['key', '只有難字', '快，用量少']] as const).map(([id, label, note]) => (
-          <label key={id}>
-            <input type="radio" name="note-words" class="hidden" checked={noteWords === id} onChange={() => setPrefs({ noteWords: id })} />
-            {label}<small>{note}</small>
-          </label>
-        ))}
-      </fieldset>
-      <label class="switch">
-        <input type="checkbox" role="switch" checked={thinking} onChange={(event) => setPrefs({ thinking: event.currentTarget.checked })} />
-        <span>讓 Gemini 先想一下<span class="gloss">（比較慢，用量較多）</span></span>
-      </label>
-      <p class="gloss">關掉時用最少的推理；模型不支援就用低度推理。改作文一律會想。</p>
-      <p class="gloss">換模型只影響之後的註解。想重做舊的，點那一段的字，按「重新註解這段」。</p>
-      <p class="gloss">金鑰只存在這台裝置，不會放進備份檔。別人用得到這台裝置時，請記得移除。</p>
+      <Switch on={noteWords === 'key'} onFlip={(on) => setPrefs({ noteWords: on ? 'key' : 'all' })}>只註解難字</Switch>
+      <Switch on={thinking} onFlip={(on) => setPrefs({ thinking: on })}>深入思考<span class="gloss">（較慢、較貴）</span></Switch>
+      <p class="gloss">金鑰只存在這台裝置，不會進備份檔。</p>
     </>
   );
 }
@@ -159,7 +145,7 @@ function Device() {
   return (
     <>
       <h2>這台裝置</h2>
-      <p class="lead">{ready ? '離線檔案已存進這台裝置，沒有網路也能用。' : '正在下載離線檔案，請保持連線。'}</p>
+      <p class="lead">{ready ? '可以離線使用' : '正在下載離線檔案…'}</p>
       {!standalone &&
         (canInstall ? (
           <button type="button" onClick={install}>安裝到這台裝置</button>
@@ -170,19 +156,20 @@ function Device() {
   );
 }
 
+function changeLook(change: Partial<Look>) {
+  const look = { ...getPrefs().look, ...change };
+  setPrefs({ look });
+  applyLook(look);
+}
+
 function Choice<K extends keyof Look>({ name, legend, options }: { name: K; legend: string; options: readonly { id: Look[K]; label: string; note?: string }[] }) {
   const { look } = usePrefs();
-  const choose = (id: Look[K]) => {
-    const next = { ...look, [name]: id };
-    setPrefs({ look: next });
-    applyLook(next);
-  };
   return (
     <fieldset class="choices">
       <legend>{legend}</legend>
       {options.map(({ id, label, note }) => (
         <label key={id} data-sample={`${name}-${id}`}>
-          <input type="radio" name={`look-${name}`} class="hidden" checked={look[name] === id} onChange={() => choose(id)} />
+          <input type="radio" name={`look-${name}`} class="hidden" checked={look[name] === id} onChange={() => changeLook({ [name]: id })} />
           {label}{note && <small>{note}</small>}
         </label>
       ))}
@@ -259,22 +246,27 @@ function Samples<T extends string>({ legend, name, options, value, onPick }: { l
   );
 }
 
+function WordCards() {
+  const { autoSpeak, cardPics, look } = usePrefs();
+  return (
+    <>
+      <h2>單字卡</h2>
+      <Switch on={autoSpeak} onFlip={(on) => setPrefs({ autoSpeak: on })}>自動發音</Switch>
+      <Switch on={cardPics} onFlip={(on) => setPrefs({ cardPics: on })}>顯示提示</Switch>
+      <Switch on={look.turn === 'flip'} onFlip={(on) => changeLook({ turn: on ? 'flip' : 'unfold' })}>翻面</Switch>
+    </>
+  );
+}
+
 function Touch() {
-  const { haptics, sounds, buzz, tone, volume } = usePrefs();
+  const { haptics, sounds, buzz, tone, volume, look } = usePrefs();
   return (
     <>
       <h2>手感</h2>
-      <Choice name="turn" legend="看答案時" options={TURNS} />
-      <Choice name="motion" legend="動畫" options={MOTIONS} />
-      <label class="switch">
-        <input type="checkbox" role="switch" checked={haptics} onChange={(event) => { setPrefs({ haptics: event.currentTarget.checked }); feel('right'); }} />
-        <span>震動<span class="gloss">（安卓手機才有）</span></span>
-      </label>
+      <Switch on={look.motion === 'on'} onFlip={(on) => changeLook({ motion: on ? 'on' : 'off' })}>動畫</Switch>
+      <Switch on={haptics} onFlip={(on) => { setPrefs({ haptics: on }); feel('right'); }}>震動</Switch>
       {haptics && <Samples legend="震動手感" name="buzz" options={BUZZES} value={buzz} onPick={(id) => setPrefs({ buzz: id })} />}
-      <label class="switch">
-        <input type="checkbox" role="switch" checked={sounds} onChange={(event) => { setPrefs({ sounds: event.currentTarget.checked }); feel('right'); }} />
-        音效
-      </label>
+      <Switch on={sounds} onFlip={(on) => { setPrefs({ sounds: on }); feel('right'); }}>音效</Switch>
       {sounds && (
         <>
           <Samples legend="音色" name="tone" options={TONES} value={tone} onPick={(id) => setPrefs({ tone: id })} />
@@ -303,36 +295,30 @@ export function Settings() {
     <>
       <h1>設定</h1>
       <Light />
+      <WordCards />
       <Appearance />
       <Touch />
       <Daily />
       <h2>發音</h2>
-      <p class="lead">點一個聲音就會試聽，並設為預設。</p>
       <fieldset>
-        <legend>聽力練習</legend>
-        <VoiceOption id="mix" name="每次換一種口音" note={key ? '八種口音輪流' : '用這台裝置有的口音'} />
+        <legend>口音輪流</legend>
+        <VoiceOption id="exam" name="雅思 4 種" note="英、澳、紐、美" />
+        <VoiceOption id="mix" name="全部 8 種" note="" />
       </fieldset>
       {key ? (
         <fieldset>
           <legend>Gemini 真人感語音</legend>
-          {ACCENTS.map(({ id, label }) => <VoiceOption key={id} id={`gemini:${id}`} name={label} note={['GB', 'AU', 'NZ', 'US'].includes(id) ? '雅思會考' : ''} />)}
+          {ACCENTS.map(({ id, label }) => <VoiceOption key={id} id={`gemini:${id}`} name={label} note={EXAM_ACCENTS.includes(id) ? '雅思會考' : ''} />)}
           {problem && <p class="problem" role="alert">{problem}這次先用裝置語音唸。</p>}
-          <p class="gloss">唸的文字會傳給 Google。唸過的存在這台裝置，再聽不用網路，也不再花用量。</p>
-          <label class="switch">
-            <input type="checkbox" role="switch" checked={readyVoice} onChange={(event) => setPrefs({ readyVoice: event.currentTarget.checked })} />
-            <span>先準備下一張的發音<span class="gloss">（複習時不用等，會多花一點用量）</span></span>
-          </label>
-          <label class="switch">
-            <input type="checkbox" role="switch" checked={bestVoice} onChange={(event) => setPrefs({ bestVoice: event.currentTarget.checked })} />
-            <span>音質優先<span class="gloss">（比較慢，也比較貴）</span></span>
-          </label>
+          <p class="gloss">唸的文字會傳給 Google。</p>
+          <Switch on={readyVoice} onFlip={(on) => setPrefs({ readyVoice: on })}>預先載入</Switch>
+          <Switch on={bestVoice} onFlip={(on) => setPrefs({ bestVoice: on })}>音質優先<span class="gloss">（較慢、較貴）</span></Switch>
           <MyVoices option={(id, name) => <VoiceOption key={id} id={`my:${id}`} name={name} note="自訂" />} />
         </fieldset>
-      ) : <p class="gloss">在下面貼上 Gemini 金鑰，就有更像真人的語音，口音有英國、澳洲、紐西蘭、美國、加拿大、愛爾蘭、南非和印度。</p>}
+      ) : <p class="gloss">貼上 Gemini 金鑰，就有八種口音的真人感語音。</p>}
       <fieldset>
         <legend>內建</legend>
         {CLIP_VOICES.map((v) => <VoiceOption key={v.id} id={v.id} name={v.label} note={v.note} />)}
-        <p class="gloss">50 張示範卡使用。其他文字會改用這台裝置的英式語音。</p>
       </fieldset>
       {hasBritish && <fieldset><legend>這台裝置的英式語音</legend>{british.voices.map(row)}</fieldset>}
       {rest.length > 0 && (
@@ -341,10 +327,7 @@ export function Settings() {
           {rest.map((group) => <fieldset key={group.label}><legend>{group.label}</legend>{group.voices.map(row)}</fieldset>)}
         </details>
       )}
-      <label class="switch">
-        <input type="checkbox" role="switch" checked={slow} onChange={(event) => setPrefs({ slow: event.currentTarget.checked })} />
-        放慢語速
-      </label>
+      <Switch on={slow} onFlip={(on) => setPrefs({ slow: on })}>放慢語速</Switch>
       <Gemini />
       <ImportWords />
       <Backup />
@@ -356,7 +339,8 @@ export function Settings() {
         </dl>
       </div>
 
-      <h2>素材來源</h2>
+      <details class="credits">
+      <summary>素材來源</summary>
       <p class="gloss">
         內建聲音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>（Apache 2.0）產生。單字和文章旁的小圖是{' '}
         <a href="https://github.com/googlefonts/noto-emoji">Google Noto Emoji</a>（Apache 2.0）。文法檢查用 <a href="https://github.com/automattic/harper">Harper</a>，看題本用{' '}
@@ -376,6 +360,7 @@ export function Settings() {
         {Object.values(SOURCE_INFO).map(({ name, home, licence }, index) => <>{index > 0 && '、'}<a href={home}>{name}</a>（{licence}）</>)}
         。每篇文末有作者和原文連結。
       </p>
+      </details>
     </>
   );
 }

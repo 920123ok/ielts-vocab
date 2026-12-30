@@ -89,7 +89,7 @@ export function Sky() {
       <div class="hours" aria-hidden="true">
         {TICKS.map((hour) => <span key={hour} data-lit={hour * 60 >= look.on && hour * 60 <= look.off} style={{ '--at': share(hour * 60) }}>{hour % 24}</span>)}
       </div>
-      <p>{look.mode === 'system' && look.auto === 'clock' ? <><b>{clockLabel(look.on)}</b> 開燈，<b>{clockLabel(look.off)}</b> 關燈</> : '左右拉白色把手，決定幾點開燈、幾點關燈。'}</p>
+      <p>{look.mode === 'system' && look.auto === 'clock' && <><b>{clockLabel(look.on)}</b> 開燈，<b>{clockLabel(look.off)}</b> 關燈</>}</p>
     </div>
   );
 }

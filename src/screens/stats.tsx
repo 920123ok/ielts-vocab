@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { useLibrary, type ReadyLibrary } from '../db/library';
 import { useNow } from '../lib/now';
 import { viewCard } from '../lib/viewer';
+import { WordBook } from './word-book';
 import type { ReviewLog } from '../study/schedule';
 import {
   activityByDay, calendar, describeDay, formatDay, formatMinutes, lastDays, level, LONG_TERM_DAYS, longTermByDay, minutesOf, monthDay,
@@ -138,6 +139,7 @@ function Reading({ activity, now }: { activity: ActivityMap; now: Date }) {
 const FEW_REVIEWS = 20;
 
 function Remembered({ logs, library, now }: { logs: ReviewLog[]; library: ReadyLibrary; now: Date }) {
+  const [book, setBook] = useState(false);
   const { remembered, total } = retention(logs, now, 30);
   const points = useMemo(() => longTermByDay(logs, library.scheduler, now), [logs, library.scheduler]);
   const rate = total > 0 ? Math.round((remembered / total) * 100) : null;
@@ -158,8 +160,10 @@ function Remembered({ logs, library, now }: { logs: ReviewLog[]; library: ReadyL
       {points.length > 1 && (
         <>
           <h3>長期記憶</h3>
-          <p class="gloss">{LONG_TERM_DAYS} 天後還有九成把握記得的卡。答錯會退出，重新記牢再算進來。</p>
+          <p class="gloss">{LONG_TERM_DAYS} 天後還記得的卡</p>
           <LongTerm points={points} />
+          <button type="button" class="second" onClick={() => setBook(true)}>我的字典</button>
+          {book && <WordBook library={library} onClose={() => setBook(false)} />}
         </>
       )}
     </>

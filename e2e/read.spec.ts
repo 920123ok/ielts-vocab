@@ -270,7 +270,7 @@ test('貼上文章後直接開始讀', async ({ page }) => {
 test('壞掉的檔案說明原因', async ({ page }) => {
   await page.goto('./#/read');
   await page.locator('input[type=file]').setInputFiles({ name: 'x.epub', mimeType: 'application/epub+zip', buffer: Buffer.from('nope') });
-  await expect(page.getByRole('alert')).toContainText('不是 EPUB');
+  await expect(page.getByRole('alert')).toContainText('檔案打不開');
 });
 
 test('匯入的文章自動標主題，可以改；讀完後文章庫顯示讀過哪個主題', async ({ page }) => {

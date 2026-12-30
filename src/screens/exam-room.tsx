@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Db } from '../db/db';
 import { mark, parseKey, QUESTIONS, SECTIONS, type Section } from '../exam/answers';
-import { addAudio, getAudio, getPdf, listAttempts, saveAttempt, startAttempt, updatePaper, type Attempt, type Paper, type PaperFile } from '../exam/papers';
+import { addAudio, getAudio, getPdf, listAttempts, saveAttempt, savePaper, startAttempt, type Attempt, type Paper, type PaperFile } from '../exam/papers';
 import { isLocked, openPdf, readWords, type Pdf } from '../exam/pdf';
 import { useAboveKeyboard } from '../lib/above-keyboard';
 import { useWide } from '../lib/wide';
@@ -64,6 +64,15 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
   const [front, setFront] = useState<0 | 1>(0);
   const [pen, setPen] = useState(false);
   const [ink, setInk] = useState(paper.ink ?? {});
+  // 頁碼、並排和螢光筆會接連改，都接在最新的那份後面
+  const kept = useRef(paper);
+  const keep = (more: Partial<Paper>) => {
+    kept.current = { ...kept.current, ...more };
+    savePaper(db, kept.current).catch((error) => {
+      console.error(error);
+      setProblem('螢光筆和頁碼沒有存下來，裝置的儲存空間可能不夠。');
+    });
+  };
   const wide = useWide();
   useAboveKeyboard(dialog);
   const [now, setNow] = useState(() => Date.now());
@@ -169,9 +178,9 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
     if (wide) dialog.current?.querySelector<HTMLInputElement>(`.answers li:nth-child(${next + 1}) input`)?.focus();
   };
   const draw = (number: number, lines: string[]) => {
-    const next = { ...ink, [number]: lines };
+    const next = { ...kept.current.ink, [number]: lines };
     setInk(next);
-    updatePaper(db, paper.id, { ink: next }).catch(console.error);
+    keep({ ink: next });
   };
   const cells = attempt && (
     <div class="cells" role="group" aria-label="題號">
@@ -191,7 +200,7 @@ export function ExamRoom({ db, paper, onClose }: { db: Db; paper: Paper; onClose
       key={which} pdf={pdf} ratio={ratio} name={which === 0 ? '文章' : '題目'} start={which === 0 ? page : paper.second ?? Math.min(page + 1, pdf.numPages)} ink={ink} pen={pen} onInk={draw}
       onPage={(number) => {
         if (which === 0) setPage(number);
-        updatePaper(db, paper.id, which === 0 ? { page: number } : { second: number }).catch(console.error);
+        keep(which === 0 ? { page: number } : { second: number });
       }}
     >
       <button type="button" aria-label="螢光筆" aria-pressed={pen} onClick={() => setPen(!pen)}><Icon name="pen" /></button>

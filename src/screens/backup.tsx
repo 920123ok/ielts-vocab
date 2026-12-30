@@ -57,7 +57,7 @@ export function Backup() {
   return (
     <section aria-label="備份">
       <h2>備份</h2>
-      <p class="lead">{savedAt ? `上次備份：${savedAt.replaceAll('-', '/')}` : '還沒備份過。清掉瀏覽器資料，卡片和進度就會不見。'}</p>
+      <p class="lead">{savedAt ? `上次備份：${savedAt.replaceAll('-', '/')}` : '還沒備份過。清掉瀏覽器資料，進度就會不見。'}</p>
       <div class="import">
         {canShare && <button type="button" onClick={() => save((file) => navigator.share({ files: [file] }), '已交給你選的 app。')}>存到雲端硬碟</button>}
         <button type="button" onClick={() => save(download, '備份檔已下載。')}>下載備份檔</button>
@@ -81,7 +81,7 @@ export function Backup() {
       </div>
       <p role="status">{message}</p>
       {problem && <p class="problem" role="alert">{problem}</p>}
-      <p class="gloss">備份有卡片、複習進度、統計、文章和註解，沒有 Gemini 金鑰和設定。還原時會和這台的資料合併，兩台都背過的卡留比較新的進度。</p>
+      <p class="gloss">還原會和這台的資料合併，不會蓋掉。</p>
     </section>
   );
 }

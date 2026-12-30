@@ -13,6 +13,7 @@ import { Find } from './find';
 import { Highlight } from './highlight';
 import { Review } from './review';
 import { SpeakButton } from './speak-button';
+import { Switch } from './switch';
 
 const FILTERS: { key: keyof Pick; name: string; show: (value: string) => string }[] = [
   { key: 'mastery', name: '熟悉度', show: (value) => MASTERY[value as Mastery] },
@@ -108,10 +109,7 @@ export function Cards() {
             <div class="group">
               {todo > 0 ? <button type="button" onClick={() => setReviewing(only)}>複習這一組（{todo} 張）</button> : <p class="gloss">這一組今天沒有要複習的卡。</p>}
               <button type="button" class="second" onClick={() => viewCard(shuffle ? shuffled(group) : group, 0)}>整組翻一遍</button>
-              <label class="switch">
-                <input type="checkbox" role="switch" checked={shuffle} onChange={(event) => setPrefs({ shuffle: event.currentTarget.checked })} />
-                打亂順序
-              </label>
+              <Switch on={shuffle} onFlip={(on) => setPrefs({ shuffle: on })}>打亂順序</Switch>
             </div>
           )}
           {picked && kind === 'word' && group.length > 0 && <Find key={Object.values(pick).join()} cards={group} topic={pick.topic} />}

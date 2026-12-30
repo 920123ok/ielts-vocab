@@ -112,7 +112,7 @@ export function ArticleLibrary({ library, closed, onOpen }: { library: ReadyLibr
           <option value="easy">由易到難</option>
         </select>
         <label class="auto">
-          <input type="checkbox" checked={browse.zhOnly} onChange={(event) => change({ zhOnly: event.currentTarget.checked })} />
+          <input type="checkbox" role="switch" checked={browse.zhOnly} onChange={(event) => change({ zhOnly: event.currentTarget.checked })} />
           有中文
         </label>
       </div>

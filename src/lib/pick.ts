@@ -7,9 +7,11 @@ export type Mastery = keyof typeof MASTERY;
 /** 忘過這麼多次而且還不牢，算常錯。 */
 const HARD_LAPSES = 2;
 
+export const isKnown = (progress: Progress | undefined, memoryDays: (progress: Progress) => number): boolean => progress !== undefined && memoryDays(progress) >= LONG_TERM_DAYS;
+
 export function masteryOf(progress: Progress | undefined, memoryDays: (progress: Progress) => number): Mastery {
   if (!progress) return 'new';
-  if (memoryDays(progress) >= LONG_TERM_DAYS) return 'known';
+  if (isKnown(progress, memoryDays)) return 'known';
   return progress.srs.lapses >= HARD_LAPSES ? 'hard' : 'learning';
 }
 

@@ -1,10 +1,12 @@
+import { useEffect } from 'preact/hooks';
 import { youglish } from '../lib/outside';
-import { pictureOf } from '../lib/pics';
+import { getPrefs } from '../lib/prefs';
+import { speak } from '../speech/speak';
 import type { Card } from '../types';
 import { Dictionary } from './dictionary';
 import { ChainPreview } from './chain-lazy';
 import { PatternFace } from './pattern-face';
-import { Picture } from './picture';
+import { CardPicture } from './picture';
 import { SpeakButton } from './speak-button';
 
 interface Props {
@@ -17,10 +19,12 @@ export const Face = (props: Props) => (props.card.pattern ? <PatternFace {...pro
 
 /** 單字卡的內容：單字置中，open 時在下方展開答案。from 決定換張時從哪邊滑入。 */
 function WordFace({ card, open, from }: Props) {
-  const pic = pictureOf(card);
+  useEffect(() => {
+    if (getPrefs().autoSpeak) void speak(card.word);
+  }, []);
   return (
     <div class="face" data-open={open} data-from={from}>
-      {pic && <Picture name={pic} size={72} />}
+      <CardPicture card={card} />
       <p class="headword" lang="en"><span>{card.word}</span></p>
       <p class="meta" lang="en">{card.ipa} {card.pos}</p>
       <SpeakButton text={card.word} label={`播放 ${card.word}`} />

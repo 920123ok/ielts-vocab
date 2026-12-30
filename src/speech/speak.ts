@@ -3,7 +3,7 @@ import { SEED_CARDS } from '../data/seed';
 import { geminiKey, getPrefs } from '../lib/prefs';
 import { createStore } from '../lib/store';
 import { GEMINI_MESSAGE, GeminiError } from '../read/gemini';
-import { ACCENTS, another, isAccent, regionOf, type AccentId } from './accents';
+import { another, isAccent, MIXES, regionOf, type AccentId } from './accents';
 import { streamPlayer, wake } from './pcm';
 import { clipIndex, isClipVoice } from './clips';
 import { englishVoices, pickVoice } from './voice';
@@ -72,12 +72,12 @@ function playSystem(text: string, voiceURI: string | undefined, slow: boolean, m
 let lastAccent: AccentId | undefined;
 /** 文字換了才換口音，同一個字再聽一次還是原本的，不必重做。 */
 const chosen = new Map<string, AccentId | undefined>();
-/** 每次換口音：有金鑰時八種都能用，沒有就換裝置上有的。 */
-function mixed(text: string): AccentId | undefined {
+/** 每次換口音：有金鑰時都能用，沒有就換裝置上有的。 */
+function mixed(text: string, accents: readonly AccentId[]): AccentId | undefined {
   const before = chosen.get(text);
-  if (before) return before;
+  if (before && accents.includes(before)) return before;
   const here = new Set(englishVoices(synth?.getVoices() ?? []).map(regionOf));
-  const choices = ACCENTS.map(({ id }) => id).filter((id) => geminiKey.get() || here.has(id));
+  const choices = accents.filter((id) => geminiKey.get() || here.has(id));
   lastAccent = another(choices, lastAccent);
   chosen.set(text, lastAccent);
   if (chosen.size > 12) chosen.delete(chosen.keys().next().value!);
@@ -85,7 +85,8 @@ function mixed(text: string): AccentId | undefined {
 }
 
 function whoSpeaks(text: string, voice: string): { accent: AccentId | undefined; who: string | undefined } {
-  const accent = voice === 'mix' ? mixed(text) : voice.startsWith('gemini:') && isAccent(voice.slice(7)) ? (voice.slice(7) as AccentId) : undefined;
+  const mix = MIXES[voice];
+  const accent = mix ? mixed(text, mix) : voice.startsWith('gemini:') && isAccent(voice.slice(7)) ? (voice.slice(7) as AccentId) : undefined;
   return { accent, who: voice.startsWith('my:') ? voice.slice(3) : accent };
 }
 

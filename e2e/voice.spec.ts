@@ -101,7 +101,7 @@ test('聲音還沒做完就開始播', async ({ page }) => {
 test('描述一個聲音：做好後能選、重開還在、能刪除', async ({ page }) => {
   const { asked, made } = await fakeGemini(page);
   await page.goto('./#/settings');
-  await page.getByText('做一個自己的聲音').click();
+  await page.getByText('用文字描述聲音').click();
   await page.getByRole('button', { name: '遊戲實況主' }).click();
   await page.getByRole('button', { name: '做出這個聲音' }).click();
   await expect(page.getByRole('status').filter({ hasText: '做好了' })).toBeVisible();
@@ -139,4 +139,31 @@ test('Chrome 內建翻譯：按了才翻；不支援時沒有按鈕', async ({ p
   await page.reload();
   await open();
   await expect(page.getByRole('button', { name: '翻譯這段' })).toHaveCount(0);
+});
+
+test('選雅思 4 種輪流會試聽，重開還在', async ({ page }) => {
+  const { asked } = await fakeGemini(page);
+  await page.goto('./#/settings');
+  await page.getByRole('radio', { name: /雅思 4 種/ }).click();
+  await expect(page.getByRole('radio', { name: /全部 8 種/ })).not.toBeChecked();
+  await expect.poll(() => asked.length).toBe(1);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: /雅思 4 種/ })).toBeChecked();
+});
+
+test('在 AI Studio 用錄音做好的聲音，貼編號就能用；刪除不動 Google 上的', async ({ page }) => {
+  const { asked } = await fakeGemini(page);
+  const deleted: string[] = [];
+  page.on('request', (request) => void (request.method() === 'DELETE' && deleted.push(request.url())));
+  await page.goto('./#/settings');
+  await page.getByText('用錄音做聲音').click();
+  await expect(page.getByRole('link', { name: '到 Google AI Studio 上傳' })).toBeVisible();
+  await page.locator('#linked-name').fill('我的聲音');
+  await page.locator('#linked-code').fill('voice_abc123');
+  await page.getByRole('button', { name: '加入', exact: true }).click();
+  await page.getByRole('radio', { name: /我的聲音/ }).click();
+  await expect.poll(() => asked[0]?.voice).toBe('voice_abc123');
+  await page.getByRole('button', { name: '刪除 我的聲音' }).click();
+  await expect(page.getByRole('radio', { name: /我的聲音/ })).toHaveCount(0);
+  expect(deleted).toEqual([]);
 });

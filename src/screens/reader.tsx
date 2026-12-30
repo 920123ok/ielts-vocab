@@ -19,11 +19,11 @@ import { useStudyTime } from '../study/use-study-time';
 import { LocalZh } from './local-zh';
 import { Colours, LineEditor, LineList, PenBar, type Pen } from './line-tools';
 import { WordSheet, type Selection } from './word-sheet';
+import { Switch } from './switch';
 
 /** 閱讀字體大小，單位 rem。 */
 const SIZES = [1.125, 1.3125, 1.5, 1.75, 2];
 const GAPS = [['tight', '緊'], ['normal', '適中'], ['loose', '鬆']] as const;
-const FACES = [['serif', '書本體'], ['sans', '黑體']] as const;
 
 function Choice<T extends string>({ name, options, value, onPick }: { name: string; options: readonly (readonly [T, string])[]; value: T; onPick: (value: T) => void }) {
   return (
@@ -333,26 +333,15 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
               </span>
             </div>
             <Choice name="行距" options={GAPS} value={textGap} onPick={(value) => setPrefs({ textGap: value })} />
-            <Choice name="字型" options={FACES} value={textFace} onPick={(value) => setPrefs({ textFace: value })} />
-            <label class="switch">
-              <input type="checkbox" role="switch" checked={colourWords} onChange={(event) => setPrefs({ colourWords: event.currentTarget.checked })} />
-              <span>
-                難字上色
-                <span class="levels">{LEVELS.map((level) => <span key={level} data-word={level}>{level}</span>)}</span>
-              </span>
-            </label>
+            <Switch on={textFace === 'sans'} onFlip={(on) => setPrefs({ textFace: on ? 'sans' : 'serif' })}>黑體字</Switch>
+            <Switch on={colourWords} onFlip={(on) => setPrefs({ colourWords: on })}>難字上色
+                <span class="levels">{LEVELS.map((level) => <span key={level} data-word={level}>{level}</span>)}</span></Switch>
             {colourWords && <Choice name="從哪一級開始" options={LEVELS.map((level) => [level, level] as const)} value={colourFrom} onPick={(value) => setPrefs({ colourFrom: value })} />}
             {hasZh && (
-              <label class="switch">
-                <input type="checkbox" role="switch" checked={showZh} onChange={(event) => setPrefs({ showZh: event.currentTarget.checked })} />
-                每段都顯示中文
-              </label>
+              <Switch on={showZh} onFlip={(on) => setPrefs({ showZh: on })}>每段都顯示中文</Switch>
             )}
             {active && (
-              <label class="switch">
-                <input type="checkbox" role="switch" checked={autoNotes} onChange={(event) => setPrefs({ autoNotes: event.currentTarget.checked })} />
-                邊讀邊用 Gemini 註解
-              </label>
+              <Switch on={autoNotes} onFlip={(on) => setPrefs({ autoNotes: on })}>邊讀邊用 Gemini 註解</Switch>
             )}
           </div>
         </details>

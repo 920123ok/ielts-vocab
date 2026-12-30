@@ -10,7 +10,7 @@ test('五個分頁都能切換', async ({ page }) => {
 
 test('斷網後重新開啟，仍然可以複習', async ({ page, context }) => {
   await page.goto('./#/settings');
-  await expect(page.getByText('離線檔案已存進這台裝置')).toBeVisible();
+  await expect(page.getByText('可以離線使用')).toBeVisible();
   await context.setOffline(true);
   await page.close();
   const reopened = await context.newPage();

@@ -59,8 +59,8 @@ test('填考試日期後，今日頁倒數並建議每天幾個新字', async ({
   await page.clock.setFixedTime(MORNING);
   await page.goto('./#/settings');
   await page.getByLabel('考試日期').fill('2027-01-17');
-  await page.getByLabel('每天最多學幾個新字').fill('5');
-  await page.getByLabel('每天最多學幾個新字').press('Tab');
+  await page.getByLabel('新卡上限').fill('5');
+  await page.getByLabel('新卡上限').press('Tab');
   await page.goto('./#/');
   await expect(page.getByText('距離考試 12 天')).toBeVisible();
   await page.getByRole('button', { name: '改成每天 10 個' }).click();
@@ -72,4 +72,25 @@ test('報章排版的聽力題，播放鈕在選項上面', async ({ page }) => 
   const { review } = await again(page, { practice: 'listening', look: { theme: 'magazine', mode: 'system', layout: 'press', marker: 'auto' } });
   const [play, options] = await Promise.all(['.question .speak', '.options'].map((part) => review.locator(part).boundingBox()));
   expect(play!.y).toBeLessThan(options!.y);
+});
+
+test('自動發音遇到拼字題，答完才唸', async ({ page }) => {
+  await page.addInitScript(() => {
+    const clips: string[] = [];
+    Object.assign(window, { clips });
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      if (String(input).includes('/audio/')) clips.push(String(input));
+      return original(input, init);
+    };
+    HTMLMediaElement.prototype.play = async () => {};
+  });
+  const { review } = await again(page, { practice: 'spelling', autoSpeak: true });
+  const clips = () => page.evaluate(() => (window as unknown as { clips: string[] }).clips.length);
+  await expect(review.getByLabel('拼出英文')).toBeVisible();
+  const before = await clips();
+  await page.waitForTimeout(300);
+  expect(await clips()).toBe(before);
+  await review.getByRole('button', { name: '不知道' }).click();
+  await expect.poll(clips).toBe(before + 1);
 });

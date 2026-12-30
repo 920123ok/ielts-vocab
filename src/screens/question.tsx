@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { pictureOf } from '../lib/pics';
 import { speak } from '../speech/speak';
 import type { Card } from '../types';
-import { Picture } from './picture';
+import { CardPicture } from './picture';
 import { SpeakButton } from './speak-button';
 
 export const SPELLING_FORM = 'spelling';
@@ -10,7 +9,6 @@ export const SPELLING_FORM = 'spelling';
 /** 看中文拼英文。 */
 export function Spelling({ card, onAnswer }: { card: Card; onAnswer: (input: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
-  const pic = pictureOf(card);
   useLayoutEffect(() => input.current?.focus(), []);
   return (
     <form
@@ -21,7 +19,7 @@ export function Spelling({ card, onAnswer }: { card: Card; onAnswer: (input: str
         if (input.current?.value.trim()) onAnswer(input.current.value);
       }}
     >
-      {pic && <Picture name={pic} size={72} />}
+      <CardPicture card={card} />
       <p class="zh">{card.zh}</p>
       <p class="meta" lang="en">{[card.pos, card.en].filter(Boolean).join(' ')}</p>
       <input ref={input} type="text" lang="en" aria-label="拼出英文" placeholder="拼出英文" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck={false} enterkeyhint="done" />

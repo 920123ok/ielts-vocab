@@ -160,7 +160,7 @@ test('單字上下左右置中，小圖不會蓋到單字', async ({ page }) => 
 
 test('每日新字上限可以調整', async ({ page }) => {
   await page.goto('./#/settings');
-  const limit = page.getByRole('spinbutton', { name: '每天最多學幾個新字' });
+  const limit = page.getByRole('spinbutton', { name: '新卡上限' });
   await expect(limit).toHaveValue('20');
   await page.getByRole('button', { name: '減少 5 個' }).click();
   await expect(limit).toHaveValue('15');

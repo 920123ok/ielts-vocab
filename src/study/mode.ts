@@ -3,7 +3,7 @@ import type { Card } from '../types';
 import type { Mode, Progress } from './schedule';
 
 export const PRACTICE = [
-  { id: 'auto', label: '自動', note: '常錯的字換成拼字和聽力' },
+  { id: 'auto', label: '自動', note: '' },
   { id: 'meaning', label: '看英文想中文', note: '' },
   { id: 'spelling', label: '看中文拼英文', note: '' },
   { id: 'listening', label: '聽發音選字', note: '' },

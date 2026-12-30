@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { another, byAccent, regionOf } from '../src/speech/accents';
+import { another, byAccent, MIXES, regionOf } from '../src/speech/accents';
 import { sortVoices } from '../src/speech/gemini-voice';
 
 const v = (name: string, lang: string) => ({ name, lang, localService: true, voiceURI: name });
@@ -30,4 +30,10 @@ it('Gemini 聲音庫依口音分類，不收自製聲音和其他語言', () => 
     { id: 'e', language_code: 'en-GB', type: 'prompted' },
     { language_code: 'en-GB' },
   ])).toEqual({ AU: ['a'], ZA: ['b'], IN: ['c'] });
+});
+
+it('口音輪流：雅思只有英澳紐美，全部有八種', () => {
+  expect(MIXES.exam).toEqual(['GB', 'AU', 'NZ', 'US']);
+  expect(MIXES.mix).toHaveLength(8);
+  expect(MIXES['bf_emma']).toBeUndefined();
 });

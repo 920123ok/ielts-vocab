@@ -3,6 +3,7 @@ import type { ReadyLibrary } from '../db/library';
 import { embedUrl, MediaPlayer, Player, type Playback, type PlayerEvents } from '../listen/player';
 import { lineAt, toArticle, type Line } from '../listen/transcript';
 import { mediaFile, saveVideo, type Video } from '../listen/videos';
+import { useAboveKeyboard } from '../lib/above-keyboard';
 import { useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
 import { addText } from '../read/shelf';
@@ -49,6 +50,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
   const single = useRef(false);
   single.current = mode !== 'watch' || loop;
   useStudyTime(db, 'practice');
+  useAboveKeyboard(dialog);
   const { lines } = video;
   const line: Line | undefined = lines[index];
   const reading = useRef(lines);

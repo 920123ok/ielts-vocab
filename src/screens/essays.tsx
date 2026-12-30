@@ -30,7 +30,6 @@ export function Essays({ library: { db } }: { library: ReadyLibrary }) {
 
   return (
     <>
-      <p class="lead">邊寫邊標出錯字和文法錯誤，寫完請 Gemini 照雅思標準評分。</p>
       <button type="button" class="button" onClick={() => picker.current?.showModal()}>寫一篇</button>
       {problem && <p class="problem" role="alert">{problem}</p>}
       <ul class="entries">
@@ -41,8 +40,9 @@ export function Essays({ library: { db } }: { library: ReadyLibrary }) {
               <button type="button" class="row" onClick={() => enter(essay)}>
                 <span class="essay-name" lang="en">{name}</span>
                 <span class="gloss">
-                  Task {essay.task}　{countWords(essay.text)} 字{essay.review && `　約 ${overall(essay.review.scores.map(({ band }) => band))} 分`}
+                  Task {essay.task}　{countWords(essay.text)} / {TASKS[essay.task].words} 字
                 </span>
+                {essay.review && <strong class="band" aria-label={`約 ${overall(essay.review.scores.map(({ band }) => band))} 分`}>{overall(essay.review.scores.map(({ band }) => band)).toFixed(1)}</strong>}
               </button>
               <button
                 type="button"
@@ -60,8 +60,6 @@ export function Essays({ library: { db } }: { library: ReadyLibrary }) {
           );
         })}
       </ul>
-      <p class="gloss">作文存在這台裝置，會包含在備份檔裡。</p>
-
       <dialog ref={picker} class="quick" aria-label="選題目">
         <div class="quick-body prompts">
           <fieldset class="segmented" aria-label="題型">

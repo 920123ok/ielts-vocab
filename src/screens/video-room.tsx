@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
 import { embedUrl, MediaPlayer, Player, type Playback, type PlayerEvents } from '../listen/player';
 import { lineAt, toArticle, type Line } from '../listen/transcript';
+import type { Group } from '../listen/quiz';
 import { mediaFile, saveVideo, type Video } from '../listen/videos';
 import { useAboveKeyboard } from '../lib/above-keyboard';
 import { useKeys } from '../lib/keys';
@@ -11,16 +12,17 @@ import { useStudyTime } from '../study/use-study-time';
 import { Dictation } from './dictation';
 import { Icon } from './dock-icon';
 import { GetLines } from './get-lines';
+import { Quiz } from './quiz';
 import { Shadowing } from './shadowing';
 import { WordPeek } from './word-peek';
 
-const MODES = [['watch', '聽'], ['dictate', '聽寫'], ['shadow', '跟讀']] as const;
+const MODES = [['quiz', '作答'], ['watch', '聽'], ['dictate', '聽寫'], ['shadow', '跟讀']] as const;
 type Mode = (typeof MODES)[number][0];
 const RATES = [1, 0.75, 0.5, 1.25];
 const clock = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 
 /** 電腦：左邊影片，右邊逐字稿，全程用鍵盤。手機：像歌詞一樣只放大這一句，拇指操作，左右滑換句。 */
-export function VideoRoom({ library, video: opened, onClose }: { library: ReadyLibrary; video: Video; onClose: () => void }) {
+export function VideoRoom({ library, video: opened, quiz, onClose }: { library: ReadyLibrary; video: Video; quiz?: readonly Group[] | undefined; onClose: () => void }) {
   const { db } = library;
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -29,7 +31,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
   const [video, setVideo] = useState(opened);
   const [index, setIndex] = useState(opened.line);
   const [playing, setPlaying] = useState(false);
-  const [mode, setMode] = useState<Mode>('watch');
+  const [mode, setMode] = useState<Mode>(quiz && !opened.quiz?.done && opened.line === 0 ? 'quiz' : 'watch');
   const [loop, setLoop] = useState(false);
   const [rate, setRate] = useState(1);
   /** 字幕先蓋著，聽完再看。 */
@@ -48,7 +50,9 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
   const latest = useRef(opened);
   // 播放器的回報從外面進來，要看得到最新的狀態
   const single = useRef(false);
-  single.current = mode !== 'watch' || loop;
+  /** 從頭播到尾，不停在每一句。 */
+  const flowing = mode === 'quiz' || (mode === 'watch' && !loop);
+  single.current = !flowing;
   useStudyTime(db, 'practice');
   useAboveKeyboard(dialog);
   const { lines } = video;
@@ -112,7 +116,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
   };
   const toggle = () => {
     if (playing) player.current?.pause();
-    else if (started.current && mode === 'watch' && !loop) player.current?.resume();
+    else if (started.current && flowing) player.current?.resume();
     else play(index);
   };
   const toggleLoop = () => {
@@ -134,7 +138,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
     else if (key === 'arrowright') step(1);
     else if (key === 'r') play(index);
     else if (key === 'l' && mode === 'watch') toggleLoop();
-    else if (key === 'h' && mode !== 'dictate') setVeiled(!veiled);
+    else if (key === 'h' && (mode === 'watch' || mode === 'shadow')) setVeiled(!veiled);
     else return;
     event.preventDefault();
   });
@@ -151,13 +155,13 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
   const listed = (at: number) => mode !== 'dictate' || done.has(at);
 
   return (
-    <dialog ref={dialog} tabindex={-1} class="video" data-empty={!line} aria-label="聽力" data-list={listOpen} onClose={onClose}>
+    <dialog ref={dialog} tabindex={-1} class="video" data-empty={!line} aria-label="聽力" data-list={listOpen} data-mode={mode} onClose={onClose}>
       <header>
         {line && <fieldset class="segmented" aria-label="練法">
-          {MODES.map(([id, name]) => <label key={id}><input type="radio" name="listen-mode" class="hidden" checked={mode === id} onChange={() => change(id)} />{name}</label>)}
+          {MODES.filter(([id]) => id !== 'quiz' || quiz).map(([id, name]) => <label key={id}><input type="radio" name="listen-mode" class="hidden" checked={mode === id} onChange={() => change(id)} />{name}</label>)}
         </fieldset>}
         <p class="title" lang="en">{video.title}</p>
-        {line && <span class="count">{index + 1} / {lines.length}</span>}
+        {line && mode !== 'quiz' && <span class="count">{index + 1} / {lines.length}</span>}
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
       </header>
       {video.from ? (
@@ -171,7 +175,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
         onTouchStart={({ touches: [first] }) => void (touch.current = first ? { x: first.clientX, y: first.clientY, at: Date.now() } : null)}
         onTouchEnd={({ changedTouches: [end], currentTarget }) => {
           const from = touch.current;
-          if (!from || !end || Math.abs(end.clientY - from.y) > Math.abs(end.clientX - from.x)) return;
+          if (mode === 'quiz' || !from || !end || Math.abs(end.clientY - from.y) > Math.abs(end.clientX - from.x)) return;
           const swipe = resolveSwipe(end.clientX - from.x, Date.now() - from.at, currentTarget.clientWidth);
           if (swipe !== 'stay') step(swipe === 'next' ? 1 : -1);
         }}
@@ -184,7 +188,9 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
           latest.current = next;
           setVideo(next);
         }} onLines={(lines, heardTo) => save({ lines, ...(heardTo === undefined ? {} : { heardTo }) }, heardTo === undefined)} />}
-        {!line ? null : mode === 'dictate' ? (
+        {!line ? null : mode === 'quiz' ? (
+          <Quiz groups={quiz!} lines={lines} saved={video.quiz} onSave={(next) => save({ quiz: next })} onHear={(at) => play(at, true)} />
+        ) : mode === 'dictate' ? (
           <Dictation key={index} text={line.text} last={last} onReplay={() => play(index)} onDone={() => setDone(new Set([...done, index]))} onNext={() => step(1)} />
         ) : mode === 'shadow' ? (
           <Shadowing key={index} seconds={line.end === null ? null : line.end - line.at} onOriginal={() => play(index)} onQuiet={() => player.current?.pause()}>{now}</Shadowing>
@@ -196,7 +202,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
           </div>
         )}
       </div>
-      {line && <section class="transcript" aria-label="逐字稿">
+      {line && mode !== 'quiz' && <section class="transcript" aria-label="逐字稿">
         <ol>
           {lines.map((one, at) => (
             <li key={at}>
@@ -220,11 +226,11 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
       {line && <footer class="dock">
         {mode === 'watch' ? (
           <button type="button" aria-label="重複" aria-pressed={loop} onClick={toggleLoop}><Icon name="loop" /><kbd aria-hidden="true">L</kbd></button>
-        ) : (
+        ) : mode === 'quiz' ? null : (
           <button type="button" class="phone-only" aria-label="逐字稿" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}><Icon name="list" /></button>
         )}
         <button type="button" aria-label="上一句" disabled={index === 0} onClick={() => step(-1)}><Icon name="previous" /><kbd aria-hidden="true">←</kbd></button>
-        <button type="button" class="go" aria-label={playing ? '暫停' : mode === 'watch' ? '播放' : '重聽'} onClick={toggle}><Icon name={playing ? 'pause' : mode === 'watch' ? 'play' : 'again'} /></button>
+        <button type="button" class="go" aria-label={playing ? '暫停' : mode === 'watch' || mode === 'quiz' ? '播放' : '重聽'} onClick={toggle}><Icon name={playing ? 'pause' : mode === 'watch' || mode === 'quiz' ? 'play' : 'again'} /></button>
         <button type="button" aria-label="下一句" disabled={last} onClick={() => step(1)}><Icon name="next" /><kbd aria-hidden="true">→</kbd></button>
         <button
           type="button"
@@ -238,7 +244,7 @@ export function VideoRoom({ library, video: opened, onClose }: { library: ReadyL
         >
           {rate}×
         </button>
-        {mode !== 'dictate' && <button type="button" class="corner" aria-label="蓋住字幕" aria-pressed={veiled} onClick={() => { setVeiled(!veiled); setLifted(-1); }}><Icon name="eye" /><kbd aria-hidden="true">H</kbd></button>}
+        {(mode === 'watch' || mode === 'shadow') && <button type="button" class="corner" aria-label="蓋住字幕" aria-pressed={veiled} onClick={() => { setVeiled(!veiled); setLifted(-1); }}><Icon name="eye" /><kbd aria-hidden="true">H</kbd></button>}
         {mode === 'watch' && <button type="button" class="corner phone-only" aria-label="逐字稿" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}><Icon name="list" /></button>}
       </footer>}
       {peek && <WordPeek key={peek.word} library={library} title={video.title} {...peek} onClose={() => setPeek(null)} />}

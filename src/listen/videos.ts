@@ -1,4 +1,5 @@
 import type { Db } from '../db/db';
+import type { QuizAnswers } from './quiz';
 import type { Line } from './transcript';
 
 export interface Video {
@@ -15,6 +16,8 @@ export interface Video {
   sound?: boolean;
   /** 聽寫到第幾秒，還沒做完才有。 */
   heardTo?: number;
+  /** 有題目的示範才有。 */
+  quiz?: QuizAnswers;
 }
 
 export const listVideos = async (db: Db): Promise<Video[]> => (await db.getAll('videos')).sort((a, b) => b.addedAt.getTime() - a.addedAt.getTime());

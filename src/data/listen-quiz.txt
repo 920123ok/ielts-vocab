@@ -956,3 +956,170 @@ Lord Kelvin measured how fast the Earth was [cooling @ the cooling rate of the E
 - The sun was hotter than the Earth's centre.
 * The Earth seemed far older than the sun.
 - The stars were all the same age.
+
+# ai-work
+= pick
+? What does the speaker mean by AI skills? @ not only technical skills
+- building new AI systems
+* using AI in any kind of job
+- checking the work of engineers
+= gap | Skills that machines lack
+Skills AI is not good at: team [management @ team management] and ethical judgment
+= pick
+? What might people expect AI to give them? @ having more free time
+* more free time
+- higher pay
+- better colleagues
+? How do some people feel after they start using AI tools? @ busier than before
+- calmer than before
+* busier than before
+- less skilled than before
+= gap | Work that moves to the customer
+At the supermarket, customers now do their own [checkout/check-out/check out @ do your own checkout]
+For flights and hotels, they do their own [check-in/check in/checkin @ do your own check-in]
+= gap | First jobs
+A well-known paper on entry level jobs came from [Stanford @ colleagues at Stanford]
+Entry level tasks are usually clearly [described/defined @ clearly described tasks]
+= pick
+? Why might firms want to automate entry level jobs? @ AI is really good at these
+* AI does simple, well-defined tasks well.
+- Young people do not want these jobs.
+- Training new staff takes years.
+? Why could this be a mistake in the long run? @ the junior people today
+- AI tools will become too expensive.
+- Customers will complain about the service.
+* Today's juniors are tomorrow's managers.
+
+# child-safety
+= gap | A study of injuries
+The data in the study came from [Australia @ This is in Australia]
+Children were most at risk at three and a [half @ three and a half years of age] years of age
+At that age children want to be more [independent @ become more independent]
+Attending only [one/1 @ One day a week] day a week was also a risk factor
+= pick
+? What did the speaker think of the results? @ things that I would have suspected
+* The factors were ones the speaker had expected.
+- They were too complicated to use.
+- They were wrong about age.
+? Why is attending so little a risk? @ the educators know the child less well
+- Children get more tired.
+- The groups are larger on that day.
+* Staff and children do not know each other well.
+? What limits the way researchers ask questions? @ limits of our own imagination
+- a lack of money
+* their own imagination
+- the size of the data
+? What did staff do when they took a child inside? @ they had a bell at the door
+* rang a bell to warn the others
+- locked the outside door
+- called another member of staff
+
+# news-video
+= gap | Watching the news online
+More people want longer videos, especially on [YouTube @ on platforms like YouTube]
+In Thailand and Peru, weekly use is over [80%/80/eighty/80 percent @ over 80% in countries]
+In the UK, Germany and the Netherlands it is about [half @ around half of the population]
+= pick
+? What does the speaker say about younger people? @ even among younger people
+- They watch only short clips.
+* They also want longer videos.
+- They have stopped watching the news.
+? How do most people in the global south get online? @ mostly through their phones
+- on shared computers
+- on smart TVs
+* on their phones
+? What was Facebook in some countries? @ the gateway into the internet
+* the main way into the internet
+- a paid news service
+- a tool only for businesses
+? Which country is given as an example of low social media use? @ has lower social media use
+- Thailand
+* Japan
+- Peru
+? What else explains the difference between markets? @ also have younger populations
+- cheaper newspapers
+- stricter laws
+* the age of the population
+
+# snake-bite
+= pick
+? Why has there been little commercial interest in the problem? @ it's a disease of poverty
+- Snakebites are becoming rare.
+* The people affected are mostly poor.
+- Good treatments already exist.
+= gap | Snakebite in numbers
+About [100,000/100000/a hundred thousand/one hundred thousand @ roughly 100,000 people] people die every year
+Another [300,000/300000/three hundred thousand @ 300,000 people permanently disabled] people are permanently disabled
+= pick
+? Why do snakes have so many different toxins? @ Snakes have evolved to subdue prey
+* to catch prey and protect themselves
+- to survive in hot places
+- to compete with other snakes
+? How is snakebite different from cancer? @ tens of different targets for a single snakebite
+- It is easier to diagnose.
+- It affects older people.
+* Treatment must deal with many more targets.
+= gap | Making a new treatment
+Animals given snake venom: [alpacas/alpaca @ We immunized alpacas]
+The treatment works on most snakes from sub-Saharan [Africa @ sub-Saharan Africa]
+= pick
+? What does the speaker say about the animals? @ the alpacas are fine
+- They became ill for a short time.
+* They were not harmed.
+- They had to be kept in the lab.
+
+# class-songs
+= pick
+? How did the researcher collect information first? @ I did a survey and then
+- by watching lessons
+- by testing children
+* by using a survey and interviews
+= gap | Why teachers use songs
+Language: teaching [vocabulary @ maybe something like vocabulary]
+Classroom [management/behaviour/behavior @ classroom management]: for example, a tidying up song
+Social side: helping the [group/class @ a bit of group cohesion] feel together
+Content: a song about the [Vikings/Viking @ a song about the Vikings] or about autumn
+= pick
+? How often did many early years teachers use songs? @ more than once a day
+* more than once a day
+- once a day
+- once a week
+? What happened further up primary school? @ it became a lot less frequent
+- Songs became longer.
+* Most teachers used songs less often.
+- Teachers wrote their own songs.
+? When did language teachers use hello and goodbye songs? @ bookending the lessons
+- only on the first day of term
+* at the start and end of lessons
+- when children were tired
+? What did one teacher say about learning through songs? @ the words just go in your head
+* Words are learnt without effort.
+- Children forget the words quickly.
+- It works only for French.
+
+# trade-dolls
+= gap | Tariffs in US history
+Before 1860, tariffs made up about [90%/90/ninety/90 percent @ about 90% of tax income] of tax income
+Later the government introduced [income @ we introduce income taxes] taxes
+Trade protection reached a peak in the [1930s/1930's @ the 1930s]
+= pick
+? What did the US ask for when it cut its own tariffs? @ in exchange of tariff cuts
+- loans from other countries
+* lower tariffs in other countries
+- more workers from abroad
+? What happened to tariffs after World War II? @ they dramatically decreased
+* They fell a lot.
+- They stayed the same.
+- They rose slowly.
+? What happens when cheaper dolls can be imported? @ consumers are gonna buy more
+- Shops raise their prices.
+- Local producers make more dolls.
+* Consumers buy more dolls.
+? What are imports in this example? @ the difference between consumption and output
+- everything that consumers buy
+* what people buy minus what the country makes
+- the dolls that nobody buys
+? What does the speaker compare trade to? @ a form of technological progress
+* new technology
+- a race between countries
+- a kind of tax

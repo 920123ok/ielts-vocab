@@ -19,6 +19,8 @@ for (const [index, start] of ['today', 'read:文章庫', 'read:我的書', 'read
     page.on('popup', (popup) => void popup.close());
     // 只測自己的程式，外面的網站不連
     await page.route(/^https:/, (route) => route.abort());
+    // 按到同步會整頁去 Google 登入：回 204，瀏覽器就留在原頁繼續亂按
+    await page.route(/^https:\/\/accounts\.google\.com\//, (route) => route.fulfill({ status: 204 }));
     const [tab, shelf] = start.split(':');
     await page.goto(`./#/${tab}`);
     if (shelf) await page.getByText(shelf, { exact: true }).click();

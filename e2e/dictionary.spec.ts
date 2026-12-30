@@ -11,7 +11,7 @@ test('單字卡點開字典：有解釋和例句，點字典不會把卡翻回�
   const card = viewer.locator('.slider:not(.copy)');
   await expect(card.locator('.turning')).toHaveCount(0);
   expect(requests.filter((url) => url.includes('/dictionary/'))).toEqual([]); // 點開才抓
-  await card.getByText('英英字典和例句').click();
+  await card.getByText('英英字典').click();
   await expect(card.locator('.dictionary li').first()).toContainText(/lessen/);
   await card.locator('.dictionary li').first().click();
   await expect(card.locator('.face')).toHaveAttribute('data-open', 'true');
@@ -37,7 +37,8 @@ test('閱讀時查字典；片語查不到就分開查', async ({ page }) => {
   });
   await page.mouse.click(box!.x, box!.y);
   const sheet = reader.getByRole('region', { name: '單字解釋' });
-  await sheet.getByText('英英字典和例句').click();
+  const more = sheet.getByText('更多', { exact: true });
+  if (await more.isVisible()) await more.click();
   await sheet.getByRole('button', { name: 'walks', exact: true }).click();
   await expect(sheet.locator('.dictionary')).toContainText(/walking|foot/);
 });

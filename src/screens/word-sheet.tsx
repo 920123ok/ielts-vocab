@@ -35,6 +35,9 @@ interface Props {
   onRetry: () => void;
   onRedo: () => void;
   onClose: () => void;
+  wide: boolean;
+  /** 這裡已經畫過線。 */
+  marked: boolean;
   /** 畫線和筆記。 */
   children?: ComponentChildren;
 }
@@ -164,9 +167,11 @@ export function AddCard({ library, from, word, sentence, unit, note, access }: A
   );
 }
 
-export function WordSheet({ library, from, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose, children }: Props) {
+export function WordSheet({ library, from, selection, unit, term, level, note, state, consent, byGemini, onConsent, onRetry, onRedo, onClose, wide, marked, children }: Props) {
   const key = geminiKey.use();
   const word = selection.kind === 'word' ? selection.word : '';
+  /** 還沒有意思可看，就直接攤開字典。 */
+  const bare = !unit && !term && Boolean(note || !key);
   const access = consent && key ? { key, model: getPrefs().model } : null;
 
   return (
@@ -197,7 +202,7 @@ export function WordSheet({ library, from, selection, unit, term, level, note, s
             ) : note ? (
               <p class="gloss">這個字沒有註解。</p>
             ) : !key ? (
-              <p>到<a href="#/settings">設定</a>貼上 Gemini 金鑰，就能看這個字在句子裡的意思，難句也會標出來。</p>
+              <p class="gloss"><a href="#/settings">貼上 Gemini 金鑰</a>，顯示句中的意思</p>
             ) : !consent ? (
               <>
                 <p>要看註解，這本書你讀到的段落會傳給 Google 的 Gemini。免費版金鑰的內容，Google 會用來改進產品。</p>
@@ -229,9 +234,14 @@ export function WordSheet({ library, from, selection, unit, term, level, note, s
       {selection.kind === 'hard' && access && <AddPattern from={from} key={selection.sentence} library={library} hard={selection.hard} sentence={selection.sentence} access={access} />}
       {word && !unit && <LocalZh key={`local ${word}`} text={word} label="在這台裝置翻譯這個字" />}
       {word && <LocalZh key={selection.sentence} text={selection.sentence} label="翻譯這句" />}
-      {word && <Dictionary key={word} word={word} sentence={consent ? selection.sentence : undefined} start={Boolean(note && !unit)} />}
-      {word && <ChainButton word={word} />}
-      {children}
+      {word ? (
+        <details key={word} class="more" open={wide || bare || marked}>
+          <summary>更多</summary>
+          {children}
+          <ChainButton word={word} />
+          <Dictionary word={word} sentence={consent ? selection.sentence : undefined} start />
+        </details>
+      ) : children}
     </section>
   );
 }

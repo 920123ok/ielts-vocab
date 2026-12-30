@@ -407,6 +407,8 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
           selection={shown}
           unit={unit}
           term={term}
+          wide={wide}
+          marked={Boolean(lineHere)}
           level={shown.kind === 'word' && !/\s/.test(shown.word) ? (levelOf?.(shown.word) ?? undefined) : undefined}
           note={notes.get(shown.block)}
           state={states.get(shown.block)}
@@ -421,7 +423,7 @@ export function Reader({ library, text, onClose }: { library: ReadyLibrary; text
             <LineEditor key={lineHere.id} line={lineHere} onChange={(next) => change(lineHere.id, next)} onErase={() => erase(lineHere.id)} />
           ) : (
             <div class="line-row">
-              <span>這句畫線</span>
+              <span>畫線</span>
               <Colours onPick={(colour) => {
                 const { start, end } = shown.kind === 'hard' ? shown : sentenceAt(chapter!.blocks[shown.block]!.text, shown.start);
                 draw(chapterIndex, chapter!.blocks, [{ block: shown.block, start, end }], colour);

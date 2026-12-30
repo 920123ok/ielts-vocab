@@ -1,11 +1,40 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
-import { bandFor, mark, SECTIONS } from '../exam/answers';
-import { addPaper, listAttempts, listPapers, removePaper, type Attempt, type Paper } from '../exam/papers';
+import { bandFor, mark, QUESTIONS, SECTIONS } from '../exam/answers';
+import { addPaper, addWeb, listAttempts, listPapers, removePaper, type Attempt, type Paper } from '../exam/papers';
+import { grabber, readTest, unpack } from '../exam/web';
+import { takeGrabbed } from '../lib/shared';
+import { useWide } from '../lib/wide';
 import { isPicture } from '../read/open-file';
 import { importProblem } from './import-problem';
 
 type Room = typeof import('./exam-room').ExamRoom;
+
+/** 書籤：在考題網站按一下，整份就帶進來。 */
+function Bookmark() {
+  const wide = useWide();
+  const link = useRef<HTMLAnchorElement>(null);
+  const [copied, setCopied] = useState(false);
+  const code = grabber(new URL(import.meta.env.BASE_URL, location.href).href);
+  useEffect(() => link.current?.setAttribute('href', code), [wide]);
+  return (
+    <details class="bookmark">
+      <summary>從考題網站帶進來</summary>
+      {wide ? (
+        <p><a ref={link} class="button" onClick={(event) => event.preventDefault()}>存進雅思</a>　拖到書籤列。在考題頁按它，整份就進來。</p>
+      ) : (
+        <>
+          <button type="button" onClick={() => void navigator.clipboard.writeText(code).then(() => setCopied(true))}>{copied ? '已複製' : '複製書籤'}</button>
+          <ol>
+            <li>隨便加一個書籤，名稱改成「存進雅思」，網址貼上剛複製的。</li>
+            <li>在考題頁點網址列，輸入「存進雅思」，點那個書籤。</li>
+          </ol>
+        </>
+      )}
+      <p class="gloss">支援 <a href="https://ieltsonlinetests.com/ielts-exam-library" target="_blank" rel="noreferrer">ieltsonlinetests.com</a> 的閱讀和聽力。只存在這台裝置。</p>
+    </details>
+  );
+}
 
 /** 每次作答的結果，例如「閱讀 31 / 40，約 7 分」。 */
 export function summary({ section, answers, key, changed, finishedAt }: Attempt): string {
@@ -21,20 +50,40 @@ export function summary({ section, answers, key, changed, finishedAt }: Attempt)
 
 export function Papers({ library: { db } }: { library: ReadyLibrary }) {
   const [papers, setPapers] = useState<{ paper: Paper; last: Attempt | undefined }[] | null>(null);
+  const [best, setBest] = useState<{ count: number; top: number } | null>(null);
   const [open, setOpen] = useState<{ paper: Paper; Room: Room } | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
-  const refresh = async () => setPapers(await Promise.all((await listPapers(db)).map(async (paper) => ({ paper, last: (await listAttempts(db, paper.id))[0] }))));
-  useEffect(() => void refresh(), []);
+  const refresh = async () => {
+    const all = await Promise.all((await listPapers(db)).map(async (paper) => ({ paper, attempts: await listAttempts(db, paper.id) })));
+    setPapers(all.map(({ paper, attempts }) => ({ paper, last: attempts[0] })));
+    const scores = all.flatMap(({ attempts }) => attempts.filter(({ finishedAt }) => finishedAt).map(({ answers, key, changed }) => mark(answers, key, changed))).filter((marks) => marks.every((one) => one !== null)).map((marks) => marks.filter(Boolean).length);
+    setBest(scores.length ? { count: scores.length, top: Math.max(...scores) } : null);
+  };
+  useEffect(() => {
+    void refresh();
+    const hash = takeGrabbed();
+    if (!hash) return;
+    void (async () => {
+      const page = await unpack(hash);
+      const found = page && readTest(page);
+      if (!found) return setProblem('這一頁讀不到考題。請在考題頁按書籤，目前只支援 ieltsonlinetests.com。');
+      const paper = await addWeb(db, found, new Date());
+      await refresh();
+      await enter(paper);
+    })().catch((error: unknown) => {
+      console.error(error);
+      setProblem('沒有存下來，裝置的儲存空間可能不夠。');
+    });
+  }, []);
 
   // PDF 程式很大，打開題本才下載
   const enter = async (paper: Paper) => {
     setBusy(true);
     setProblem('');
     try {
-      const { ExamRoom } = await import('./exam-room');
-      setOpen({ paper, Room: ExamRoom });
+      setOpen({ paper, Room: paper.web ? (await import('./web-room')).WebRoom : (await import('./exam-room')).ExamRoom });
     } catch {
       setProblem('第一次打開題本要連網路，下載看 PDF 的程式。');
     } finally {
@@ -87,6 +136,8 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
         />
       </label>
       {problem && <p class="problem" role="alert">{problem}</p>}
+      <Bookmark />
+      {best && <p class="done-papers"><b>{best.count}</b> 份做完　最高 <b>{best.top}</b> / {QUESTIONS}</p>}
       <ul class="entries">
         {papers?.map(({ paper, last }) => (
           <li key={paper.id} class="entry">

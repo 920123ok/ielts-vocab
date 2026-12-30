@@ -1,5 +1,6 @@
 import type { Db } from '../db/db';
 import { QUESTIONS, SECTIONS, type Section } from './answers';
+import type { WebTest } from './web';
 
 /** 匯入的題本。 */
 export interface Paper {
@@ -12,11 +13,13 @@ export interface Paper {
   second?: number;
   /** 螢光筆：第幾頁畫了哪些線，座標是頁寬的千分之幾。 */
   ink?: Record<number, string[]>;
+  /** 從網站帶進來的，記原本的網址。 */
+  web?: string;
 }
 export interface PaperFile {
   id: string;
   paperId: string;
-  kind: 'pdf' | 'audio';
+  kind: 'pdf' | 'audio' | 'web';
   name: string;
   data: Blob;
 }
@@ -48,6 +51,18 @@ export async function addPaper(db: Db, pdf: File, now: Date): Promise<Paper> {
   return paper;
 }
 
+/** 同一個網址再帶一次就更新內容，作答紀錄留著。 */
+export async function addWeb(db: Db, { url, title, test }: { url: string; title: string; test: WebTest }, now: Date): Promise<Paper> {
+  const old = (await db.getAll('papers')).find(({ web }) => web === url);
+  const paper: Paper = old ?? { id: crypto.randomUUID(), title, addedAt: now, page: 1, web: url };
+  const tx = db.transaction(['papers', 'files'], 'readwrite');
+  void tx.objectStore('papers').put(paper);
+  void tx.objectStore('files').put({ id: paper.id, paperId: paper.id, kind: 'web', name: title, data: new Blob([JSON.stringify(test)]) });
+  await tx.done;
+  return paper;
+}
+export const getWeb = async (db: Db, paperId: string): Promise<WebTest> => JSON.parse(await (await db.get('files', paperId))!.data.text()) as WebTest;
+
 export async function addAudio(db: Db, paperId: string, files: readonly File[]): Promise<void> {
   const tx = db.transaction('files', 'readwrite');
   for (const file of files) void tx.store.put({ id: `${paperId}/${file.name}`, paperId, kind: 'audio', name: file.name, data: file });
@@ -69,11 +84,11 @@ export async function savePaper(db: Db, paper: Paper): Promise<void> {
   await tx.done;
 }
 
-export function startAttempt(paperId: string, section: Section, page: number, now: Date): Attempt {
+export function startAttempt(paperId: string, section: Section, page: number, now: Date, key?: string[]): Attempt {
   const blank = Array.from({ length: QUESTIONS }, () => '');
   return {
     id: crypto.randomUUID(), paperId, section, page, startedAt: now, endsAt: new Date(now.getTime() + SECTIONS[section].minutes * 60_000),
-    answers: blank, key: blank, changed: {},
+    answers: blank, key: key ?? blank, changed: {},
   };
 }
 /** 馬上 commit，存到一半關掉 app 也寫得進去。 */

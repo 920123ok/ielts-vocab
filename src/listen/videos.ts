@@ -45,7 +45,9 @@ export const isMedia = (file: File) => /^(audio|video)\//.test(file.type) || SOU
 const isSound = (name: string, type = '') => (type ? type.startsWith('audio/') : !FILM.test(name));
 const fresh = (title: string): Omit<Video, 'id'> => ({ title, lines: [], addedAt: new Date(), line: 0 });
 
-export const fromYouTube = (id: string): Video => ({ ...fresh('YouTube 影片'), id });
+/** 還不知道片名時先用這個，播放器回報片名後換掉。 */
+export const UNNAMED = 'YouTube 影片';
+export const fromYouTube = (id: string, title = UNNAMED): Video => ({ ...fresh(title), id });
 export const fromFile = (file: File): Video => ({ ...fresh(file.name.replace(/\.[^.]+$/, '')), id: crypto.randomUUID(), from: 'file', sound: isSound(file.name, file.type) });
 /** 這個 app 走 https，瀏覽器不讓它讀 http 的檔案。 */
 export const fromLink = (link: string, title = decodeURIComponent(new URL(link).pathname.split('/').pop() ?? '').replace(/\.[^.]+$/, '') || new URL(link).hostname): Video =>

@@ -3,7 +3,7 @@ import type { ReadyLibrary } from '../db/library';
 import { embedUrl, MediaPlayer, Player, type Playback, type PlayerEvents } from '../listen/player';
 import { lineAt, toArticle, type Line } from '../listen/transcript';
 import type { Group } from '../listen/quiz';
-import { mediaFile, saveVideo, type Video } from '../listen/videos';
+import { UNNAMED, mediaFile, saveVideo, type Video } from '../listen/videos';
 import { useAboveKeyboard } from '../lib/above-keyboard';
 import { useKeys } from '../lib/keys';
 import { resolveSwipe } from '../lib/swipe';
@@ -80,7 +80,7 @@ export function VideoRoom({ library, video: opened, quiz, onClose }: { library: 
         if (!single.current) setIndex(Math.max(0, lineAt(reading.current, time)));
       },
       onPlaying: setPlaying,
-      onTitle: (title) => title !== latest.current.title && save({ title }),
+      onTitle: (title) => latest.current.title === UNNAMED && save({ title }),
       onError: (code) => setMessage(from ? '這個檔案播不出來，換 MP3 或 MP4 試試。' : code === 101 || code === 150 ? '這支影片的作者不開放在其他網站播放，請換一支。' : 'YouTube 播不出這支影片。可能已經下架，或網址不對。'),
     };
     const own = from ? new MediaPlayer(media.current!, events) : new Player(frame.current!, events);

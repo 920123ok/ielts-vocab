@@ -242,3 +242,25 @@ test('網址或字幕不對會說清楚；字幕可以放進我的書', async ({
   await page.getByText('我的書', { exact: true }).click();
   await expect(page.getByRole('button', { name: /^Storm at Sea/ })).toBeVisible();
 });
+
+test('大學影片點了就播，片名用清單上的，下次在我的素材裡', async ({ page }) => {
+  await shelf(page);
+  await page.getByText('大學影片', { exact: true }).click();
+  const list = page.getByRole('list', { name: '大學影片' });
+  await expect(page.getByRole('list', { name: '聽力示範' })).toHaveCount(0);
+  await list.getByRole('button', { name: /The Science of Shampoo/ }).click();
+  const room = page.getByRole('dialog', { name: '聽力' });
+  await expect(room.locator('iframe')).toHaveAttribute('src', /embed\/g8GnaWJYhHw/);
+  await expect.poll(() => calls(page)).toBeDefined();
+  await page.waitForTimeout(500);
+  await room.getByRole('button', { name: '關閉' }).click();
+  await expect(page.getByRole('list', { name: '我的素材' }).getByRole('button', { name: /^The Science of Shampoo/ })).toBeVisible();
+});
+
+test('選主題時，大學影片也只剩那個主題', async ({ page }) => {
+  await shelf(page);
+  await page.getByText('文化', { exact: true }).click();
+  const list = page.getByRole('list', { name: '大學影片' });
+  await expect(list).toContainText('Law and Literature in Japan');
+  await expect(list).not.toContainText('The Science of Shampoo');
+});

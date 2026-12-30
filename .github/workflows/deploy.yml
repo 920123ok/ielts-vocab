@@ -12,8 +12,13 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # 模擬操作的測試最久，拆成四組同時跑，一項都不少
+  check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -25,12 +30,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        if: matrix.part == 1
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.part }}/4
+      # 上線的就是測過的那一份
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.part == 1
         with:
           path: dist
+
+  # 四組都過才算過
+  test:
+    if: always()
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.check.result }}" = success
 
   deploy:
     if: github.ref == 'refs/heads/main'

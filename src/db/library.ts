@@ -20,6 +20,11 @@ export type Library = { status: 'loading' | 'error' } | ReadyLibrary;
 const library = createStore<Library>({ status: 'loading' });
 let loading = false;
 
+export const currentDb = (): Db | null => {
+  const state = library.get();
+  return state.status === 'ready' ? state.db : null;
+};
+
 async function load(): Promise<void> {
   if (loading || library.get().status === 'ready') return;
   loading = true;
@@ -107,12 +112,18 @@ export async function addPatterns(cards: readonly Card[]): Promise<void> {
   library.set({ ...ready(), cards: await allCards(state.db) });
 }
 
+/** 資料庫被同步改過，重新讀出卡片和進度。 */
+export async function reload(): Promise<void> {
+  const { db } = ready();
+  const [cards, progress] = await Promise.all([allCards(db), db.getAll('progress')]);
+  library.set({ ...ready(), cards, progress: new Map(progress.map((item) => [item.cardId, item])) });
+}
+
 /** 把備份併進這台裝置，再重新讀出卡片和進度。 */
 export async function restoreBackup(input: string): Promise<{ cards: number; progress: number }> {
   const { db } = ready();
   const added = await importBackup(db, input);
-  const [cards, progress] = await Promise.all([allCards(db), db.getAll('progress')]);
-  library.set({ ...ready(), cards, progress: new Map(progress.map((item) => [item.cardId, item])) });
+  await reload();
   return added;
 }
 

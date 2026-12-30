@@ -89,7 +89,12 @@ export function Videos({ library }: { library: ReadyLibrary }) {
   const start = async (sample: Sample) => {
     setProblem('');
     try {
-      await add(videos?.find(({ id }) => id === sampleId(sample)) ?? (await openSample(sample)));
+      const before = videos?.find(({ id }) => id === sampleId(sample));
+      if (before?.lines.length) return await add(before);
+      const video = await openSample(sample);
+      // 另一台做過的，只有成績先過來
+      if (before) await saveVideo(db, { ...video, ...(before.quiz && { quiz: before.quiz }) });
+      await add(video);
     } catch (error) {
       console.error(error);
       setProblem('這一段還沒存到這台裝置。連上網路後再打開。');

@@ -1,3 +1,5 @@
+import { allDays } from '../sync/records';
+import { useSync } from '../sync/sync';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLibrary, type ReadyLibrary } from '../db/library';
 import { useNow } from '../lib/now';
@@ -258,17 +260,18 @@ function Report({ library, days, logs }: { library: ReadyLibrary; days: StudyDay
 export function Stats() {
   const library = useLibrary();
   const db = library.status === 'ready' ? library.db : null;
+  const { version } = useSync();
   const [data, setData] = useState<{ days: StudyDay[]; logs: ReviewLog[] } | 'error'>();
   useEffect(() => {
     if (!db) return;
-    Promise.all([db.getAll('days'), db.getAll('logs')]).then(
+    Promise.all([allDays(db), db.getAll('logs')]).then(
       ([days, logs]) => setData({ days, logs }),
       (error) => {
         console.error(error);
         setData('error');
       },
     );
-  }, [db]);
+  }, [db, version]);
 
   return (
     <div class="stats">

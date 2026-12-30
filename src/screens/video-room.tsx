@@ -189,7 +189,7 @@ export function VideoRoom({ library, video: opened, quiz, part, script, onClose 
           setVideo(next);
         }} onLines={(lines, heardTo) => save({ lines, ...(heardTo === undefined ? {} : { heardTo }) }, heardTo === undefined)} />}
         {!line ? null : mode === 'quiz' ? (
-          <Quiz part={part} groups={quiz!} lines={lines} saved={video.quiz} onSave={(next) => save({ quiz: next })} onHear={(at) => play(at, true)} />
+          <Quiz part={part} groups={quiz!} lines={lines} saved={video.quiz} onSave={(next) => save({ quiz: { ...next, at: Date.now() } })} onHear={(at) => play(at, true)} />
         ) : mode === 'dictate' ? (
           <Dictation key={index} text={line.text} last={last} onReplay={() => play(index)} onDone={() => setDone(new Set([...done, index]))} onNext={() => step(1)} />
         ) : mode === 'shadow' ? (

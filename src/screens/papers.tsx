@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
 import { bandFor, mark, QUESTIONS, SECTIONS } from '../exam/answers';
-import { addPaper, addWeb, listAttempts, listPapers, removePaper, type Attempt, type Paper } from '../exam/papers';
+import { addPaper, addWeb, listAttempts, isAway, listPapers, removePaper, type Attempt, type Paper } from '../exam/papers';
 import { download, OFFICIAL, type Official } from '../exam/official';
 import { grabber, readTest, unpack } from '../exam/web';
 import { takeGrabbed } from '../lib/shared';
 import { useWide } from '../lib/wide';
 import { isPicture } from '../read/open-file';
+import { useSync } from '../sync/sync';
 import { importProblem } from './import-problem';
 
 type Room = typeof import('./exam-room').ExamRoom;
@@ -32,7 +33,7 @@ function Bookmark() {
           </ol>
         </>
       )}
-      <p class="gloss">支援 <a href="https://ieltsonlinetests.com/ielts-exam-library" target="_blank" rel="noreferrer">ieltsonlinetests.com</a> 的閱讀和聽力。只存在這台裝置。</p>
+      <p class="gloss">支援 <a href="https://ieltsonlinetests.com/ielts-exam-library" target="_blank" rel="noreferrer">ieltsonlinetests.com</a> 的閱讀和聽力。內容只存在這台裝置。</p>
     </details>
   );
 }
@@ -62,6 +63,8 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
     const scores = all.flatMap(({ attempts }) => attempts.filter(({ finishedAt }) => finishedAt).map(({ answers, key, changed }) => mark(answers, key, changed))).filter((marks) => marks.every((one) => one !== null)).map((marks) => marks.filter(Boolean).length);
     setBest(scores.length ? { count: scores.length, top: Math.max(...scores) } : null);
   };
+  const { version } = useSync();
+  useEffect(() => void (version && refresh()), [version]);
   useEffect(() => {
     void refresh();
     const hash = takeGrabbed();
@@ -80,7 +83,14 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
   }, []);
 
   // PDF 程式很大，打開題本才下載
-  const enter = async (paper: Paper) => {
+  const enter = async (paper: Paper): Promise<void> => {
+    // 成績從另一台同步過來，內容還沒有
+    if (await isAway(db, paper.id)) {
+      const official = OFFICIAL.find(({ pdf }) => pdf === paper.from);
+      if (official) return get(official);
+      if (paper.web) window.open(paper.web, '_blank', 'noopener');
+      return setProblem(paper.web ? '這份在另一台做的。在打開的考題頁按「存進雅思」，內容就會接上成績。' : '這份的 PDF 在另一台。在這裡匯入同一個檔案，就會接上成績。');
+    }
     setBusy(true);
     setProblem('');
     try {
@@ -105,7 +115,7 @@ export function Papers({ library: { db } }: { library: ReadyLibrary }) {
     }
   };
 
-  const get = async (official: Official) => {
+  const get = async (official: Official): Promise<void> => {
     setBusy(true);
     setProblem('');
     try {

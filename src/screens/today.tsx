@@ -10,6 +10,7 @@ import { buildQueue } from '../study/queue';
 import { NextUp } from './next-up';
 import { CalendarButton } from './calendar-button';
 import { Review } from './review';
+import { SyncNudge } from './sync';
 
 const PREVIEW = 24;
 
@@ -60,6 +61,7 @@ export function Today() {
           </>
         )}
       </div>
+      <SyncNudge />
       {cards.length === 0 && !reviewing && <NextUp library={library} />}
       {plan && (
         <div class="exam">

@@ -42,6 +42,8 @@ export interface Group {
 export interface QuizAnswers {
   answers: string[];
   done: boolean;
+  /** 最後一次改動的時間。 */
+  at?: number;
 }
 
 const GAP = /^(.*)\[(.+?) @ (.+?)\](.*)$/;

@@ -113,7 +113,7 @@ interface AddProps {
   access: Access | null;
 }
 
-function AddCard({ library, from, word, sentence, unit, note, access }: AddProps) {
+export function AddCard({ library, from, word, sentence, unit, note, access }: AddProps) {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState<{ card: Card; isNew: boolean } | null>(null);
   const here = useStillHere();

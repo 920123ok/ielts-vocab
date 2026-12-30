@@ -1,49 +1,109 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ReadyLibrary } from '../db/library';
+import { episodesOf, findShows, showId, type Episode, type Show } from '../listen/podcasts';
 import { parseTranscript, videoId } from '../listen/transcript';
-import { listVideos, removeVideo, saveVideo, type Video } from '../listen/videos';
+import { fromFile, fromLink, fromYouTube, isCaptions, isMedia, listVideos, removeVideo, saveVideo, type Video } from '../listen/videos';
+import { takeShared } from '../lib/shared';
 import { VideoRoom } from './video-room';
 
-export function Videos({ library: { db } }: { library: ReadyLibrary }) {
-  const [videos, setVideos] = useState<Video[]>([]);
+const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
+
+export function Videos({ library }: { library: ReadyLibrary }) {
+  const { db } = library;
+  const [videos, setVideos] = useState<Video[] | null>(null);
   const [open, setOpen] = useState<Video | null>(null);
   const [link, setLink] = useState('');
-  const [captions, setCaptions] = useState('');
+  const [shows, setShows] = useState<Show[] | null>(null);
+  const [show, setShow] = useState<{ name: string; episodes: Episode[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
   const [problem, setProblem] = useState('');
   const form = useRef<HTMLDialogElement>(null);
   const refresh = async () => setVideos(await listVideos(db));
-  useEffect(() => void refresh(), []);
 
-  const add = async () => {
-    const id = videoId(link);
-    if (!id) return setProblem('這不是 YouTube 影片的網址。');
-    const lines = parseTranscript(captions);
-    if (lines.length === 0) return setProblem('字幕裡找不到時間。複製時要連 0:05 這種時間一起複製。');
-    const video: Video = { id, title: 'YouTube 影片', lines, addedAt: new Date(), line: 0 };
+  /** 存下來就直接打開；同一支影片已經有了就接著練。 */
+  const add = async (video: Video, file?: Blob) => {
     try {
-      await saveVideo(db, video);
+      const own = await db.get('videos', video.id);
+      if (!own) await saveVideo(db, video, file);
+      form.current?.close();
+      setLink('');
+      setShows(null);
+      setShow(null);
+      setProblem('');
+      setOpen(own ?? video);
+      await refresh();
     } catch (error) {
       console.error(error);
-      return setProblem('沒有存下來，裝置的儲存空間可能不夠。');
+      setProblem('沒有存下來，裝置的儲存空間可能不夠。');
     }
-    form.current?.close();
-    setLink('');
-    setCaptions('');
+  };
+  const addFiles = async (files: readonly File[]) => {
+    const media = files.find(isMedia);
+    const captions = files.find((file) => !isMedia(file) && isCaptions(file));
+    if (!media) return setProblem('請選音檔或影片，例如 MP3、M4A、MP4。');
+    await add({ ...fromFile(media), lines: captions ? parseTranscript(await captions.text()) : [] }, media);
+  };
+  const look = async (work: () => Promise<void>) => {
+    setBusy(true);
     setProblem('');
-    await refresh();
-    setOpen(video);
+    try {
+      await work();
+    } catch (error) {
+      console.error(error);
+      setProblem('連不到 Podcast 目錄，請檢查網路。');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const openShow = (id: number, name: string) => look(async () => {
+    const episodes = await episodesOf(id);
+    if (episodes.length) setShow({ name, episodes });
+    else setProblem('這個節目沒有可以播放的集數。');
+  });
+  const go = async (text: string) => {
+    const youtube = videoId(text);
+    if (youtube && (isLink(text) || text.includes('/'))) return add(fromYouTube(youtube));
+    const podcast = showId(text);
+    if (podcast) return openShow(podcast, 'Podcast');
+    if (isLink(text)) return /(^|\.)(youtube|spotify|netflix)\.com$/.test(new URL(text.trim()).hostname) ? setProblem('這個網址沒有單一影片或音檔。') : add(fromLink(text.trim()));
+    return look(async () => {
+      const found = await findShows(text.trim());
+      setShows(found);
+      if (!found.length) setProblem('找不到這個節目。');
+    });
   };
 
+  useEffect(() => {
+    void refresh();
+    const shared = takeShared();
+    if (!shared) return;
+    form.current?.showModal();
+    setLink(shared);
+    void go(shared);
+  }, []);
+
   return (
-    <>
-      <p class="lead">貼上 YouTube 影片和字幕，點哪一句就重聽哪一句，也可以聽寫。</p>
-      <button type="button" class="button" onClick={() => form.current?.showModal()}>加入影片</button>
+    <div
+      class="drop"
+      data-over={over}
+      onDragOver={(event) => { if (event.dataTransfer?.types.includes('Files')) { event.preventDefault(); setOver(true); } }}
+      onDragLeave={({ currentTarget, relatedTarget }) => { if (!currentTarget.contains(relatedTarget as Node | null)) setOver(false); }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setOver(false);
+        void addFiles([...(event.dataTransfer?.files ?? [])]);
+      }}
+    >
+      <button type="button" class="button" onClick={() => { setProblem(''); form.current?.showModal(); }}>加入素材</button>
+      {problem && !form.current?.open && <p class="problem" role="alert">{problem}</p>}
+      {videos?.length === 0 && <p class="lead">YouTube、Podcast、自己的音檔和影片都能練。</p>}
       <ul class="entries">
-        {videos.map((video) => (
+        {videos?.map((video) => (
           <li key={video.id} class="entry">
             <button type="button" class="row" onClick={() => setOpen(video)}>
               <span class="essay-name" lang="en">{video.title}</span>
-              <span class="gloss">第 {video.line + 1} 句，共 {video.lines.length} 句</span>
+              <span class="gloss">{video.lines.length ? `第 ${video.line + 1} 句，共 ${video.lines.length} 句` : '還沒有字幕'}</span>
             </button>
             <button
               type="button"
@@ -60,46 +120,43 @@ export function Videos({ library: { db } }: { library: ReadyLibrary }) {
           </li>
         ))}
       </ul>
-      <p class="gloss">影片由 YouTube 官方播放器播放，要連網路。字幕只存在這台裝置，會包含在備份檔裡。</p>
 
-      <dialog ref={form} class="quick" aria-label="加入影片">
-        <form
-          class="quick-body paste"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void add();
-          }}
-        >
-          <label for="video-link">影片網址</label>
-          <input id="video-link" type="text" inputmode="url" autocomplete="off" value={link} onInput={(event) => setLink(event.currentTarget.value)} />
-          <label for="captions">字幕</label>
-          <p class="gloss">在電腦上打開影片，展開下面的說明，按「顯示轉錄稿」，把時間和文字一起選取、複製，貼到這裡。也可以選 SRT 或 VTT 檔。</p>
-          <textarea id="captions" lang="en" rows={8} placeholder={'0:00\nThe sea was calm\n0:03\nthat morning.'} value={captions} onInput={(event) => setCaptions(event.currentTarget.value)} />
-          <label class="button plain">
-            選字幕檔
-            <input
-              type="file"
-              class="hidden"
-              accept=".srt,.vtt,.txt,text/vtt,text/plain"
-              onChange={async (event) => {
-                const input = event.currentTarget;
-                const file = input.files?.[0];
-                if (file) setCaptions(await file.text());
-                input.value = '';
-              }}
-            />
-          </label>
+      <dialog ref={form} class="quick source" aria-label="加入素材">
+        <form class="quick-body" onSubmit={(event) => { event.preventDefault(); setShow(null); if (link.trim()) void go(link); }}>
+          <input type="text" aria-label="貼網址，或搜尋 Podcast" placeholder="貼網址，或搜尋 Podcast" autocomplete="off" enterkeyhint="go" value={link} onInput={({ currentTarget }) => { setLink(currentTarget.value); setProblem(''); }} />
           {problem && <p class="problem" role="alert">{problem}</p>}
-          <div>
+          {busy ? <p class="lead" role="status">找尋中</p> : show ? (
+            <>
+              <button type="button" class="quiet" onClick={() => setShow(null)}>{shows ? '返回' : '清除'}</button>
+              <ul class="results" aria-label={show.name}>
+                {show.episodes.map((episode) => (
+                  <li key={episode.id}><button type="button" onClick={() => void add(fromLink(episode.link, episode.name))}><span lang="en">{episode.name}</span><small>{episode.date.toLocaleDateString('zh-TW')}{episode.minutes > 0 && `，${episode.minutes} 分鐘`}</small></button></li>
+                ))}
+              </ul>
+            </>
+          ) : shows?.length ? (
+            <ul class="results" aria-label="節目">
+              {shows.map((one) => (
+                <li key={one.id}><button type="button" onClick={() => void openShow(one.id, one.name)}>{one.art && <img src={one.art} alt="" width={48} height={48} />}<span lang="en">{one.name}</span><small lang="en">{one.by}</small></button></li>
+              ))}
+            </ul>
+          ) : (
+            <label class="pick-file">
+              <b>選檔案</b>
+              <small>音檔、影片都可以，字幕檔能一起選</small>
+              <input type="file" class="hidden" multiple accept="audio/*,video/*,.mkv,.srt,.vtt,.lrc,.ass,.ssa" onChange={({ currentTarget }) => { const files = [...(currentTarget.files ?? [])]; currentTarget.value = ''; if (files.length) void addFiles(files); }} />
+            </label>
+          )}
+          <div class="source-end">
             <button type="button" class="quiet" onClick={() => form.current?.close()}>取消</button>
-            <button type="submit" disabled={!link.trim() || !captions.trim()}>開始聽</button>
+            <button type="submit" disabled={!link.trim() || busy}>{isLink(link) || videoId(link) ? '加入' : '搜尋'}</button>
           </div>
         </form>
       </dialog>
       {open && (
         <VideoRoom
           key={open.id}
-          db={db}
+          library={library}
           video={open}
           onClose={() => {
             setOpen(null);
@@ -107,6 +164,6 @@ export function Videos({ library: { db } }: { library: ReadyLibrary }) {
           }}
         />
       )}
-    </>
+    </div>
   );
 }

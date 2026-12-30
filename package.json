@@ -20,6 +20,7 @@
     "@fontsource-variable/lora": "^6.0.1",
     "@fontsource-variable/newsreader": "^6.0.2",
     "@fontsource-variable/nunito": "^6.0.1",
+    "@huggingface/transformers": "^4.4.0",
     "canvas-confetti": "^1.9.4",
     "cuelume": "^0.2.10",
     "fflate": "^0.8.4",

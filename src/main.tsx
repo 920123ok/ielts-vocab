@@ -3,8 +3,10 @@ import { App } from './app';
 import { feelTaps } from './lib/feel';
 import { applyLook } from './lib/look';
 import { getPrefs } from './lib/prefs';
+import { receiveShared } from './lib/shared';
 import './styles.css';
 
+receiveShared();
 const look = () => applyLook(getPrefs().look);
 look();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', look);

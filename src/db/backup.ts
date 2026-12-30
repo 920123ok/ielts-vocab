@@ -77,10 +77,11 @@ const BACKUP = shape({
   })),
   // 舊的備份檔沒有畫線、影片和作文
   lines: optional(list(shape({ id: text, text, chapter: number, block: number, start: number, end: number, quote: text, colour: oneOf(1, 2, 3), shape: optional(oneOf('mark', 'under', 'wave')), note: text, at: date }))),
-  videos: optional(list(shape({
-    id: (value) => text(value) && videoId(value as string) === value, title: text, addedAt: date, line: number,
-    lines: (value) => list(shape({ at: number, end: (end) => end === null || number(end), text }))(value) && (value as unknown[]).length > 0,
-  }))),
+  videos: optional(list((value) => shape({
+    id: text, title: text, addedAt: date, line: number, sound: optional(flag), heardTo: optional(number),
+    from: optional((from) => from === 'file' || (text(from) && /^https:\/\//.test(from as string))),
+    lines: list(shape({ at: number, end: (end) => end === null || number(end), text })),
+  })(value) && ((value as Video).from !== undefined || videoId((value as Video).id) === (value as Video).id))),
   essays: optional(list(shape({
     id: text, task: oneOf(1, 2), prompt: text, text, startedAt: date, updatedAt: date, seconds: number,
     review: optional(shape({ at: date, scores: list(shape({ band: number, note: text })), fixes: list(shape({ from: text, to: text, why: text })), next: text })),
@@ -167,7 +168,7 @@ export async function importBackup(db: Db, input: string): Promise<{ cards: numb
     if (!own || own.at < item.at) void lines.put(item);
   }
   const videos = tx.objectStore('videos');
-  for (const item of backup.videos ?? []) if (!(await videos.get(item.id))) void videos.put({ ...item, line: Math.min(item.lines.length - 1, Math.max(0, Math.trunc(item.line))) });
+  for (const item of backup.videos ?? []) if (!(await videos.get(item.id))) void videos.put({ ...item, line: Math.max(0, Math.min(item.lines.length - 1, Math.trunc(item.line))) });
   const chapters = tx.objectStore('chapters');
   for (const [key, chapter] of backup.chapters) if ((await chapters.getKey(key)) === undefined) void chapters.put(chapter, key);
   const notes = tx.objectStore('notes');

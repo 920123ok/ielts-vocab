@@ -1,152 +1,232 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { Db } from '../db/db';
-import { embedUrl, Player } from '../listen/player';
-import { compare, lineAt, toArticle } from '../listen/transcript';
-import { saveVideo, type Video } from '../listen/videos';
+import type { ReadyLibrary } from '../db/library';
+import { embedUrl, MediaPlayer, Player, type Playback, type PlayerEvents } from '../listen/player';
+import { lineAt, toArticle, type Line } from '../listen/transcript';
+import { mediaFile, saveVideo, type Video } from '../listen/videos';
+import { useKeys } from '../lib/keys';
+import { resolveSwipe } from '../lib/swipe';
 import { addText } from '../read/shelf';
 import { useStudyTime } from '../study/use-study-time';
+import { Dictation } from './dictation';
+import { Icon } from './dock-icon';
+import { GetLines } from './get-lines';
+import { Shadowing } from './shadowing';
+import { WordPeek } from './word-peek';
 
+const MODES = [['watch', '聽'], ['dictate', '聽寫'], ['shadow', '跟讀']] as const;
+type Mode = (typeof MODES)[number][0];
 const RATES = [1, 0.75, 0.5, 1.25];
 const clock = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 
-export function VideoRoom({ db, video: opened, onClose }: { db: Db; video: Video; onClose: () => void }) {
+/** 電腦：左邊影片，右邊逐字稿，全程用鍵盤。手機：像歌詞一樣只放大這一句，拇指操作，左右滑換句。 */
+export function VideoRoom({ library, video: opened, onClose }: { library: ReadyLibrary; video: Video; onClose: () => void }) {
+  const { db } = library;
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const player = useRef<Player | null>(null);
+  const media = useRef<HTMLVideoElement>(null);
+  const player = useRef<Playback | null>(null);
+  const [video, setVideo] = useState(opened);
   const [index, setIndex] = useState(opened.line);
   const [playing, setPlaying] = useState(false);
-  const [mode, setMode] = useState<'watch' | 'dictate'>('watch');
+  const [mode, setMode] = useState<Mode>('watch');
   const [loop, setLoop] = useState(false);
   const [rate, setRate] = useState(1);
-  const [heard, setHeard] = useState('');
-  const [checked, setChecked] = useState(false);
+  /** 字幕先蓋著，聽完再看。 */
+  const [veiled, setVeiled] = useState(false);
+  const [lifted, setLifted] = useState(-1);
+  /** 手機上打開整份逐字稿；電腦一直都在。 */
+  const [listOpen, setListOpen] = useState(false);
+  /** 聽寫過的句子，逐字稿才顯示。 */
+  const [done, setDone] = useState<ReadonlySet<number>>(new Set());
+  const [peek, setPeek] = useState<{ word: string; sentence: string } | null>(null);
   const [message, setMessage] = useState('');
+  /** 檔案不在這台裝置上，例如從另一台還原的備份。 */
+  const [lost, setLost] = useState(false);
+  const started = useRef(false);
+  const touch = useRef<{ x: number; y: number; at: number } | null>(null);
   const latest = useRef(opened);
   // 播放器的回報從外面進來，要看得到最新的狀態
   const single = useRef(false);
-  single.current = mode === 'dictate' || loop;
+  single.current = mode !== 'watch' || loop;
   useStudyTime(db, 'practice');
-  const { lines } = opened;
-  const line = lines[index]!;
+  const { lines } = video;
+  const line: Line | undefined = lines[index];
+  const reading = useRef(lines);
+  reading.current = lines;
+  const last = index >= lines.length - 1;
 
-  const save = (more: Partial<Video>) => {
+  const save = (more: Partial<Video>, complete = false) => {
     latest.current = { ...latest.current, ...more };
+    if (complete) delete latest.current.heardTo;
+    setVideo(latest.current);
     saveVideo(db, latest.current).catch(console.error);
   };
 
   useLayoutEffect(() => {
     dialog.current?.showModal();
     dialog.current?.focus();
-    const own = new Player(frame.current!, {
+  }, []);
+  useLayoutEffect(() => {
+    const { from } = latest.current;
+    const events: PlayerEvents = {
       onTime: (time) => {
         // 只練一句時，停在那一句
-        if (!single.current) setIndex(Math.max(0, lineAt(lines, time)));
+        if (!single.current) setIndex(Math.max(0, lineAt(reading.current, time)));
       },
       onPlaying: setPlaying,
       onTitle: (title) => title !== latest.current.title && save({ title }),
-      onError: (code) => setMessage(code === 101 || code === 150 ? '這支影片的作者不開放在其他網站播放，請換一支。' : 'YouTube 播不出這支影片。可能已經下架，或網址不對。'),
-    });
+      onError: (code) => setMessage(from ? '這個檔案播不出來，換 MP3 或 MP4 試試。' : code === 101 || code === 150 ? '這支影片的作者不開放在其他網站播放，請換一支。' : 'YouTube 播不出這支影片。可能已經下架，或網址不對。'),
+    };
+    const own = from ? new MediaPlayer(media.current!, events) : new Player(frame.current!, events);
     player.current = own;
-    frame.current!.src = embedUrl(opened.id);
-    return () => own.destroy();
-  }, []);
-  useEffect(() => {
-    save({ line: index });
-    dialog.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [index, mode]);
+    let url = '';
+    let gone = false;
+    if (!from) frame.current!.src = embedUrl(opened.id);
+    else if (from !== 'file') media.current!.src = from;
+    else void mediaFile(db, opened.id).then((file) => {
+      if (gone) return;
+      if (!file) return setLost(true);
+      setLost(false);
+      media.current!.src = url = URL.createObjectURL(file);
+    });
+    return () => {
+      gone = true;
+      own.destroy();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [video.from]);
+  useEffect(() => save({ line: index }), [index]);
+  useEffect(() => dialog.current?.querySelector('.transcript [aria-current="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), [index, mode, listOpen]);
 
   const play = (at: number, one = single.current, repeat = loop && mode === 'watch') => {
-    const target = lines[at]!;
+    const target = lines[at];
+    if (!target) return;
+    started.current = true;
     setIndex(at);
     player.current?.play(target.at, one ? target.end : null, repeat);
   };
-  const go = (at: number) => {
-    setHeard('');
-    setChecked(false);
-    play(at);
+  const step = (by: 1 | -1) => {
+    if (lines[index + by]) play(index + by);
   };
-  const result = checked ? compare(heard, line.text) : [];
+  const toggle = () => {
+    if (playing) player.current?.pause();
+    else if (started.current && mode === 'watch' && !loop) player.current?.resume();
+    else play(index);
+  };
+  const toggleLoop = () => {
+    setLoop(!loop);
+    play(index, !loop, !loop);
+  };
+  const change = (next: Mode) => {
+    player.current?.pause();
+    setMode(next);
+    setPeek(null);
+    setListOpen(false);
+  };
+
+  useKeys((event) => {
+    const key = event.key.toLowerCase();
+    // 焦點留在點過的句子上時，空白鍵還是播放和暫停
+    if (key === ' ') toggle();
+    else if (key === 'arrowleft') step(-1);
+    else if (key === 'arrowright') step(1);
+    else if (key === 'r') play(index);
+    else if (key === 'l' && mode === 'watch') toggleLoop();
+    else if (key === 'h' && mode !== 'dictate') setVeiled(!veiled);
+    else return;
+    event.preventDefault();
+  });
+
+  const hidden = veiled && lifted !== index;
+  const now = line && (
+    <p class="now" lang="en" data-veiled={hidden} onClick={() => hidden && setLifted(index)}>
+      {line.text.split(' ').map((text, at) => {
+        const word = text.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+        return [word && !hidden ? <button key={at} type="button" onClick={() => { player.current?.pause(); setPeek({ word: word.toLowerCase(), sentence: line.text }); }}>{text}</button> : <span key={at}>{text}</span>, ' '];
+      })}
+    </p>
+  );
+  const listed = (at: number) => mode !== 'dictate' || done.has(at);
 
   return (
-    <dialog ref={dialog} tabindex={-1} class="video" aria-label="聽力" onClose={onClose}>
+    <dialog ref={dialog} tabindex={-1} class="video" data-empty={!line} aria-label="聽力" data-list={listOpen} onClose={onClose}>
       <header>
-        <fieldset class="segmented" aria-label="練法">
-          {([['watch', '看字幕'], ['dictate', '聽寫']] as const).map(([id, name]) => (
-            <label key={id}>
-              <input
-                type="radio" name="listen-mode" class="hidden" checked={mode === id}
-                onChange={() => {
-                  player.current?.pause();
-                  setMode(id);
-                  setHeard('');
-                  setChecked(false);
-                }}
-              />
-              {name}
-            </label>
-          ))}
-        </fieldset>
+        {line && <fieldset class="segmented" aria-label="練法">
+          {MODES.map(([id, name]) => <label key={id}><input type="radio" name="listen-mode" class="hidden" checked={mode === id} onChange={() => change(id)} />{name}</label>)}
+        </fieldset>}
+        <p class="title" lang="en">{video.title}</p>
+        {line && <span class="count">{index + 1} / {lines.length}</span>}
         <button type="button" class="quiet" onClick={() => dialog.current?.close()}>關閉</button>
       </header>
-      <iframe ref={frame} title="YouTube 影片" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowFullScreen />
-      <div class="lines">
+      {video.from ? (
+        <video ref={media} controls playsinline preload="metadata" aria-label={video.title} data-sound={video.sound} />
+      ) : (
+        <iframe ref={frame} title="YouTube 影片" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowFullScreen />
+      )}
+      <progress aria-label="練到哪裡" value={line ? index + 1 : 0} max={Math.max(1, lines.length)} />
+      <div
+        class="stage-line"
+        onTouchStart={({ touches: [first] }) => void (touch.current = first ? { x: first.clientX, y: first.clientY, at: Date.now() } : null)}
+        onTouchEnd={({ changedTouches: [end], currentTarget }) => {
+          const from = touch.current;
+          if (!from || !end || Math.abs(end.clientY - from.y) > Math.abs(end.clientX - from.x)) return;
+          const swipe = resolveSwipe(end.clientX - from.x, Date.now() - from.at, currentTarget.clientWidth);
+          if (swipe !== 'stay') step(swipe === 'next' ? 1 : -1);
+        }}
+      >
         {message && <p class="problem" role="alert">{message}</p>}
-        {mode === 'watch' ? (
-          <>
-            <ol>
-              {lines.map((one, at) => (
-                <li key={at}>
-                  <button type="button" aria-current={at === index} onClick={() => play(at)}><span>{clock(one.at)}</span><span lang="en">{one.text}</span></button>
-                </li>
-              ))}
-            </ol>
-            <button
-              type="button"
-              class="quiet"
-              onClick={() => void addText(db, toArticle(latest.current.title, lines), new Date()).then(() => setMessage('字幕已放進「我的書」，可以點單字查意思、加進單字卡。'), () => setMessage('沒有存下來，裝置的儲存空間可能不夠。'))}
-            >
-              把字幕放進「我的書」
-            </button>
-          </>
+        {(!line || video.heardTo !== undefined || lost) && <GetLines key={video.from} db={db} video={video} lost={lost} onFile={async (file) => {
+          const next: Video = { ...latest.current, from: 'file' };
+          await saveVideo(db, next, file);
+          setMessage('');
+          latest.current = next;
+          setVideo(next);
+        }} onLines={(lines, heardTo) => save({ lines, ...(heardTo === undefined ? {} : { heardTo }) }, heardTo === undefined)} />}
+        {!line ? null : mode === 'dictate' ? (
+          <Dictation key={index} text={line.text} last={last} onReplay={() => play(index)} onDone={() => setDone(new Set([...done, index]))} onNext={() => step(1)} />
+        ) : mode === 'shadow' ? (
+          <Shadowing key={index} seconds={line.end === null ? null : line.end - line.at} onOriginal={() => play(index)} onQuiet={() => player.current?.pause()}>{now}</Shadowing>
         ) : (
-          <form
-            class="dictate"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (checked) go(Math.min(lines.length - 1, index + 1));
-              else setChecked(true);
-            }}
-          >
-            <p class="gloss">第 {index + 1} 句，共 {lines.length} 句，{line.text.split(' ').length} 個字</p>
-            {checked ? (
-              <>
-                <p class="right-line" lang="en" role="status">{result.map(({ text, right }, at) => <>{right ? text : <mark key={at}>{text}</mark>} </>)}</p>
-                <p class="gloss">聽對 {result.filter(({ right }) => right).length} / {result.length} 個字{heard.trim() && <>，你寫的是：<span lang="en">{heard}</span></>}</p>
-                <button type="submit" disabled={index === lines.length - 1}>下一句</button>
-              </>
-            ) : (
-              <>
-                <textarea
-                  lang="en" rows={3} aria-label="寫下聽到的句子" placeholder="按「重聽」，把聽到的寫下來" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck={false} value={heard}
-                  onInput={(event) => setHeard(event.currentTarget.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter' || event.isComposing) return;
-                    event.preventDefault();
-                    setChecked(true);
-                  }}
-                />
-                <button type="submit">{heard.trim() ? '對答案' : '看答案'}</button>
-              </>
-            )}
-          </form>
+          <div class="lyrics">
+            <p lang="en" aria-hidden="true" data-veiled={veiled}>{lines[index - 1]?.text}</p>
+            {now}
+            <p lang="en" aria-hidden="true" data-veiled={veiled}>{lines[index + 1]?.text}</p>
+          </div>
         )}
       </div>
-      <footer>
-        <button type="button" aria-label="上一句" disabled={index === 0} onClick={() => go(index - 1)}>‹</button>
-        <button type="button" onClick={() => (playing && mode === 'watch' ? player.current?.pause() : play(index))}>{playing && mode === 'watch' ? '暫停' : mode === 'watch' ? '播放' : '重聽'}</button>
-        <button type="button" aria-label="下一句" disabled={index === lines.length - 1} onClick={() => go(index + 1)}>›</button>
+      {line && <section class="transcript" aria-label="逐字稿">
+        <ol>
+          {lines.map((one, at) => (
+            <li key={at}>
+              <button type="button" aria-current={at === index} aria-label={listed(at) ? undefined : `第 ${at + 1} 句`} onClick={() => play(at)}>
+                <span>{clock(one.at)}</span>
+                {listed(at) ? <span lang="en" data-veiled={veiled && at !== lifted}>{one.text}</span> : <span class="masked" aria-hidden="true" style={{ width: `${Math.min(92, one.text.length * 1.6)}%` }} />}
+              </button>
+            </li>
+          ))}
+        </ol>
+        {mode !== 'dictate' && (
+          <button
+            type="button"
+            class="quiet"
+            onClick={() => void addText(db, toArticle(video.title, lines), new Date()).then(() => setMessage('已放進「我的書」。'), () => setMessage('沒有存下來，裝置的儲存空間可能不夠。'))}
+          >
+            放進「我的書」
+          </button>
+        )}
+      </section>}
+      {line && <footer class="dock">
+        {mode === 'watch' ? (
+          <button type="button" aria-label="重複" aria-pressed={loop} onClick={toggleLoop}><Icon name="loop" /><kbd aria-hidden="true">L</kbd></button>
+        ) : (
+          <button type="button" class="phone-only" aria-label="逐字稿" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}><Icon name="list" /></button>
+        )}
+        <button type="button" aria-label="上一句" disabled={index === 0} onClick={() => step(-1)}><Icon name="previous" /><kbd aria-hidden="true">←</kbd></button>
+        <button type="button" class="go" aria-label={playing ? '暫停' : mode === 'watch' ? '播放' : '重聽'} onClick={toggle}><Icon name={playing ? 'pause' : mode === 'watch' ? 'play' : 'again'} /></button>
+        <button type="button" aria-label="下一句" disabled={last} onClick={() => step(1)}><Icon name="next" /><kbd aria-hidden="true">→</kbd></button>
         <button
           type="button"
+          class="rate"
           aria-label={`速度 ${rate} 倍`}
           onClick={() => {
             const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length]!;
@@ -156,19 +236,10 @@ export function VideoRoom({ db, video: opened, onClose }: { db: Db; video: Video
         >
           {rate}×
         </button>
-        {mode === 'watch' && (
-          <button
-            type="button"
-            aria-pressed={loop}
-            onClick={() => {
-              setLoop(!loop);
-              play(index, !loop, !loop);
-            }}
-          >
-            重複
-          </button>
-        )}
-      </footer>
+        {mode !== 'dictate' && <button type="button" class="corner" aria-label="蓋住字幕" aria-pressed={veiled} onClick={() => { setVeiled(!veiled); setLifted(-1); }}><Icon name="eye" /><kbd aria-hidden="true">H</kbd></button>}
+        {mode === 'watch' && <button type="button" class="corner phone-only" aria-label="逐字稿" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}><Icon name="list" /></button>}
+      </footer>}
+      {peek && <WordPeek key={peek.word} library={library} title={video.title} {...peek} onClose={() => setPeek(null)} />}
     </dialog>
   );
 }

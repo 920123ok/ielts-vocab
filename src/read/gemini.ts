@@ -33,6 +33,8 @@ interface Request {
   system: string;
   prompt: string;
   schema: object;
+  /** 一起送的聲音或影片。 */
+  media?: object;
   /** 需要想清楚的工作，例如改作文，不跟著設定關掉推理。 */
   deep?: boolean;
   signal?: AbortSignal;
@@ -56,7 +58,7 @@ const mustThink = new Set<string>();
 
 /** 問 Gemini，並要求照 schema 回傳 JSON。 */
 export async function askGemini<T>(request: Request): Promise<T> {
-  const { access, system, prompt, schema, signal, deep = getPrefs().thinking } = request;
+  const { access, system, prompt, schema, media, signal, deep = getPrefs().thinking } = request;
   const quick = !deep && !mustThink.has(access.model);
   let response: Response;
   try {
@@ -66,8 +68,9 @@ export async function askGemini<T>(request: Request): Promise<T> {
       headers: { 'content-type': 'application/json', 'x-goog-api-key': access.key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts: [...(media ? [media] : []), { text: prompt }] }],
         generationConfig: {
+          ...(media && { mediaResolution: 'MEDIA_RESOLUTION_LOW' }),
           thinkingConfig: { thinkingLevel: quick ? 'MINIMAL' : 'LOW' },
           responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema } },
         },

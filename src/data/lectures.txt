@@ -157,3 +157,29 @@ WtE0trXodXo | 經濟 | Economics and Artificial Intelligence | 經濟學怎麼�
 Q5-j_t003Lc | 文化 | Music of Animals | 動物會做音樂嗎 | music-animals
 nkJ2PRbbdmM | 文化 | Music of Sleep and Dreams | 睡眠與夢的音樂（2026） | music-sleep
 -07ZNkvqjDs | 文化 | The Lost Cities and Amazing Heritage of Kenya | 肯亞消失的古城 | kenya-cities
+BZ67yKCTbkU | 健康 | The Future of Health Globally | 全球健康會越來越好嗎 | future-health
+Xz-yytL7Ix8 | 健康 | Sleep and Mental Health | 睡眠與心理健康 | sleep-health
+3l43M1hqVoU | 健康 | Living with Mental Health | 與心理疾病共處 | mental-health
+h81TcpivDDw | 健康 | How Inequality Affects Mental Health | 貧富差距與心理健康 | inequality-mental-health
+7FeICQFDbsE | 健康 | Health after Extreme Cold, Heat, Storms and Floods | 極端天氣後的健康問題 | storms-floods
+ZwnTPLdXpIw | 環境 | The Future of Life on Earth | 地球生命的未來 | future-life
+5Y9EbpRVtwA | 環境 | London's Air: 70 Years after the Great Smog | 倫敦大霧霾七十年後 | londons-air
+eIRlLlrnmBM | 環境 | The Universal Value of Nature | 大自然值多少錢 | nature-value
+kewGz0HS-B4 | 環境 | The Carbon Cycle Behind Net Zero | 淨零背後的碳循環 | carbon-zero
+X-ICS1FzEIA | 環境 | Nuclear Power in a Net Zero System | 淨零需要核電嗎 | nuclear-zero
+ewhePn4YkRw | 環境 | How Humans Have Shaped Evolution | 人類怎麼改變物種 | human-led-evolution
+XnKeRxudVTE | 科技 | The Future of Tall Buildings | 高樓的未來 | tall-buildings
+O-XSNrkTnF0 | 科技 | The Marvels of the Solar System | 太陽系奇景 | solar-marvels
+FHRbL0x56wQ | 科技 | Brain Computer Interfaces | 腦機介面 | brain-computer
+z4vnwB6kh-E | 科技 | The Next Fifty Years of Tech | 未來五十年的科技 | future-tech
+piR4eNd5cdU | 科技 | A Microbial Future | 微生物能幫上什麼忙 | microbial-future
+Ass6vZt2lAE | 科技 | The Ancient History of Computers and Code | 電腦的古老起源 | history-computers
+iEXsoMuRqMs | 科技 | Do Computers Get Sick? | 電腦病毒和人體病毒 | do-computers-get-sick-how-humans-and-computers-fight-viruses
+w2NmeCP40YA | 社會 | Meet the Cybercriminals | 網路罪犯是什麼人 | cybercriminals
+47mCkAIXBzY | 社會 | Cybersecurity for Humans | 一般人的網路安全 | cybersecurity-humans
+PNuo9z6dJpw | 社會 | Banned Books and Freedom of Expression | 禁書與言論自由 | banned-books
+H2vIrYpawzA | 社會 | Why Writing Women Back into History Matters | 把女性寫回歷史 | women-history
+Gv1YfAND3es | 經濟 | The UK's Generational Wealth Gap | 英國世代貧富差距 | wealth-gap
+PyNUizcUgMU | 文化 | A 300,000-Year History of Human Evolution | 人類三十萬年演化史 | human-evolution
+6DXKXHxsdAo | 文化 | Landscapes of Roman Britain | 羅馬時代的英國風景 | roman-landscapes
+1u731XYO6oI | 文化 | Unwrapping "White Christmas" | 〈白色聖誕〉的由來 | white-christmas

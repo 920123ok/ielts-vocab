@@ -128,7 +128,7 @@ test.describe('Gemini（模擬回應）', () => {
     await page.goto('./#/settings');
     await page.getByLabel('Gemini 金鑰').fill('test-key-1234');
     await page.getByRole('button', { name: '儲存' }).click();
-    await expect(page.getByText('結尾 1234')).toBeVisible();
+    await expect(page.getByText('…1234')).toBeVisible();
     return asked;
   }
 

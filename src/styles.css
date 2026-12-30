@@ -674,6 +674,10 @@ kbd { display: none; margin-left: 0.5rem; padding: 0 0.375rem; border: 1px solid
 /* 範文：讀一遍，再把好用的說法填回去 */
 .topics + .topics { margin-top: 0.5rem; }
 .examples { margin-top: 1rem; }
+.official { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0.5rem 0; color: var(--muted); font-size: 0.9375rem; }
+.official a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.imports { margin-top: 1rem; }
+.imports .row { overflow-wrap: anywhere; }
 .examples .gloss[lang='en'] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .model { width: 100vw; height: 100dvh; max-width: none; max-height: none; }
 .model[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }

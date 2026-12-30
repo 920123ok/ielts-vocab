@@ -26,6 +26,7 @@ test('寫作一打開就有範文，讀得懂、填得完、照架構寫', async
     await choices.getByRole('button', { name: answer }).click();
   }
   await expect(room.getByRole('status')).toHaveText('6 / 7 一次答對');
+
   await room.getByRole('button', { name: '換你寫' }).click();
 
   const field = page.getByRole('dialog', { name: '寫作' }).getByRole('textbox', { name: '作文' });
@@ -80,4 +81,15 @@ test('聽力一打開就有示範，點了就能播，回來看得到練到哪',
   await room.getByRole('button', { name: '關閉' }).click();
   await expect(list.getByRole('button', { name: /Renting a Flat/ })).toContainText('練到第 1 句');
   await expect(page.getByRole('list', { name: '我的素材' })).toHaveCount(0);
+});
+
+test('填空可以按數字鍵作答', async ({ page }) => {
+  await shelf(page, '寫作');
+  await page.getByRole('list', { name: '範例' }).getByRole('button', { name: /環保該靠個人/ }).click();
+  const room = page.getByRole('dialog', { name: '範文' });
+  await room.getByText('填空', { exact: true }).click();
+  await expect(room.locator('.word-bank')).toHaveAccessibleName(/第 1 格/);
+  const names = await room.locator('.word-bank button').evaluateAll((buttons) => buttons.map((button) => button.firstChild!.textContent));
+  await page.keyboard.press(String(names.indexOf('It is often claimed that') + 1));
+  await expect(room.locator('.word-bank')).toHaveAccessibleName(/第 2 格/);
 });

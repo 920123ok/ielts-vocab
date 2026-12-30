@@ -28,6 +28,7 @@ async function load(): Promise<void> {
     await seedOnce(db, SEED_CARDS);
     await seedSample(db);
     const [cards, progress] = await Promise.all([allCards(db), db.getAll('progress')]);
+    void import('../read/import-jobs').then(({ resumeImports }) => resumeImports(db)).catch(console.error);
     library.set({ status: 'ready', db, scheduler, cards, progress: new Map(progress.map((p) => [p.cardId, p])) });
   } catch (error) {
     console.error(error);
